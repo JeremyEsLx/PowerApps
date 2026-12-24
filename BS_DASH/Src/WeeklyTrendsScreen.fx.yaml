@@ -11,7 +11,7 @@ WeeklyTrendsScreen As screen:
             ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
@@ -102,6 +102,21 @@ WeeklyTrendsScreen As screen:
         Y: =0
         ZIndex: =8
 
+    wtCutoffWarn As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(220, 38, 38, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        Size: =11
+        Text: ="Data cut off at " & CountRows(colTickets) & " tickets - lower gblDays in App.OnStart"
+        Visible: =CountRows(colTickets) >= 2000
+        Width: =440
+        X: =580
+        Y: =12
+        ZIndex: =24
+
     wtHeaderSub As label:
         Align: =Align.Right
         Color: =RGBA(203, 213, 225, 1)
@@ -179,12 +194,12 @@ WeeklyTrendsScreen As screen:
                 =ClearCollect(
                     colTickets,
                     SortByColumns(
-                        Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
+                        Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
                         "Created",
                         SortOrder.Descending
                     )
                 );
-                Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last 180 days)", NotificationType.Success)
+                Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
             Size: =0
             Height: =36
             Text: ="Refresh"

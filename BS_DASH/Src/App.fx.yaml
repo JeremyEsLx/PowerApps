@@ -1,5 +1,8 @@
 App As appinfo:
     BackEnabled: =true
+    OnStart: |
+        =// How many days of tickets the dashboard screens load. Change it here only.
+        Set(gblDays, 180)
     Theme: =PowerAppsTheme
 
     Host As hostControl.DefaultHostControlVariant:

@@ -11,6 +11,7 @@ EditorState:
     - DashboardScreen
     - TeamWorkloadScreen
     - WeeklyTrendsScreen
-    - BS_Dashboard_2
+    - ImpactScreen
+    - WeeklyReportScreen
   ComponentDefinitionsOrder:
     - Component1

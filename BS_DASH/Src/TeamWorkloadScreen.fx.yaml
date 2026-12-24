@@ -10,7 +10,7 @@ TeamWorkloadScreen As screen:
             ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
@@ -25,12 +25,12 @@ TeamWorkloadScreen As screen:
             =ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
             );
-            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last 180 days)", NotificationType.Success)
+            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
         Size: =0
         Height: =36
         Text: ="Refresh"
@@ -121,7 +121,7 @@ TeamWorkloadScreen As screen:
                     EncodeUrl(
                         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 400'>" &
                         "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Workload by analyst</text>" &
-                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Resolved / active tickets (last 180 days) and average hours to resolve</text>" &
+                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Resolved / active tickets (last " & gblDays & " days) and average hours to resolve</text>" &
                         "<rect x='478' y='19' width='10' height='10' rx='2' fill='rgb(13,148,136)'/>" &
                         "<text x='494' y='28' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Resolved</text>" &
                         "<rect x='566' y='19' width='10' height='10' rx='2' fill='rgb(217,119,6)'/>" &
@@ -191,7 +191,7 @@ TeamWorkloadScreen As screen:
                     EncodeUrl(
                         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 400'>" &
                         "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>When tickets are opened</text>" &
-                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Day of week by hour of day (last 180 days). Darker = more tickets</text>" &
+                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Day of week by hour of day (last " & gblDays & " days). Darker = more tickets</text>" &
                         Concat(
                             Sequence(7, 0),
                             "<text x='40' y='" & (60 + (Value * 44) + 24) & "' text-anchor='end' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>" &
@@ -265,6 +265,21 @@ TeamWorkloadScreen As screen:
         X: =24
         Y: =0
         ZIndex: =6
+
+    twCutoffWarn As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(220, 38, 38, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        Size: =11
+        Text: ="Data cut off at " & CountRows(colTickets) & " tickets - lower gblDays in App.OnStart"
+        Visible: =CountRows(colTickets) >= 2000
+        Width: =440
+        X: =580
+        Y: =12
+        ZIndex: =25
 
     twHeaderSub As label:
         Align: =Align.Right
