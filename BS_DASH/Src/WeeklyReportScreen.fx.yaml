@@ -4,34 +4,7 @@ WeeklyReportScreen As screen:
     OnVisible: |
         =If(IsBlank(varWeek), Set(varWeek, WeekNum(Today())));
         If(IsBlank(varRptYear), Set(varRptYear, Year(Today())));
-        If(
-            IsEmpty(colYearTickets),
-            Clear(colYearTickets);
-            ForAll(
-                Sequence(12 + Month(Today())) As m,
-                Collect(
-                    colYearTickets,
-                    AddColumns(
-                        AddColumns(
-                            Filter(
-                                'Tijuana DC Requests',
-                                Created >= DateAdd(Date(Year(Today()) - 1, 1, 1), m.Value - 1, TimeUnit.Months) &&
-                                Created < DateAdd(Date(Year(Today()) - 1, 1, 1), m.Value, TimeUnit.Months)
-                            ),
-                            Yr, Year(Created),
-                            Wk, WeekNum(Created),
-                            Hrs, If(
-                                Status.Value = "Resolved" || Status.Value = "Closed",
-                                DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours),
-                                Blank()
-                            )
-                        ),
-                        Bk, If(IsBlank(Hrs), "Still working", Hrs <= 24, "24 Hours", Hrs <= 48, "2 Days", Hrs <= 72, "3 Days", Hrs <= 96, "4 Days", "More than 4 Days"),
-                        Bo, If(IsBlank(Hrs), 5, Hrs <= 24, 0, Hrs <= 48, 1, Hrs <= 72, 2, Hrs <= 96, 3, 4)
-                    )
-                )
-            )
-        )
+        If(IsEmpty(colYearTickets), Select(wrBtnRefresh))
 
     wrHeaderBar As label:
         Fill: =RGBA(30, 41, 59, 1)
@@ -97,32 +70,60 @@ WeeklyReportScreen As screen:
     wrBtnRefresh As modernButton:
         Height: =36
         OnSelect: |
-            =Clear(colYearTickets);
-            ForAll(
-                Sequence(12 + Month(Today())) As m,
-                Collect(
-                    colYearTickets,
+            =Set(varRptStart, Date(Year(Today()) - 1, 1, 1));
+            Clear(colYearRaw);
+            // One month per request so each request stays under the row limit
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 0, TimeUnit.Months) && Created < DateAdd(varRptStart, 1, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 1, TimeUnit.Months) && Created < DateAdd(varRptStart, 2, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 2, TimeUnit.Months) && Created < DateAdd(varRptStart, 3, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 3, TimeUnit.Months) && Created < DateAdd(varRptStart, 4, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 4, TimeUnit.Months) && Created < DateAdd(varRptStart, 5, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 5, TimeUnit.Months) && Created < DateAdd(varRptStart, 6, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 6, TimeUnit.Months) && Created < DateAdd(varRptStart, 7, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 7, TimeUnit.Months) && Created < DateAdd(varRptStart, 8, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 8, TimeUnit.Months) && Created < DateAdd(varRptStart, 9, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 9, TimeUnit.Months) && Created < DateAdd(varRptStart, 10, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 10, TimeUnit.Months) && Created < DateAdd(varRptStart, 11, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 11, TimeUnit.Months) && Created < DateAdd(varRptStart, 12, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 12, TimeUnit.Months) && Created < DateAdd(varRptStart, 13, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 13, TimeUnit.Months) && Created < DateAdd(varRptStart, 14, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 14, TimeUnit.Months) && Created < DateAdd(varRptStart, 15, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 15, TimeUnit.Months) && Created < DateAdd(varRptStart, 16, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 16, TimeUnit.Months) && Created < DateAdd(varRptStart, 17, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 17, TimeUnit.Months) && Created < DateAdd(varRptStart, 18, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 18, TimeUnit.Months) && Created < DateAdd(varRptStart, 19, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 19, TimeUnit.Months) && Created < DateAdd(varRptStart, 20, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 20, TimeUnit.Months) && Created < DateAdd(varRptStart, 21, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 21, TimeUnit.Months) && Created < DateAdd(varRptStart, 22, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 22, TimeUnit.Months) && Created < DateAdd(varRptStart, 23, TimeUnit.Months)));
+            Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 23, TimeUnit.Months) && Created < DateAdd(varRptStart, 24, TimeUnit.Months)));
+            // Add the report columns on the device, after the data is downloaded
+            ClearCollect(
+                colYearTickets,
+                AddColumns(
                     AddColumns(
-                        AddColumns(
-                            Filter(
-                                'Tijuana DC Requests',
-                                Created >= DateAdd(Date(Year(Today()) - 1, 1, 1), m.Value - 1, TimeUnit.Months) &&
-                                Created < DateAdd(Date(Year(Today()) - 1, 1, 1), m.Value, TimeUnit.Months)
-                            ),
-                            Yr, Year(Created),
-                            Wk, WeekNum(Created),
-                            Hrs, If(
-                                Status.Value = "Resolved" || Status.Value = "Closed",
-                                DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours),
-                                Blank()
-                            )
-                        ),
-                        Bk, If(IsBlank(Hrs), "Still working", Hrs <= 24, "24 Hours", Hrs <= 48, "2 Days", Hrs <= 72, "3 Days", Hrs <= 96, "4 Days", "More than 4 Days"),
-                        Bo, If(IsBlank(Hrs), 5, Hrs <= 24, 0, Hrs <= 48, 1, Hrs <= 72, 2, Hrs <= 96, 3, 4)
-                    )
+                        colYearRaw,
+                        Yr, Year(Created),
+                        Wk, WeekNum(Created),
+                        Hrs, If(
+                            Status.Value = "Resolved" || Status.Value = "Closed",
+                            DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours),
+                            Blank()
+                        )
+                    ),
+                    Bk, If(IsBlank(Hrs), "Still working", Hrs <= 24, "24 Hours", Hrs <= 48, "2 Days", Hrs <= 72, "3 Days", Hrs <= 96, "4 Days", "More than 4 Days"),
+                    Bo, If(IsBlank(Hrs), 5, Hrs <= 24, 0, Hrs <= 48, 1, Hrs <= 72, 2, Hrs <= 96, 3, 4)
                 )
             );
-            Notify("Refreshed - " & CountRows(colYearTickets) & " tickets loaded (since Jan 1 last year)", NotificationType.Success)
+            Clear(colYearRaw);
+            Notify(
+                If(
+                    CountRows(colYearTickets) = 0,
+                    "No tickets loaded since " & Text(varRptStart, "mm/dd/yyyy") & " - check the data connection",
+                    "Refreshed - " & CountRows(colYearTickets) & " tickets loaded since " & Text(varRptStart, "mm/dd/yyyy")
+                ),
+                If(CountRows(colYearTickets) = 0, NotificationType.Warning, NotificationType.Success)
+            )
         Text: ="Refresh"
         Width: =100
         X: =1144
