@@ -197,7 +197,7 @@ WeeklyTrendsScreen As screen:
             BorderStyle: =""
             Font: =""
             Height: =36
-            OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
+            OnSelect: =Navigate(ImpactScreen, ScreenTransition.Fade)
             Size: =0
             Text: ="Next  >"
             Width: =90
@@ -261,114 +261,88 @@ WeeklyTrendsScreen As screen:
         Height: =284
         Image: |-
             =With(
-                {
-                    Weeks: SortByColumns(
-                        ForAll(
-                            Sequence(4, 0),
+                {ThisMonday: DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1), TimeUnit.Days)},
+                With(
+                    {
+                        Weeks: ForAll(
+                            Sequence(8, 0) As s,
                             With(
                                 {
-                                    StartDate: DateAdd(
-                                        Today(),
-                                        -((Value * 7) + Weekday(Today(), StartOfWeek.Monday) - 1),
-                                        TimeUnit.Days
-                                    )
+                                    WkStart: DateAdd(ThisMonday, -7 * (7 - s.Value), TimeUnit.Days),
+                                    WkEnd: DateAdd(ThisMonday, -7 * (6 - s.Value), TimeUnit.Days)
                                 },
                                 {
-                                    SortKey: Text(StartDate, "yyyy-mm-dd"),
-                                    Label: Text(StartDate, "mm/dd"),
-                                    Created: CountRows(
-                                        Filter(
-                                            colTickets,
-                                            Created >= StartDate && Created < DateAdd(StartDate, 7, TimeUnit.Days)
-                                        )
-                                    ),
+                                    I: s.Value,
+                                    Label: If(s.Value = 7, "This week", Text(WkStart, "mm/dd")),
+                                    Opened: CountRows(Filter(colTickets, Created >= WkStart && Created < WkEnd)),
                                     Resolved: CountRows(
                                         Filter(
                                             colTickets,
                                             (Status.Value = "Resolved" || Status.Value = "Closed") &&
-                                            Coalesce('Closure Date & Time', Created) >= StartDate &&
-                                            Coalesce('Closure Date & Time', Created) < DateAdd(StartDate, 7, TimeUnit.Days)
+                                            Coalesce('Closure Date & Time', Created) >= WkStart &&
+                                            Coalesce('Closure Date & Time', Created) < WkEnd
+                                        )
+                                    ),
+                                    StillOpen: CountRows(
+                                        Filter(
+                                            colTickets,
+                                            Created < WkEnd &&
+                                            (
+                                                !(Status.Value = "Resolved" || Status.Value = "Closed") ||
+                                                Coalesce('Closure Date & Time', Created) >= WkEnd
+                                            )
                                         )
                                     )
                                 }
                             )
-                        ),
-                        "SortKey",
-                        SortOrder.Ascending
-                    )
-                },
-                With(
-                    {
-                        MaxVal: Max(10, Max(Weeks, Created), Max(Weeks, Resolved)),
-                        TotalC: Sum(Weeks, Created),
-                        TotalR: Sum(Weeks, Resolved),
-                        N: CountRows(Weeks)
+                        )
                     },
-                    "data:image/svg+xml;utf8," &
-                    EncodeUrl(
-                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 340'>" &
-                        "<rect width='800' height='340' fill='rgb(255,255,255)' rx='8'/>" &
-                        "<text x='20' y='30' font-family='Segoe UI' font-size='18' font-weight='bold' fill='rgb(31,41,55)'>Created vs resolved</text>" &
-                        "<text x='20' y='50' font-family='Segoe UI' font-size='12' fill='rgb(107,114,128)'>Tickets per week</text>" &
-            
-                        "<rect x='430' y='14' width='120' height='26' rx='13' fill='rgb(243,244,246)'/>" &
-                        "<circle cx='445' cy='27' r='4' fill='rgb(35,122,140)'/>" &
-                        "<text x='455' y='31' font-family='Segoe UI' font-size='12' fill='rgb(55,65,81)'>Created " & TotalC & "</text>" &
-            
-                        "<rect x='560' y='14' width='120' height='26' rx='13' fill='rgb(243,244,246)'/>" &
-                        "<circle cx='575' cy='27' r='4' fill='rgb(245,158,11)'/>" &
-                        "<text x='585' y='31' font-family='Segoe UI' font-size='12' fill='rgb(55,65,81)'>Resolved " & TotalR & "</text>" &
-            
-                        "<rect x='690' y='14' width='95' height='26' rx='13' fill='rgb(254,226,226)'/>" &
-                        "<text x='703' y='31' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(185,28,28)'>Backlog " & If(TotalC - TotalR >= 0, "+", "") & (TotalC - TotalR) & "</text>" &
-            
-                        Concat(
-                            Sequence(N, 0),
-                            With(
-                                {
-                                    row: Index(Weeks, Value + 1),
-                                    x: 90 + (Value * 190)
-                                },
+                    With(
+                        {
+                            MaxBar: Max(4, Max(Weeks, Opened), Max(Weeks, Resolved)),
+                            MaxOpen: Max(4, Max(Weeks, StillOpen))
+                        },
+                        "data:image/svg+xml;utf8," &
+                        EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 872 284'>" &
+                            "<text x='16' y='26' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Last 8 weeks</text>" &
+                            "<text x='16' y='44' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Opened and resolved per week. The dark line is how many tickets were still open at the end of each week.</text>" &
+                            "<rect x='620' y='17' width='10' height='10' rx='2' fill='rgb(217,119,6)'/>" &
+                            "<text x='636' y='26' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Opened</text>" &
+                            "<rect x='690' y='17' width='10' height='10' rx='2' fill='rgb(13,148,136)'/>" &
+                            "<text x='706' y='26' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Resolved</text>" &
+                            "<circle cx='775' cy='22' r='4' fill='rgb(30,41,59)'/>" &
+                            "<text x='785' y='26' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Still open</text>" &
+                            "<line x1='24' y1='236' x2='848' y2='236' stroke='rgb(226,232,240)' stroke-width='1'/>" &
+                            Concat(
+                                Weeks,
                                 With(
                                     {
-                                        bh: (row.Created / MaxVal) * 190,
-                                        ly: 250 - ((row.Resolved / MaxVal) * 190)
+                                        gx: 40 + (I * 99),
+                                        ho: Round((Opened / MaxBar) * 140, 1),
+                                        hr: Round((Resolved / MaxBar) * 140, 1)
                                     },
-                                    "<rect x='" & x & "' y='" & (250 - bh) & "' width='44' height='" & bh & "' rx='4' fill='rgb(35,122,140)'/>" &
-            
-                                    // Created value above bar
-                                    "<text x='" & (x + 22) & "' y='" & (250 - bh - 6) & "' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(35,122,140)'>" & row.Created & "</text>" &
-            
-                                    // Resolved value near orange dot
-                                    "<text x='" & (x + 22) & "' y='" & (ly - 8) & "' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(217,119,6)'>" & row.Resolved & "</text>" &
-            
-                                    "<circle cx='" & (x + 22) & "' cy='" & ly & "' r='4' fill='rgb(255,255,255)' stroke='rgb(245,158,11)' stroke-width='2'/>" &
-            
-                                    // Date label
-                                    "<text x='" & (x + 22) & "' y='272' text-anchor='middle' font-family='Segoe UI' font-size='11' fill='rgb(107,114,128)'>" & row.Label & "</text>" &
-            
-                                    // C / R summary under date
-                                    "<text x='" & (x + 22) & "' y='290' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='rgb(156,163,175)'>C:" & row.Created & " R:" & row.Resolved & "</text>"
+                                    "<rect x='" & (gx + 20) & "' y='" & (236 - ho) & "' width='28' height='" & ho & "' rx='3' fill='rgb(217,119,6)'/>" &
+                                    "<rect x='" & (gx + 52) & "' y='" & (236 - hr) & "' width='28' height='" & hr & "' rx='3' fill='rgb(13,148,136)'/>" &
+                                    If(Opened > 0, "<text x='" & (gx + 34) & "' y='" & (230 - ho) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='rgb(180,83,9)'>" & Opened & "</text>", "") &
+                                    If(Resolved > 0, "<text x='" & (gx + 66) & "' y='" & (230 - hr) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='rgb(15,118,110)'>" & Resolved & "</text>", "") &
+                                    "<text x='" & (gx + 50) & "' y='256' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='" & If(I = 7, "bold", "normal") & "' fill='rgb(71,85,105)'>" & Label & "</text>"
                                 )
-                            ),
-                            ""
-                        ) &
-            
-                        "<polyline fill='none' stroke='rgb(245,158,11)' stroke-width='3' points='" &
-                        Concat(
-                            Sequence(N, 0),
-                            With(
-                                {
-                                    row: Index(Weeks, Value + 1),
-                                    x: 112 + (Value * 190)
-                                },
-                                x & "," & (250 - ((row.Resolved / MaxVal) * 190)) & " "
-                            ),
-                            ""
-                        ) & "'/>" &
-            
-                        "<line x1='45' y1='250' x2='770' y2='250' stroke='rgb(229,231,235)' stroke-width='1'/>" &
-                        "</svg>"
+                            ) &
+                            "<polyline fill='none' stroke='rgb(30,41,59)' stroke-width='2' points='" &
+                            Concat(Weeks, (40 + (I * 99) + 50) & "," & Round(236 - ((StillOpen / MaxOpen) * 140), 1) & " ") &
+                            "'/>" &
+                            Concat(
+                                Weeks,
+                                With(
+                                    {cx: 40 + (I * 99) + 50, cy: Round(236 - ((StillOpen / MaxOpen) * 140), 1)},
+                                    "<circle cx='" & cx & "' cy='" & cy & "' r='4' fill='rgb(30,41,59)' stroke='rgb(255,255,255)' stroke-width='2'/>" &
+                                    "<rect x='" & (cx - 15) & "' y='" & (cy - 25) & "' width='30' height='16' rx='8' fill='rgb(30,41,59)'/>" &
+                                    "<text x='" & cx & "' y='" & (cy - 13) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" & StillOpen & "</text>"
+                                )
+                            ) &
+                            "</svg>"
+                        )
                     )
                 )
             )
@@ -386,69 +360,73 @@ WeeklyTrendsScreen As screen:
         Height: =284
         Image: |-
             =With(
-                {
-                    Weeks: SortByColumns(
-                        ForAll(
-                            Sequence(4, 0),
+                {ThisMonday: DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1), TimeUnit.Days)},
+                With(
+                    {
+                        Days: ForAll(
+                            Sequence(7, 0) As s,
                             With(
+                                {DayStart: DateAdd(ThisMonday, s.Value, TimeUnit.Days)},
                                 {
-                                    StartDate: DateAdd(
-                                        Today(),
-                                        -((Value * 7) + Weekday(Today(), StartOfWeek.Monday) - 1),
-                                        TimeUnit.Days
-                                    )
-                                },
-                                {
-                                    SortKey: Text(StartDate, "yyyy-mm-dd"),
-                                    Label: Text(StartDate, "mm/dd"),
-                                    Created: CountRows(
-                                        Filter(
-                                            colTickets,
-                                            Created >= StartDate && Created < DateAdd(StartDate, 7, TimeUnit.Days)
-                                        )
+                                    I: s.Value,
+                                    D: DayStart,
+                                    Opened: CountRows(
+                                        Filter(colTickets, Created >= DayStart && Created < DateAdd(DayStart, 1, TimeUnit.Days))
                                     ),
                                     Resolved: CountRows(
                                         Filter(
                                             colTickets,
                                             (Status.Value = "Resolved" || Status.Value = "Closed") &&
-                                            Coalesce('Closure Date & Time', Created) >= StartDate &&
-                                            Coalesce('Closure Date & Time', Created) < DateAdd(StartDate, 7, TimeUnit.Days)
+                                            Coalesce('Closure Date & Time', Created) >= DayStart &&
+                                            Coalesce('Closure Date & Time', Created) < DateAdd(DayStart, 1, TimeUnit.Days)
                                         )
                                     )
                                 }
                             )
-                        ),
-                        "SortKey",
-                        SortOrder.Ascending
-                    ),
-                    N: 4
-                },
-                "data:image/svg+xml;utf8," &
-                EncodeUrl(
-                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 340'>" &
-                    "<rect width='300' height='340' fill='rgb(255,255,255)' rx='8' stroke='rgb(229,231,235)'/>" &
-                    "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(31,41,55)'>Weekly Breakdown</text>" &
-            
-                    // Header row
-                    "<text x='16' y='56' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(107,114,128)'>Week</text>" &
-                    "<text x='115' y='56' text-anchor='end' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(35,122,140)'>Created</text>" &
-                    "<text x='185' y='56' text-anchor='end' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(217,119,6)'>Resolved</text>" &
-                    "<text x='285' y='56' text-anchor='end' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(107,114,128)'>Diff</text>" &
-                    "<line x1='12' y1='64' x2='288' y2='64' stroke='rgb(229,231,235)' stroke-width='1'/>" &
-            
-                    Concat(
-                        Sequence(N, 0),
-                        With(
-                            {row: Index(Weeks, Value + 1), y: 88 + (Value * 46)},
-                            "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(55,65,81)'>" & row.Label & "</text>" &
-                            "<text x='115' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(35,122,140)'>" & row.Created & "</text>" &
-                            "<text x='185' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(217,119,6)'>" & row.Resolved & "</text>" &
-                            "<text x='285' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='" & If(row.Created - row.Resolved > 0, "rgb(185,28,28)", "rgb(22,163,74)") & "'>" & If(row.Created - row.Resolved > 0, "+", "") & (row.Created - row.Resolved) & "</text>" &
-                            "<line x1='12' y1='" & (y + 14) & "' x2='288' y2='" & (y + 14) & "' stroke='rgb(243,244,246)' stroke-width='1'/>"
-                        ),
-                        ""
-                    ) &
-                    "</svg>"
+                        )
+                    },
+                    With(
+                        {MaxV: Max(4, Max(Days, Opened), Max(Days, Resolved))},
+                        "data:image/svg+xml;utf8," &
+                        EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 284'>" &
+                            "<text x='16' y='26' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Day by day</text>" &
+                            "<text x='16' y='44' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Opened and resolved each day this week</text>" &
+                            "<rect x='300' y='17' width='10' height='10' rx='2' fill='rgb(217,119,6)'/>" &
+                            "<text x='316' y='26' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Opened</text>" &
+                            "<rect x='360' y='17' width='10' height='10' rx='2' fill='rgb(13,148,136)'/>" &
+                            "<text x='376' y='26' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Resolved</text>" &
+                            Concat(
+                                Days,
+                                With(
+                                    {
+                                        gx: 18 + (I * 57),
+                                        ho: Round((Opened / MaxV) * 140, 1),
+                                        hr: Round((Resolved / MaxV) * 140, 1)
+                                    },
+                                    If(
+                                        D = Today(),
+                                        "<rect x='" & gx & "' y='56' width='54' height='180' rx='4' fill='rgb(240,253,250)'/>" &
+                                        "<text x='" & (gx + 27) & "' y='70' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(13,148,136)'>Today</text>",
+                                        ""
+                                    ) &
+                                    If(
+                                        D > Today(),
+                                        "",
+                                        "<rect x='" & (gx + 8) & "' y='" & (236 - ho) & "' width='18' height='" & ho & "' rx='3' fill='rgb(217,119,6)'/>" &
+                                        "<rect x='" & (gx + 28) & "' y='" & (236 - hr) & "' width='18' height='" & hr & "' rx='3' fill='rgb(13,148,136)'/>" &
+                                        If(Opened > 0, "<text x='" & (gx + 17) & "' y='" & (231 - ho) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='rgb(180,83,9)'>" & Opened & "</text>", "") &
+                                        If(Resolved > 0, "<text x='" & (gx + 37) & "' y='" & (231 - hr) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='rgb(15,118,110)'>" & Resolved & "</text>", "")
+                                    ) &
+                                    "<text x='" & (gx + 27) & "' y='254' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(51,65,85)'>" &
+                                    Switch(I, 0, "Mon", 1, "Tue", 2, "Wed", 3, "Thu", 4, "Fri", 5, "Sat", "Sun") & "</text>" &
+                                    "<text x='" & (gx + 27) & "' y='270' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & Text(D, "mm/dd") & "</text>"
+                                )
+                            ) &
+                            "<line x1='16' y1='236' x2='412' y2='236' stroke='rgb(226,232,240)' stroke-width='1'/>" &
+                            "</svg>"
+                        )
+                    )
                 )
             )
         Width: =428

@@ -1,0 +1,234 @@
+ImpactScreen As screen:
+    Fill: =RGBA(241, 245, 249, 1)
+    LoadingSpinnerColor: =App.Theme.Colors.Primary
+    OnVisible: |
+        =If(
+            IsEmpty(colTickets),
+            ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
+                    "Created",
+                    SortOrder.Descending
+                )
+            )
+        )
+
+    imHeaderBar As label:
+        Fill: =RGBA(30, 41, 59, 1)
+        Height: =64
+        Text: =""
+        Width: =1366
+        X: =0
+        Y: =0
+        ZIndex: =1
+
+    imTitle As label:
+        Color: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =64
+        Size: =20
+        Text: ="Impact & Categories"
+        Width: =560
+        X: =24
+        Y: =0
+        ZIndex: =2
+
+    imSubtitle As label:
+        Align: =Align.Right
+        Color: =RGBA(203, 213, 225, 1)
+        Font: =App.Theme.Font
+        Height: =64
+        Size: =11
+        Text: ="Urgent tickets by pieces affected, and tickets per category"
+        Width: =440
+        X: =580
+        Y: =0
+        ZIndex: =3
+
+    imBtnBack As modernButton:
+        Height: =36
+        OnSelect: =Navigate(WeeklyTrendsScreen, ScreenTransition.Fade)
+        Text: ="<  Back"
+        Width: =90
+        X: =1046
+        Y: =14
+        ZIndex: =4
+
+    imBtnRefresh As modernButton:
+        Height: =36
+        OnSelect: |
+            =ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
+                    "Created",
+                    SortOrder.Descending
+                )
+            );
+            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last 180 days)", NotificationType.Success)
+        Text: ="Refresh"
+        Width: =100
+        X: =1144
+        Y: =14
+        ZIndex: =5
+
+    imBtnNext As modernButton:
+        Height: =36
+        OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
+        Text: ="Next  >"
+        Width: =90
+        X: =1252
+        Y: =14
+        ZIndex: =6
+
+    imUrgentTable As image:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =672
+        Image: |-
+            =With(
+                {
+                    Top: FirstN(
+                        Sort(
+                            Filter(
+                                colTickets,
+                                Status.Value <> "Closed" && Status.Value <> "Resolved" && Coalesce('Qty affected pieces', 0) > 0
+                            ),
+                            'Qty affected pieces',
+                            SortOrder.Descending
+                        ),
+                        10
+                    )
+                },
+                "data:image/svg+xml;utf8," &
+                EncodeUrl(
+                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 672'>" &
+                    "<text x='16' y='30' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Urgent: most pieces affected</text>" &
+                    "<text x='16' y='48' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Top 10 open tickets ranked by Qty affected pieces. Work these first.</text>" &
+                    "<rect x='8' y='60' width='744' height='28' rx='4' fill='rgb(241,245,249)'/>" &
+                    "<text x='18' y='79' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>#</text>" &
+                    "<text x='44' y='79' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>ID</text>" &
+                    "<text x='100' y='79' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>TICKET</text>" &
+                    "<text x='420' y='79' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>CATEGORY</text>" &
+                    "<text x='560' y='79' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>ASSIGNED TO</text>" &
+                    "<text x='744' y='79' text-anchor='end' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>PIECES</text>" &
+                    Concat(
+                        Sequence(CountRows(Top)),
+                        With(
+                            {r: Index(Top, Value), n: Value, y: 70 + (Value * 52)},
+                            With(
+                                {
+                                    t: Substitute(Substitute(Substitute(Left(Coalesce(r.Title, ""), 44), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                                    cat: Substitute(Substitute(Left(Coalesce(r.'Support Category'.Value, "-"), 20), "&", "&amp;"), "<", "&lt;"),
+                                    who: Substitute(Left(Coalesce(r.'Assigned to'.DisplayName, "(Unassigned)"), 22), "&", "&amp;"),
+                                    info: Substitute(
+                                        Coalesce(r.Priority.Value, "No priority") & "  |  " & Coalesce(r.Area.Value, "No area") & "  |  " & DateDiff(r.Created, Today(), TimeUnit.Days) & " days open",
+                                        "&",
+                                        "&amp;"
+                                    )
+                                },
+                                "<circle cx='22' cy='" & (y - 4) & "' r='10' fill='" & If(n <= 3, "rgb(220,38,38)", "rgb(217,119,6)") & "'/>" &
+                                "<text x='22' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(255,255,255)'>" & n & "</text>" &
+                                "<text x='44' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(100,116,139)'>" & r.ID & "</text>" &
+                                "<text x='100' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & t & "</text>" &
+                                "<text x='100' y='" & (y + 16) & "' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & info & "</text>" &
+                                "<text x='420' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & cat & "</text>" &
+                                "<text x='560' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & who & "</text>" &
+                                "<text x='744' y='" & (y + 2) & "' text-anchor='end' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(220,38,38)'>" & Text(r.'Qty affected pieces', "#,##0") & "</text>" &
+                                "<line x1='8' x2='752' y1='" & (y + 30) & "' y2='" & (y + 30) & "' stroke='rgb(226,232,240)' stroke-width='1'/>"
+                            )
+                        )
+                    ) &
+                    If(
+                        CountRows(Top) = 0,
+                        "<text x='380' y='300' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No open tickets have affected pieces recorded</text>",
+                        ""
+                    ) &
+                    "</svg>"
+                )
+            )
+        Width: =760
+        X: =24
+        Y: =80
+        ZIndex: =7
+
+    imCategories As image:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =672
+        Image: |-
+            =With(
+                {
+                    Cats: SortByColumns(
+                        ForAll(
+                            GroupBy(
+                                AddColumns(colTickets, CatName, Coalesce('Support Category'.Value, "")),
+                                CatName,
+                                Grouped
+                            ),
+                            {
+                                CatName: CatName,
+                                Total: CountRows(Grouped),
+                                OpenCnt: CountRows(Filter(Grouped, Status.Value <> "Closed" && Status.Value <> "Resolved"))
+                            }
+                        ),
+                        "Total",
+                        SortOrder.Descending
+                    )
+                },
+                With(
+                    {
+                        Named: FirstN(Filter(Cats, CatName <> ""), 14),
+                        NoCat: Sum(Filter(Cats, CatName = ""), Total),
+                        MaxT: Max(1, Max(Filter(Cats, CatName <> ""), Total))
+                    },
+                    "data:image/svg+xml;utf8," &
+                    EncodeUrl(
+                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 672'>" &
+                        "<text x='16' y='30' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Tickets per support category</text>" &
+                        "<text x='16' y='48' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>All tickets from the last 180 days</text>" &
+                        "<rect x='380' y='21' width='10' height='10' rx='2' fill='rgb(13,148,136)'/>" &
+                        "<text x='396' y='30' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Resolved</text>" &
+                        "<rect x='458' y='21' width='10' height='10' rx='2' fill='rgb(217,119,6)'/>" &
+                        "<text x='474' y='30' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Open</text>" &
+                        Concat(
+                            Sequence(CountRows(Named)),
+                            With(
+                                {c: Index(Named, Value), y: 54 + (Value * 40)},
+                                With(
+                                    {
+                                        wd: Round(((c.Total - c.OpenCnt) / MaxT) * 420, 1),
+                                        wo: Round((c.OpenCnt / MaxT) * 420, 1),
+                                        nm: Substitute(Substitute(Left(c.CatName, 50), "&", "&amp;"), "<", "&lt;")
+                                    },
+                                    "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & nm & "</text>" &
+                                    "<text x='524' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & c.Total & "</text>" &
+                                    "<rect x='16' y='" & (y + 8) & "' width='420' height='10' rx='5' fill='rgb(241,245,249)'/>" &
+                                    If(wd > 0, "<rect x='16' y='" & (y + 8) & "' width='" & wd & "' height='10' fill='rgb(13,148,136)'/>", "") &
+                                    If(wo > 0, "<rect x='" & (16 + wd) & "' y='" & (y + 8) & "' width='" & wo & "' height='10' fill='rgb(217,119,6)'/>", "") &
+                                    "<text x='524' y='" & (y + 18) & "' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & c.OpenCnt & " open</text>"
+                                )
+                            )
+                        ) &
+                        If(
+                            CountRows(Named) = 0,
+                            "<text x='270' y='320' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No support categories recorded yet</text>",
+                            ""
+                        ) &
+                        If(
+                            NoCat > 0,
+                            "<text x='16' y='652' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>" & NoCat & " tickets have no support category</text>",
+                            ""
+                        ) &
+                        "</svg>"
+                    )
+                )
+            )
+        Width: =540
+        X: =800
+        Y: =80
+        ZIndex: =8

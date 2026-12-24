@@ -137,6 +137,7 @@
     "DashboardScreen",
     "TeamWorkloadScreen",
     "WeeklyTrendsScreen",
+    "ImpactScreen",
     "BS_Dashboard_2",
     "TemplatePartsScreen",
     "TemplateStarterScreen"
