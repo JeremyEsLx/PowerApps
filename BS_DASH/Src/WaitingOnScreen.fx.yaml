@@ -122,10 +122,23 @@ WaitingOnScreen As screen:
                                     "<rect x='" & x & "' y='0' width='210' height='5' rx='2' fill='" & g.C & "'/>" &
                                     "<text x='" & (x + 14) & "' y='28' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(30,41,59)'>" & g.K & "</text>" &
                                     "<text x='" & (x + 14) & "' y='44' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & g.D & "</text>" &
-                                    "<text x='" & (x + 14) & "' y='84' font-family='Segoe UI' font-size='30' font-weight='bold' fill='" & g.C & "'>" & n & "</text>" &
-                                    "<text x='" & (x + 20 + (Len(Text(n)) * 17)) & "' y='84' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>open</text>" &
-                                    "<text x='" & (x + 14) & "' y='104' font-family='Segoe UI' font-size='11' fill='rgb(15,23,42)'>" &
-                                    If(n = 0, "Nothing waiting", "avg " & Round(Average(R, Days), 1) & " days open") & "</text>"
+                                    "<text x='" & (x + 14) & "' y='98' font-family='Segoe UI' font-size='38' font-weight='bold' fill='" & g.C & "'>" & n & "</text>" &
+                                    "<text x='" & (x + 14) & "' y='118' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>open tickets</text>" &
+                                    "<line x1='" & (x + 92) & "' x2='" & (x + 92) & "' y1='58' y2='118' stroke='rgb(226,232,240)' stroke-width='1'/>" &
+                                    Concat(
+                                        Table(
+                                            {L: "0-7 days", Lo: 0, Hi: 7, C: "rgb(22,163,74)", Row: 0},
+                                            {L: "8-14 days", Lo: 8, Hi: 14, C: "rgb(249,115,22)", Row: 1},
+                                            {L: "15+ days", Lo: 15, Hi: 100000, C: "rgb(220,38,38)", Row: 2}
+                                        ),
+                                        With(
+                                            {cnt: CountRows(Filter(R, Days >= Lo && Days <= Hi)), ry: 72 + (Row * 20)},
+                                            "<circle cx='" & (x + 108) & "' cy='" & (ry - 4) & "' r='4' fill='" & C & "'/>" &
+                                            "<text x='" & (x + 118) & "' y='" & ry & "' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>" & L & "</text>" &
+                                            "<text x='" & (x + 196) & "' y='" & ry & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='" &
+                                            If(cnt = 0, "rgb(203,213,225)", "rgb(15,23,42)") & "'>" & cnt & "</text>"
+                                        )
+                                    )
                                 )
                             )
                         )
