@@ -2,12 +2,15 @@ TemplateStarterScreen As screen:
     Fill: =RGBA(241, 245, 249, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
     OnVisible: |
-        =ClearCollect(
-            colTickets,
-            SortByColumns(
-                Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -30, TimeUnit.Days)),
-                "Created",
-                SortOrder.Descending
+        =If(
+            IsEmpty(colTickets),
+            ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
+                    "Created",
+                    SortOrder.Descending
+                )
             )
         )
 
@@ -40,7 +43,7 @@ TemplateStarterScreen As screen:
         Size: =11
         Text: ="Short description of what this screen shows"
         Width: =440
-        X: =620
+        X: =580
         Y: =0
         ZIndex: =3
 
@@ -48,8 +51,8 @@ TemplateStarterScreen As screen:
         Height: =36
         OnSelect: =Back()
         Text: ="<  Back"
-        Width: =80
-        X: =1072
+        Width: =90
+        X: =1046
         Y: =14
         ZIndex: =4
 
@@ -59,15 +62,15 @@ TemplateStarterScreen As screen:
             =ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -30, TimeUnit.Days)),
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
             );
-            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded", NotificationType.Success)
+            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last 180 days)", NotificationType.Success)
         Text: ="Refresh"
         Width: =100
-        X: =1160
+        X: =1144
         Y: =14
         ZIndex: =5
 
@@ -75,8 +78,8 @@ TemplateStarterScreen As screen:
         Height: =36
         OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
         Text: ="Next  >"
-        Width: =70
-        X: =1272
+        Width: =90
+        X: =1252
         Y: =14
         ZIndex: =6
 

@@ -5,15 +5,15 @@ DashboardScreen As screen:
     Fill: =RGBA(241, 245, 249, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
     OnVisible: |
-        =ClearCollect(
-            colTickets,
-            SortByColumns(
-                Filter(
-                    'Tijuana DC Requests',
-                    Created >= DateAdd(Today(), -30, TimeUnit.Days)
-                ),
-                "Created",
-                SortOrder.Descending
+        =If(
+            IsEmpty(colTickets),
+            ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
+                    "Created",
+                    SortOrder.Descending
+                )
             )
         )
 
@@ -171,7 +171,7 @@ DashboardScreen As screen:
         Height: =64
         Size: =20
         Text: ="Business Support Ticket Dashboard"
-        Width: =680
+        Width: =560
         X: =24
         Y: =0
         ZIndex: =15
@@ -182,35 +182,28 @@ DashboardScreen As screen:
         Font: =App.Theme.Font
         Height: =64
         Size: =11
-        Text: ="Tijuana DC  |  " & CountRows(colTickets) & " tickets loaded"
+        Text: ="Tijuana DC  |  " & CountRows(colTickets) & " tickets, last 180 days"
         Width: =420
-        X: =720
+        X: =600
         Y: =0
         ZIndex: =16
 
     Button1 As modernButton:
         ContentLanguage: =CountRows(colTickets)
         OnSelect: |
-            =Set(varCutoff, DateAdd(Today(), -180, TimeUnit.Days));
-            ClearCollect(
+            =ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter(
-                        'Tijuana DC Requests',
-                        Created >= varCutoff
-                    ),
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
             );
-            Notify(
-                "Refreshed: " & CountRows(colTickets) & " tickets loaded (last 180 days)",
-                NotificationType.Success
-            )
+            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last 180 days)", NotificationType.Success)
         Height: =36
         Text: ="Refresh"
         Width: =100
-        X: =1160
+        X: =1144
         Y: =14
         ZIndex: =17
 
@@ -229,7 +222,7 @@ DashboardScreen As screen:
             FontWeight: =FontWeight.Semibold
             Height: =32
             Size: =13
-            Text: ="Tickets by Area"
+            Text: ="Active Tickets by Area"
             Width: =840
             X: =484
             Y: =506
@@ -244,7 +237,7 @@ DashboardScreen As screen:
                     Filter(
                         ForAll(
                             GroupBy(
-                                AddColumns(colTickets, AreaText, Coalesce(Area.Value, "(Blank)")),
+                                AddColumns(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved"), AreaText, Coalesce(Area.Value, "(Blank)")),
                                 AreaText,
                                 Grouped
                             ),
@@ -317,7 +310,7 @@ DashboardScreen As screen:
         FontWeight: =FontWeight.Semibold
         Height: =22
         Size: =10
-        Text: ="TOTAL TICKETS"
+        Text: ="TICKETS (LAST 180 DAYS)"
         Width: =280
         X: =44
         Y: =92
@@ -454,7 +447,7 @@ DashboardScreen As screen:
             FontWeight: =FontWeight.Semibold
             Height: =32
             Size: =13
-            Text: ="Tickets by Priority"
+            Text: ="Active Tickets by Priority"
             Width: =396
             X: =484
             Y: =200
@@ -467,11 +460,11 @@ DashboardScreen As screen:
             Items: |
                 =Filter(
                     Table(
-                        {LabelText: "Critical", Count: CountRows(Filter(colTickets, Priority.Value = "Critical"))},
-                        {LabelText: "High", Count: CountRows(Filter(colTickets, Priority.Value = "High"))},
-                        {LabelText: "Medium", Count: CountRows(Filter(colTickets, Priority.Value = "Medium"))},
-                        {LabelText: "Low", Count: CountRows(Filter(colTickets, Priority.Value = "Low"))},
-                        {LabelText: "Enhancement", Count: CountRows(Filter(colTickets, Priority.Value = "Enhancement"))}
+                        {LabelText: "Critical", Count: CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Priority.Value = "Critical"))},
+                        {LabelText: "High", Count: CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Priority.Value = "High"))},
+                        {LabelText: "Medium", Count: CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Priority.Value = "Medium"))},
+                        {LabelText: "Low", Count: CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Priority.Value = "Low"))},
+                        {LabelText: "Enhancement", Count: CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Priority.Value = "Enhancement"))}
                     ),
                     Count > 0
                 )
@@ -538,7 +531,7 @@ DashboardScreen As screen:
             FontWeight: =FontWeight.Semibold
             Height: =32
             Size: =13
-            Text: ="LUP vs DWP"
+            Text: ="Active Tickets, LUP vs DWP"
             Width: =396
             X: =40
             Y: =506
@@ -551,8 +544,8 @@ DashboardScreen As screen:
             Items: |
                 =Filter(
                     Table(
-                        {LabelText: "LUP", Count: CountRows(Filter(colTickets, System.Value = "AFS 1 LUP"))},
-                        {LabelText: "DWP", Count: CountRows(Filter(colTickets, System.Value = "AFS 1 DWP"))}
+                        {LabelText: "LUP", Count: CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && System.Value = "AFS 1 LUP"))},
+                        {LabelText: "DWP", Count: CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && System.Value = "AFS 1 DWP"))}
                     ),
                     Count > 0
                 )
@@ -566,8 +559,8 @@ DashboardScreen As screen:
             =Navigate(TeamWorkloadScreen, ScreenTransition.Fade)
         Height: =36
         Text: ="Next  >"
-        Width: =70
-        X: =1272
+        Width: =90
+        X: =1252
         Y: =14
         ZIndex: =18
 

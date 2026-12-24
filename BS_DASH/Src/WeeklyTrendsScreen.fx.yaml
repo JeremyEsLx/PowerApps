@@ -4,19 +4,19 @@ WeeklyTrendsScreen As screen:
     CopilotPromptSuggestions: =[]
     Fill: =RGBA(241, 245, 249, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
-    OnVisible: |+
-        =ClearCollect(
-            colTickets,
-            SortByColumns(
-                Filter(
-                    'Tijuana DC Requests',
-                    Created >= DateAdd(Today(), -31, TimeUnit.Days)
-                ),
-                "Created",
-                SortOrder.Descending
+    OnVisible: |
+        =Set(varTrendStart, DateAdd(Today(), -(20 + Weekday(Today(), StartOfWeek.Monday)), TimeUnit.Days));
+        If(
+            IsEmpty(colTickets),
+            ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
+                    "Created",
+                    SortOrder.Descending
+                )
             )
         )
-        
 
     wtHeaderBar As label:
         Fill: =RGBA(30, 41, 59, 1)
@@ -108,9 +108,9 @@ WeeklyTrendsScreen As screen:
         Font: =App.Theme.Font
         Height: =64
         Size: =11
-        Text: ="Tickets created vs resolved, and how fast they get closed"
+        Text: ="Last 4 weeks - tickets created vs resolved, and how fast they get closed"
         Width: =440
-        X: =620
+        X: =580
         Y: =0
         ZIndex: =9
 
@@ -120,7 +120,7 @@ WeeklyTrendsScreen As screen:
         FontWeight: =FontWeight.Semibold
         Height: =20
         Size: =10
-        Text: ="TICKETS CREATED"
+        Text: ="CREATED (LAST 4 WEEKS)"
         Width: =380
         X: =44
         Y: =88
@@ -132,7 +132,7 @@ WeeklyTrendsScreen As screen:
         FontWeight: =FontWeight.Semibold
         Height: =20
         Size: =10
-        Text: ="TICKETS RESOLVED"
+        Text: ="RESOLVED (LAST 4 WEEKS)"
         Width: =380
         X: =488
         Y: =88
@@ -144,7 +144,7 @@ WeeklyTrendsScreen As screen:
         FontWeight: =FontWeight.Semibold
         Height: =20
         Size: =10
-        Text: ="BACKLOG (CREATED MINUS RESOLVED)"
+        Text: ="NET CHANGE (CREATED MINUS RESOLVED)"
         Width: =380
         X: =932
         Y: =88
@@ -158,7 +158,7 @@ WeeklyTrendsScreen As screen:
         FontWeight: =FontWeight.Bold
         Height: =40
         Size: =22
-        Text: =CountRows(colTickets)
+        Text: =CountRows(Filter(colTickets, Created >= varTrendStart))
         Width: =380
         X: =44
         Y: =106
@@ -179,20 +179,17 @@ WeeklyTrendsScreen As screen:
                 =ClearCollect(
                     colTickets,
                     SortByColumns(
-                        Filter(
-                            'Tijuana DC Requests',
-                            Created >= DateAdd(Today(), -40, TimeUnit.Days)
-                        ),
+                        Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
                         "Created",
                         SortOrder.Descending
                     )
                 );
-                Notify("Refreshed: " & CountRows(colTickets) & " tickets loaded", NotificationType.Success)
+                Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last 180 days)", NotificationType.Success)
             Size: =0
             Height: =36
             Text: ="Refresh"
             Width: =100
-            X: =1160
+            X: =1144
             Y: =14
             ZIndex: =18
 
@@ -200,11 +197,11 @@ WeeklyTrendsScreen As screen:
             BorderStyle: =""
             Font: =""
             Height: =36
-            OnSelect: =Navigate(BS_Dashboard_2, ScreenTransition.Fade)
+            OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
             Size: =0
             Text: ="Next  >"
-            Width: =70
-            X: =1272
+            Width: =90
+            X: =1252
             Y: =14
             ZIndex: =19
 
@@ -215,8 +212,8 @@ WeeklyTrendsScreen As screen:
             OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.Fade)
             Size: =0
             Text: ="<  Back"
-            Width: =80
-            X: =1072
+            Width: =90
+            X: =1046
             Y: =14
             ZIndex: =17
 
@@ -228,7 +225,7 @@ WeeklyTrendsScreen As screen:
         FontWeight: =FontWeight.Bold
         Height: =40
         Size: =22
-        Text: =CountRows(Filter(colTickets, Status.Value = "Resolved" || Status.Value = "Closed"))
+        Text: =CountRows(Filter(colTickets, (Status.Value = "Resolved" || Status.Value = "Closed") && Coalesce('Closure Date & Time', Created) >= varTrendStart))
         Width: =380
         X: =488
         Y: =106
@@ -236,7 +233,7 @@ WeeklyTrendsScreen As screen:
 
     Label2_2 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =If(CountRows(colTickets) - CountRows(Filter(colTickets, Status.Value = "Resolved" || Status.Value = "Closed")) > 0, RGBA(220, 38, 38, 1), RGBA(22, 163, 74, 1))
+        Color: =If(Value(Self.Text) > 0, RGBA(220, 38, 38, 1), RGBA(22, 163, 74, 1))
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
@@ -245,8 +242,8 @@ WeeklyTrendsScreen As screen:
         Text: |-
             =With(
                 {
-                    c: CountRows(colTickets),
-                    r: CountRows(Filter(colTickets, Status.Value = "Resolved" || Status.Value = "Closed"))
+                    c: CountRows(Filter(colTickets, Created >= varTrendStart)),
+                    r: CountRows(Filter(colTickets, (Status.Value = "Resolved" || Status.Value = "Closed") && Coalesce('Closure Date & Time', Created) >= varTrendStart))
                 },
                 If(c - r > 0, "+", "") & (c - r)
             )
@@ -267,7 +264,7 @@ WeeklyTrendsScreen As screen:
                 {
                     Weeks: SortByColumns(
                         ForAll(
-                            Sequence(5, 0),
+                            Sequence(4, 0),
                             With(
                                 {
                                     StartDate: DateAdd(
@@ -277,6 +274,7 @@ WeeklyTrendsScreen As screen:
                                     )
                                 },
                                 {
+                                    SortKey: Text(StartDate, "yyyy-mm-dd"),
                                     Label: Text(StartDate, "mm/dd"),
                                     Created: CountRows(
                                         Filter(
@@ -295,7 +293,7 @@ WeeklyTrendsScreen As screen:
                                 }
                             )
                         ),
-                        "Label",
+                        "SortKey",
                         SortOrder.Ascending
                     )
                 },
@@ -329,7 +327,7 @@ WeeklyTrendsScreen As screen:
                             With(
                                 {
                                     row: Index(Weeks, Value + 1),
-                                    x: 60 + (Value * 140)
+                                    x: 90 + (Value * 190)
                                 },
                                 With(
                                     {
@@ -362,7 +360,7 @@ WeeklyTrendsScreen As screen:
                             With(
                                 {
                                     row: Index(Weeks, Value + 1),
-                                    x: 82 + (Value * 140)
+                                    x: 112 + (Value * 190)
                                 },
                                 x & "," & (250 - ((row.Resolved / MaxVal) * 190)) & " "
                             ),
@@ -391,7 +389,7 @@ WeeklyTrendsScreen As screen:
                 {
                     Weeks: SortByColumns(
                         ForAll(
-                            Sequence(5, 0),
+                            Sequence(4, 0),
                             With(
                                 {
                                     StartDate: DateAdd(
@@ -401,6 +399,7 @@ WeeklyTrendsScreen As screen:
                                     )
                                 },
                                 {
+                                    SortKey: Text(StartDate, "yyyy-mm-dd"),
                                     Label: Text(StartDate, "mm/dd"),
                                     Created: CountRows(
                                         Filter(
@@ -419,10 +418,10 @@ WeeklyTrendsScreen As screen:
                                 }
                             )
                         ),
-                        "Label",
+                        "SortKey",
                         SortOrder.Ascending
                     ),
-                    N: 5
+                    N: 4
                 },
                 "data:image/svg+xml;utf8," &
                 EncodeUrl(
@@ -494,22 +493,22 @@ WeeklyTrendsScreen As screen:
                                             Filter(
                                                 WeekTickets,
                                                 (Status.Value = "Resolved" || Status.Value = "Closed") &&
-                                                DateDiff(Created, Coalesce(Modified, Created), TimeUnit.Hours) <= 24
+                                                DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours) <= 24
                                             )
                                         ),
                                         From24To48: CountRows(
                                             Filter(
                                                 WeekTickets,
                                                 (Status.Value = "Resolved" || Status.Value = "Closed") &&
-                                                DateDiff(Created, Coalesce(Modified, Created), TimeUnit.Hours) > 24 &&
-                                                DateDiff(Created, Coalesce(Modified, Created), TimeUnit.Hours) <= 48
+                                                DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours) > 24 &&
+                                                DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours) <= 48
                                             )
                                         ),
                                         Over48: CountRows(
                                             Filter(
                                                 WeekTickets,
                                                 (Status.Value = "Resolved" || Status.Value = "Closed") &&
-                                                DateDiff(Created, Coalesce(Modified, Created), TimeUnit.Hours) > 48
+                                                DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours) > 48
                                             )
                                         ),
                                         StillOpen: CountRows(
@@ -650,22 +649,22 @@ WeeklyTrendsScreen As screen:
                                             Filter(
                                                 WeekTickets,
                                                 (Status.Value = "Resolved" || Status.Value = "Closed") &&
-                                                DateDiff(Created, Coalesce(Modified, Created), TimeUnit.Hours) <= 24
+                                                DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours) <= 24
                                             )
                                         ),
                                         From24To48: CountRows(
                                             Filter(
                                                 WeekTickets,
                                                 (Status.Value = "Resolved" || Status.Value = "Closed") &&
-                                                DateDiff(Created, Coalesce(Modified, Created), TimeUnit.Hours) > 24 &&
-                                                DateDiff(Created, Coalesce(Modified, Created), TimeUnit.Hours) <= 48
+                                                DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours) > 24 &&
+                                                DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours) <= 48
                                             )
                                         ),
                                         Over48: CountRows(
                                             Filter(
                                                 WeekTickets,
                                                 (Status.Value = "Resolved" || Status.Value = "Closed") &&
-                                                DateDiff(Created, Coalesce(Modified, Created), TimeUnit.Hours) > 48
+                                                DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours) > 48
                                             )
                                         ),
                                         StillOpen: CountRows(

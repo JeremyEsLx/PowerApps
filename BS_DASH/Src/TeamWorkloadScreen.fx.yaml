@@ -4,46 +4,38 @@ TeamWorkloadScreen As screen:
     CopilotPromptSuggestions: =[]
     Fill: =RGBA(241, 245, 249, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
-    OnVisible: |+
-        =ClearCollect(
-            colTickets,
-            SortByColumns(
-                Filter(
-                    'Tijuana DC Requests',
-                    Created >= DateAdd(Today(), -30, TimeUnit.Days)
-                ),
-                "Created",
-                SortOrder.Descending
+    OnVisible: |
+        =If(
+            IsEmpty(colTickets),
+            ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
+                    "Created",
+                    SortOrder.Descending
+                )
             )
         )
-        
 
     Button1_1 As modernButton:
         BorderStyle: =""
         ContentLanguage: =CountRows(colTickets)
         Font: =""
         OnSelect: |
-            =Set(varCutoff, DateAdd(Today(), -180, TimeUnit.Days));
-            ClearCollect(
+            =ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter(
-                        'Tijuana DC Requests',
-                        Created >= varCutoff
-                    ),
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -180, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
             );
-            Notify(
-                "Refreshed: " & CountRows(colTickets) & " tickets loaded (last 180 days)",
-                NotificationType.Success
-            )
+            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last 180 days)", NotificationType.Success)
         Size: =0
         Height: =36
         Text: ="Refresh"
         Width: =100
-        X: =1160
+        X: =1144
         Y: =14
         ZIndex: =9
 
@@ -55,8 +47,8 @@ TeamWorkloadScreen As screen:
             =Navigate(WeeklyTrendsScreen, ScreenTransition.Fade)
         Size: =0
         Text: ="Next  >"
-        Width: =70
-        X: =1272
+        Width: =90
+        X: =1252
         Y: =14
         ZIndex: =10
 
@@ -67,8 +59,8 @@ TeamWorkloadScreen As screen:
         OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
         Size: =0
         Text: ="<  Back"
-        Width: =80
-        X: =1072
+        Width: =90
+        X: =1046
         Y: =14
         ZIndex: =8
 
@@ -92,12 +84,68 @@ TeamWorkloadScreen As screen:
         Y: =80
         ZIndex: =2
 
-    twCardWeekly As label:
+    twOldestTickets As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =320
-        Text: =""
+        Image: |-
+            =With(
+                {
+                    Rows: FirstN(
+                        SortByColumns(
+                            AddColumns(
+                                Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved"),
+                                DaysOpen,
+                                DateDiff(Created, Today(), TimeUnit.Days)
+                            ),
+                            "DaysOpen",
+                            SortOrder.Descending
+                        ),
+                        8
+                    )
+                },
+                "data:image/svg+xml;utf8," &
+                EncodeUrl(
+                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 872 320'>" &
+                    "<text x='16' y='30' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Oldest Open Tickets</text>" &
+                    "<text x='16' y='48' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>The 8 open tickets that have been waiting the longest</text>" &
+                    "<rect x='8' y='58' width='856' height='26' rx='4' fill='rgb(241,245,249)'/>" &
+                    "<text x='16' y='75' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>ID</text>" &
+                    "<text x='80' y='75' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>TITLE</text>" &
+                    "<text x='500' y='75' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>ASSIGNED TO</text>" &
+                    "<text x='690' y='75' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>PRIORITY</text>" &
+                    "<text x='856' y='75' text-anchor='end' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>DAYS OPEN</text>" &
+                    Concat(
+                        Sequence(CountRows(Rows)),
+                        With(
+                            {
+                                r: Index(Rows, Value),
+                                y: 84 + (Value * 28)
+                            },
+                            With(
+                                {
+                                    t: Substitute(Substitute(Substitute(Left(Coalesce(r.Title, ""), 55), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                                    who: Substitute(Coalesce(r.'Assigned to'.DisplayName, "(Unassigned)"), "&", "&amp;"),
+                                    dc: If(r.DaysOpen > 14, "rgb(220,38,38)", r.DaysOpen > 7, "rgb(217,119,6)", "rgb(15,23,42)")
+                                },
+                                "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(100,116,139)'>" & r.ID & "</text>" &
+                                "<text x='80' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(15,23,42)'>" & t & "</text>" &
+                                "<text x='500' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & who & "</text>" &
+                                "<text x='690' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & Coalesce(r.Priority.Value, "-") & "</text>" &
+                                "<text x='856' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='" & dc & "'>" & r.DaysOpen & "</text>" &
+                                "<line x1='8' x2='864' y1='" & (y + 10) & "' y2='" & (y + 10) & "' stroke='rgb(226,232,240)' stroke-width='1'/>"
+                            )
+                        )
+                    ) &
+                    If(
+                        CountRows(Rows) = 0,
+                        "<text x='436' y='190' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No open tickets</text>",
+                        ""
+                    ) &
+                    "</svg>"
+                )
+            )
         Width: =872
         X: =468
         Y: =80
@@ -148,75 +196,9 @@ TeamWorkloadScreen As screen:
         Size: =11
         Text: ="Who has open tickets, and how long they have been open"
         Width: =440
-        X: =620
+        X: =580
         Y: =0
         ZIndex: =7
-
-    CompositeLineChart1 As group:
-        Height: =5
-        Width: =5
-        X: =40
-        Y: =40
-        ZIndex: =11
-
-        Title5 As label:
-            Align: =Align.Left
-            Color: =RGBA(30, 41, 59, 1)
-            DisabledColor: =RGBA(166, 166, 166, 1)
-            Font: =App.Theme.Font
-            FontWeight: =FontWeight.Semibold
-            Height: =32
-            Size: =13
-            Text: ="New Tickets per Week"
-            Width: =840
-            X: =484
-            Y: =88
-            ZIndex: =12
-
-        LineChart1 As lineChart:
-            DisabledBorderColor: =RGBA(166, 166, 166, 1)
-            Height: =268
-            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(14, 165, 233, 1), RGBA(20, 184, 166, 1), RGBA(34, 197, 94, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(239, 68, 68, 1), RGBA(168, 85, 247, 1), RGBA(236, 72, 153, 1), RGBA(100, 116, 139, 1), RGBA(15, 118, 110, 1)]
-            Items: |-
-                =SortByColumns(
-                    ForAll(
-                        GroupBy(
-                            AddColumns(
-                                Filter(
-                                    colTickets,
-                                    Created >= DateAdd(Today(), -35, TimeUnit.Days)
-                                ),
-                                WeekKey,
-                                Text(Year(Created), "0000") & "-" & Text(WeekNum(Created, StartOfWeek.Monday), "00")
-                            ),
-                            WeekKey,
-                            Grouped
-                        ),
-                        {
-                            Period: "Wk " & Right(WeekKey, 2),
-                            Count: CountRows(Grouped)
-                        }
-                    ),
-                    "Period",
-                    SortOrder.Ascending
-                )
-            Size: =11
-            Width: =856
-            X: =476
-            Y: =124
-            ZIndex: =13
-
-        Legend1 As legend:
-            DisabledColor: =RGBA(166, 166, 166, 1)
-            Font: =App.Theme.Font
-            Height: =323
-            ItemColorSet: =LineChart1.ItemColorSet
-            Items: =LineChart1.SeriesLabels
-            Visible: =false
-            Width: =771
-            X: =594
-            Y: =97
-            ZIndex: =14
 
     CompositeColumnChart5 As group:
         Height: =5
