@@ -1,0 +1,360 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  DashboardScreen:
+    Properties:
+      OnVisible: |+
+        =ClearCollect(
+            colTickets,
+            SortByColumns(
+                Filter(
+                    'Tijuana DC Requests',
+                    Created >= DateAdd(Today(), -30, TimeUnit.Days)
+                ),
+                "Created",
+                SortOrder.Descending
+            )
+        )
+    Children:
+      - Label1:
+          Control: Label@2.5.1
+          Properties:
+            ContentLanguage: =CountRows(colTickets)
+            FontWeight: =FontWeight.Semibold
+            Height: =61
+            Size: =23
+            Text: ="Business Support Ticket Dashboard"
+            Width: =569
+            X: =25
+      - Button1:
+          Control: ModernButton@1.0.0
+          Properties:
+            ContentLanguage: =CountRows(colTickets)
+            OnSelect: |+
+              =Set(varCutoff, DateAdd(Today(), -180, TimeUnit.Days));
+              ClearCollect(
+                  colTickets,
+                  SortByColumns(
+                      Filter(
+                          'Tijuana DC Requests',
+                          Created >= varCutoff
+                      ),
+                      "Created",
+                      SortOrder.Descending
+                  )
+              );
+              Notify(
+                  "Refreshed: " & CountRows(colTickets) & " tickets loaded (last 180 days)",
+                  NotificationType.Success
+              )
+            Text: ="Refresh "
+            Width: =84
+            X: =1250
+            Y: =14
+      - Title6:
+          Control: Label@2.5.1
+          Group: CompositePieChart3
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            ContentLanguage: =CountRows(colTickets)
+            Height: =31
+            Size: =14
+            Text: ="Active Tickets by Status"
+            Width: =470
+            X: =29
+            Y: =100
+      - PieChart3:
+          Control: PieChart@2.3.0
+          Group: CompositePieChart3
+          Properties:
+            ContentLanguage: =CountRows(colTickets)
+            Height: =387
+            Items: |-
+              =Filter(
+                  Table(
+                      {StatusText: "Open", Count: CountRows(Filter(colTickets, Status.Value = "Open"))},
+                      {StatusText: "Under Review by Business Support", Count: CountRows(Filter(colTickets, Status.Value = "Under Review by Business Support"))},
+                      {StatusText: "Under Validation by Business", Count: CountRows(Filter(colTickets, Status.Value = "Under Validation by Business"))},
+                      {StatusText: "Under Review by IT", Count: CountRows(Filter(colTickets, Status.Value = "Under Review by IT"))},
+                      {StatusText: "WIP by IT", Count: CountRows(Filter(colTickets, Status.Value = "WIP by IT"))},
+                      {StatusText: "WIP by Business Support", Count: CountRows(Filter(colTickets, Status.Value = "WIP by Business Support"))},
+                      {StatusText: "WIP by 3rd Party", Count: CountRows(Filter(colTickets, Status.Value = "WIP by 3rd Party"))},
+                      {StatusText: "Additional Info Needed", Count: CountRows(Filter(colTickets, Status.Value = "Additional Info Needed"))},
+                      {StatusText: "WIP by Ops", Count: CountRows(Filter(colTickets, Status.Value = "WIP by Ops"))},
+                      {StatusText: "Enhancement Requested", Count: CountRows(Filter(colTickets, Status.Value = "Enhancement Requested"))},
+                      {StatusText: "Requirements Provided", Count: CountRows(Filter(colTickets, Status.Value = "Requirements Provided"))}
+                  ),
+                  Count > 0
+              )
+            Items.Labels: =StatusText
+            Items.Series: =Count
+            Width: =470
+            X: =29
+            Y: =87
+      - Label3:
+          Control: Label@2.5.1
+          Properties:
+            FontWeight: =FontWeight.Semibold
+            Text: ="Tickets (last 30 days):"
+            Width: =177
+            X: =29
+            Y: =53
+      - Label3_1:
+          Control: Label@2.5.1
+          Properties:
+            FontWeight: =FontWeight.Semibold
+            Text: ="Active Tickets:"
+            Width: =132
+            X: =279
+            Y: =53
+      - Label3_2:
+          Control: Label@2.5.1
+          Properties:
+            FontWeight: =FontWeight.Semibold
+            Text: ="Active Critical / High:"
+            Width: =177
+            X: =456
+            Y: =53
+      - Label3_3:
+          Control: Label@2.5.1
+          Properties:
+            FontWeight: =FontWeight.Semibold
+            Height: =42
+            Text: ="Over 7 Days:"
+            Width: =109
+            X: =687
+            Y: =51
+      - Label4:
+          Control: Label@2.5.1
+          Properties:
+            FontWeight: =FontWeight.Lighter
+            Text: |+
+              =CountRows(colTickets)
+            Width: =72
+            X: =205
+            Y: =55
+      - Label5:
+          Control: Label@2.5.1
+          Properties:
+            FontWeight: =FontWeight.Lighter
+            Text: |+
+              =CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved"))
+            Width: =61
+            X: =395
+            Y: =53
+      - Label4_1:
+          Control: Label@2.5.1
+          Properties:
+            FontWeight: =FontWeight.Lighter
+            Text: |
+              =CountRows(
+                  Filter(
+                      colTickets,
+                      (Priority.Value = "Critical" || Priority.Value = "High") &&
+                      Status.Value <> "Closed" &&
+                      Status.Value <> "Resolved"
+                  )
+              )
+            Width: =72
+            X: =630
+            Y: =53
+      - Label5_1:
+          Control: Label@2.5.1
+          Properties:
+            FontWeight: =FontWeight.Lighter
+            Text: |-
+              =CountRows(
+                  Filter(
+                      colTickets,
+                      Status.Value <> "Closed" && 
+                      Status.Value <> "Resolved" && 
+                      DateDiff(Created, Today(), TimeUnit.Days) > 7
+                  )
+              )
+            Width: =61
+            X: =796
+            Y: =53
+      - Title1:
+          Control: Label@2.5.1
+          Group: CompositeColumnChart1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Height: =30
+            Size: =14
+            Text: ="Tickets by area"
+            Width: =982
+            X: =366
+            Y: =453
+      - ColumnChart1:
+          Control: BarChart@2.4.0
+          Group: CompositeColumnChart1
+          Properties:
+            Height: =337
+            Items: |-
+              =SortByColumns(
+                  Filter(
+                      ForAll(
+                          GroupBy(
+                              AddColumns(colTickets, AreaText, Coalesce(Area.Value, "(Blank)")),
+                              AreaText,
+                              Grouped
+                          ),
+                          {AreaText: AreaText, Count: CountRows(Grouped)}
+                      ),
+                      Count > 0
+                  ),
+                  "Count",
+                  SortOrder.Descending
+              )
+            Items.Labels: =AreaText
+            Items.Series1: =Count
+            Items.Series2: =Count
+            Items.Series3: =Count
+            Items.Series4: =Count
+            Items.Series5: =Count
+            Items.Series6: =Count
+            Items.Series7: =Count
+            Items.Series8: =Count
+            Items.Series9: =Count
+            Width: =980
+            X: =385
+            Y: =426
+      - Title2:
+          Control: Label@2.5.1
+          Group: CompositeColumnChart2
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Height: =43
+            Size: =14
+            Text: ="Tickets by priority"
+            Width: =389
+            X: =496
+            Y: =99
+      - ColumnChart2:
+          Control: BarChart@2.4.0
+          Group: CompositeColumnChart2
+          Properties:
+            Height: =336
+            Items: |+
+              =Filter(
+                  Table(
+                      {LabelText: "Critical", Count: CountRows(Filter(colTickets, Priority.Value = "Critical"))},
+                      {LabelText: "High", Count: CountRows(Filter(colTickets, Priority.Value = "High"))},
+                      {LabelText: "Medium", Count: CountRows(Filter(colTickets, Priority.Value = "Medium"))},
+                      {LabelText: "Low", Count: CountRows(Filter(colTickets, Priority.Value = "Low"))},
+                      {LabelText: "Enhancement", Count: CountRows(Filter(colTickets, Priority.Value = "Enhancement"))}
+                  ),
+                  Count > 0
+              )
+            Items.Labels: =LabelText
+            Items.Series1: =Count
+            Items.Series2: =Count
+            Items.Series3: =Count
+            Items.Series4: =Count
+            Items.Series5: =Count
+            Items.Series6: =Count
+            Items.Series7: =Count
+            Items.Series8: =Count
+            Items.Series9: =Count
+            Width: =389
+            X: =499
+            Y: =103
+      - Title3:
+          Control: Label@2.5.1
+          Group: CompositeColumnChart3
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Height: =35
+            Size: =14
+            Text: ="Active by Age"
+            Width: =410
+            X: =924
+            Y: =99
+      - ColumnChart3:
+          Control: BarChart@2.4.0
+          Group: CompositeColumnChart3
+          Properties:
+            Height: =352
+            Items: |-
+              =With(
+                  {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
+                  Filter(
+                      Table(
+                          {Bucket: "0-2 days", Count: CountRows(Filter(Active, DateDiff(Created, Today(), TimeUnit.Days) <= 2))},
+                          {Bucket: "3-7 days", Count: CountRows(Filter(Active, DateDiff(Created, Today(), TimeUnit.Days) >= 3 && DateDiff(Created, Today(), TimeUnit.Days) <= 7))},
+                          {Bucket: "8-14 days", Count: CountRows(Filter(Active, DateDiff(Created, Today(), TimeUnit.Days) >= 8 && DateDiff(Created, Today(), TimeUnit.Days) <= 14))},
+                          {Bucket: "15+ days", Count: CountRows(Filter(Active, DateDiff(Created, Today(), TimeUnit.Days) > 14))}
+                      ),
+                      Count > 0
+                  )
+              )
+            Items.Labels: =Bucket
+            Items.Series1: =Count
+            Items.Series2: =Count
+            Items.Series3: =Count
+            Items.Series4: =Count
+            Items.Series5: =Count
+            Items.Series6: =Count
+            Items.Series7: =Count
+            Items.Series8: =Count
+            Items.Series9: =Count
+            Width: =410
+            X: =923
+            Y: =87
+      - Title4:
+          Control: Label@2.5.1
+          Group: CompositeColumnChart4
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Height: =19
+            Size: =14
+            Text: ="LUP vs DWP"
+            Width: =307
+            X: =58
+            Y: =450
+      - ColumnChart4:
+          Control: BarChart@2.4.0
+          Group: CompositeColumnChart4
+          Properties:
+            Height: =283
+            Items: |+
+              =Filter(
+                  Table(
+                      {LabelText: "LUP", Count: CountRows(Filter(colTickets, System.Value = "AFS 1 LUP"))},
+                      {LabelText: "DWP", Count: CountRows(Filter(colTickets, System.Value = "AFS 1 DWP"))}
+                  ),
+                  Count > 0
+              )
+            Items.Labels: =LabelText
+            Items.Series1: =Count
+            Items.Series2: =Count
+            Items.Series3: =Count
+            Items.Series4: =Count
+            Items.Series5: =Count
+            Items.Series6: =Count
+            Items.Series7: =Count
+            Items.Series8: =Count
+            Items.Series9: =Count
+            Width: =307
+            X: =51
+            Y: =477
+      - Button3:
+          Control: ModernButton@1.0.0
+          Properties:
+            OnSelect: |+
+              =Navigate(DashboardScreen2, ScreenTransition.Fade)
+            Text: =">"
+            Width: =33
+            X: =1207
+            Y: =14

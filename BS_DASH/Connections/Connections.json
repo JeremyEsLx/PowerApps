@@ -1,0 +1,30 @@
+{
+  "9524ee7a-67dc-4db9-8a4c-b92d436b987f": {
+    "appActions": [
+      "providers/PowerPlatform.Governance/Operations/Read"
+    ],
+    "connectionRef": {
+      "apiTier": "Standard",
+      "displayName": "SharePoint",
+      "iconUri": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1834/1.0.1834.5089/sharepointonline/icon.png",
+      "id": "/providers/microsoft.powerapps/apis/shared_sharepointonline",
+      "parameterHints": {},
+      "parameterHintsV2": {}
+    },
+    "datasets": {
+      "https://luxotticagroup.sharepoint.com/sites/AtlantaDCSupportCenter": {
+        "dataSources": {
+          "Tijuana DC Requests": {
+            "tableName": "5b7a0979-945b-45c2-bf16-1552786e9015"
+          }
+        }
+      }
+    },
+    "dataSources": [
+      "Tijuana DC Requests"
+    ],
+    "dependencies": {},
+    "dependents": [],
+    "id": "9524ee7a-67dc-4db9-8a4c-b92d436b987f"
+  }
+}

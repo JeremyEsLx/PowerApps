@@ -1,0 +1,342 @@
+DashboardScreen2 As screen:
+    CopilotContext: |-
+        ={ ScreenName: Self.Name }
+    CopilotPromptSuggestions: =[]
+    Fill: =Color.White
+    LoadingSpinnerColor: =App.Theme.Colors.Primary
+    OnVisible: |+
+        =ClearCollect(
+            colTickets,
+            SortByColumns(
+                Filter(
+                    'Tijuana DC Requests',
+                    Created >= DateAdd(Today(), -30, TimeUnit.Days)
+                ),
+                "Created",
+                SortOrder.Descending
+            )
+        )
+        
+
+    Button1_1 As modernButton:
+        BorderStyle: =""
+        ContentLanguage: =CountRows(colTickets)
+        Font: =""
+        OnSelect: |
+            =Set(varCutoff, DateAdd(Today(), -180, TimeUnit.Days));
+            ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter(
+                        'Tijuana DC Requests',
+                        Created >= varCutoff
+                    ),
+                    "Created",
+                    SortOrder.Descending
+                )
+            );
+            Notify(
+                "Refreshed: " & CountRows(colTickets) & " tickets loaded (last 180 days)",
+                NotificationType.Success
+            )
+        Size: =0
+        Text: ="Refresh "
+        Width: =84
+        X: =1250
+        Y: =14
+        ZIndex: =1
+
+    Button3_2 As modernButton:
+        BorderStyle: =""
+        Font: =""
+        OnSelect: |
+            =Navigate(BS_Dashboard_1, ScreenTransition.Fade)
+        Size: =0
+        Text: =">"
+        Width: =33
+        X: =1207
+        Y: =14
+        ZIndex: =2
+
+    Button3_3 As modernButton:
+        BorderStyle: =""
+        Font: =""
+        OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
+        Size: =0
+        Text: ="<"
+        Width: =33
+        X: =1162
+        Y: =14
+        ZIndex: =3
+
+    Label1_1 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        ContentLanguage: =CountRows(colTickets)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =61
+        Size: =23
+        Text: ="Business Support Ticket Dashboard"
+        Width: =569
+        ZIndex: =4
+
+    CompositeLineChart1 As group:
+        Height: =5
+        Width: =5
+        X: =40
+        Y: =40
+        ZIndex: =5
+
+        Title5 As label:
+            Align: =Align.Center
+            Color: =RGBA(0, 0, 0, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =37
+            Text: ="Tickets created by week"
+            Width: =850
+            X: |
+                =515
+            Y: =97
+            ZIndex: =6
+
+        LineChart1 As lineChart:
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Height: =323
+            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Items: |-
+                =SortByColumns(
+                    ForAll(
+                        GroupBy(
+                            AddColumns(
+                                Filter(
+                                    colTickets,
+                                    Created >= DateAdd(Today(), -35, TimeUnit.Days)
+                                ),
+                                WeekKey,
+                                Text(Year(Created), "0000") & "-" & Text(WeekNum(Created, StartOfWeek.Monday), "00")
+                            ),
+                            WeekKey,
+                            Grouped
+                        ),
+                        {
+                            Period: "Wk " & Right(WeekKey, 2),
+                            Count: CountRows(Grouped)
+                        }
+                    ),
+                    "Period",
+                    SortOrder.Ascending
+                )
+            Size: =11
+            Width: =850
+            X: |
+                =515
+            Y: =97
+            ZIndex: =7
+
+        Legend1 As legend:
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =323
+            ItemColorSet: =LineChart1.ItemColorSet
+            Items: =LineChart1.SeriesLabels
+            Width: =771
+            X: =594
+            Y: =97
+            ZIndex: =8
+
+    CompositeColumnChart5 As group:
+        Height: =5
+        Width: =5
+        X: =40
+        Y: =40
+        ZIndex: =9
+
+        Title8 As label:
+            Align: =Align.Center
+            Color: =RGBA(0, 0, 0, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =31
+            Text: ="Active tickets by Asignee"
+            Width: =470
+            X: =25
+            Y: =97
+            ZIndex: =10
+
+        ColumnChart5 As barChart:
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Height: =692
+            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Items: |-
+                =With(
+                    {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
+                    SortByColumns(
+                        Filter(
+                            ForAll(
+                                GroupBy(
+                                    AddColumns(
+                                        Active,
+                                        Assignee,
+                                        Coalesce('Assigned to'.DisplayName, "(Unassigned)")
+                                    ),
+                                    Assignee,
+                                    Grouped
+                                ),
+                                {Assignee: Assignee, Count: CountRows(Grouped)}
+                            ),
+                            Count > 0
+                        ),
+                        "Count",
+                        SortOrder.Descending
+                    )
+                )
+            Width: =470
+            X: |
+                =24
+            Y: =61
+            ZIndex: =11
+
+        Legend3 As legend:
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =550
+            ItemColorSet: =ColumnChart5.ItemColorSet
+            Items: =ColumnChart5.SeriesLabels
+            Width: =470
+            X: =25
+            Y: =97
+            ZIndex: =12
+
+    CompositeColumnChart6 As group:
+        Height: =5
+        Width: =5
+        X: =40
+        Y: =40
+        ZIndex: =13
+
+        Title9 As label:
+            Align: =Align.Center
+            Color: =RGBA(0, 0, 0, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =41
+            Text: ="Avg. age of active tickets by priority"
+            Width: =400
+            X: =515
+            Y: =414
+            ZIndex: =14
+
+        ColumnChart6 As barChart:
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Height: =338
+            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Items: |-
+                =With(
+                    {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
+                    Filter(
+                        Table(
+                            {
+                                PriorityText: "Critical",
+                                AvgAge: If(
+                                    CountRows(Filter(Active, Priority.Value = "Critical")) = 0,
+                                    Blank(),
+                                    Round(Average(Filter(Active, Priority.Value = "Critical"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
+                                )
+                            },
+                            {
+                                PriorityText: "High",
+                                AvgAge: If(
+                                    CountRows(Filter(Active, Priority.Value = "High")) = 0,
+                                    Blank(),
+                                    Round(Average(Filter(Active, Priority.Value = "High"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
+                                )
+                            },
+                            {
+                                PriorityText: "Medium",
+                                AvgAge: If(
+                                    CountRows(Filter(Active, Priority.Value = "Medium")) = 0,
+                                    Blank(),
+                                    Round(Average(Filter(Active, Priority.Value = "Medium"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
+                                )
+                            },
+                            {
+                                PriorityText: "Low",
+                                AvgAge: If(
+                                    CountRows(Filter(Active, Priority.Value = "Low")) = 0,
+                                    Blank(),
+                                    Round(Average(Filter(Active, Priority.Value = "Low"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
+                                )
+                            },
+                            {
+                                PriorityText: "Enhancement",
+                                AvgAge: If(
+                                    CountRows(Filter(Active, Priority.Value = "Enhancement")) = 0,
+                                    Blank(),
+                                    Round(Average(Filter(Active, Priority.Value = "Enhancement"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
+                                )
+                            }
+                        ),
+                        !IsBlank(AvgAge)
+                    )
+                )
+            X: =515
+            Y: =409
+            ZIndex: =15
+
+    CompositeColumnChart7 As group:
+        Height: =5
+        Width: =5
+        X: =40
+        Y: =40
+        ZIndex: =16
+
+        Title10 As label:
+            Align: =Align.Center
+            Color: =RGBA(0, 0, 0, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =20
+            Text: ="Active Critical / High by Area"
+            Width: =450
+            X: =915
+            Y: =430
+            ZIndex: =17
+
+        ColumnChart7 As barChart:
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Height: =301
+            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Items: |
+                =With(
+                    {
+                        UrgentActive: Filter(
+                            colTickets,
+                            Status.Value <> "Closed" &&
+                            Status.Value <> "Resolved" &&
+                            (Priority.Value = "Critical" || Priority.Value = "High")
+                        )
+                    },
+                    SortByColumns(
+                        Filter(
+                            ForAll(
+                                GroupBy(
+                                    AddColumns(UrgentActive, AreaText, Coalesce(Area.Value, "(Blank)")),
+                                    AreaText,
+                                    Grouped
+                                ),
+                                {Area: AreaText, Count: CountRows(Grouped)}
+                            ),
+                            Count > 0 && Area <> "(Blank)"
+                        ),
+                        "Count",
+                        SortOrder.Descending
+                    )
+                )
+            Width: =450
+            X: =915
+            Y: =452
+            ZIndex: =18
+

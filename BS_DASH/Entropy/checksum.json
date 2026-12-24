@@ -1,0 +1,28 @@
+{
+  "ClientPerFileChecksums": {
+    "AppCheckerResult.sarif": "C8_vqxE1xIidGz+EakR5COfC58k9wbgeW7xPKAdZOfJp8U=",
+    "Components\\4.json": "C8_SFaZVjhUAEP2nS55tsG9jGqvF3tEavTScTnxXs249ro=",
+    "ComponentsMetadata.json": "C8_KqsxXVHJ5Sx7ln6Rt3oRUquKpEK5BxxTe4s7dgqimzw=",
+    "Controls\\1.json": "C8_+9bWWWaDtzI/rA9xGR0GFD302+//iUIr6k2V6TsJM50=",
+    "Controls\\32.json": "C8_c7LH8Em/OaJ9Q4oapTPxK1CKhDW0QB5XTJHVaHxjq18=",
+    "Controls\\5.json": "C8_T5wi7dRpaIBbBbx3aozq/NgyDN5EQG7X+UqVT81SFQc=",
+    "Controls\\51.json": "C8_JqmfBGLKH+ONVYUR3kqw8iABgsT19gplxMCmR1QxYog=",
+    "Controls\\64.json": "C8_67tIdjgwq4NzCC0I8yrOh2mGHmfPYKTuIDI0M7mTBlE=",
+    "Header.json": "C8_MgiD1Bmo276wn8HBF2QF+93Nv93xZfku2SDvGnh2OLQ=",
+    "Properties.json": "C8_trce5LdTHylWJBqE8AQKtERwe+MJLZyC1+UPQSRcexc=",
+    "References\\DataSources.json": "C8_FZF+tBnmosW35FdA9GRiIEsVHDQfbXHxp3423Ji1KNc=",
+    "References\\ModernThemes.json": "C8_KDQJ/3t27vgKx25iCQB/PGqxkWE34ZB7Eyb+RxNxY0k=",
+    "References\\Resources.json": "C8_s+se9qfOYnCKwfIt6gbv1FGBHW47JCt5d/CkUpqbcjk=",
+    "References\\Templates.json": "C8_mMHl1UA8rSEwOMcxyZliZluQM2pPr1S0cN24ydScY+E=",
+    "References\\Themes.json": "C8_ytJFiaOMdlYA0nM3jYdMrpVXWVzEGbc/mBDhxyOUNZg=",
+    "Resources\\PublishInfo.json": "C8_G6NpRoBKbYDfNj6bLhHCeS8D9p/DsAFIt6W3vxDQ8UQ=",
+    "Src\\_EditorState.pa.yaml": "C8_ENcEvPQNNtniw8/WfY5W7JKLCvIN/lq0lOdX830adCg=",
+    "Src\\App.pa.yaml": "C8_TaouJuWWZpc7g1OJXOjO9mf3P6EVkFJA8VQXX4pFPtU=",
+    "Src\\BS_Dashboard_1.pa.yaml": "C8_EvAceAbH7dKXgF6sARsGogAao0/8WXeyCU4jZ+3hMFc=",
+    "Src\\BS_Dashboard_2.pa.yaml": "C8_hSVLMZ1lx41kZHIHYpDuedUPufUcjAcebsK+94/ETTQ=",
+    "Src\\Components\\Component1.pa.yaml": "C8_4kXIoDTq6qcx3k//yatZBbSmI0AZu3d26wkfArP84EM=",
+    "Src\\DashboardScreen.pa.yaml": "C8_Qo2/zC8gz38HUkHtkFdDP5H89KTXK6JmHxr6vgayTfM=",
+    "Src\\DashboardScreen2.pa.yaml": "C8_NXy/aSwNnbKqEbdzkGopzZ9dypkw147d2jfGbwXNeo8="
+  },
+  "ClientStampedChecksum": "C8_NGJEJkuiuKkjEyjIwJsibN0rAx+nFR3TJs6Rf/sxju0="
+}

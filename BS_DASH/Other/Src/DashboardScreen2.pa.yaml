@@ -1,0 +1,341 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  DashboardScreen2:
+    Properties:
+      OnVisible: |+
+        =ClearCollect(
+            colTickets,
+            SortByColumns(
+                Filter(
+                    'Tijuana DC Requests',
+                    Created >= DateAdd(Today(), -30, TimeUnit.Days)
+                ),
+                "Created",
+                SortOrder.Descending
+            )
+        )
+
+    Children:
+      - Button1_1:
+          Control: ModernButton@1.0.0
+          Properties:
+            ContentLanguage: =CountRows(colTickets)
+            OnSelect: |
+              =Set(varCutoff, DateAdd(Today(), -180, TimeUnit.Days));
+              ClearCollect(
+                  colTickets,
+                  SortByColumns(
+                      Filter(
+                          'Tijuana DC Requests',
+                          Created >= varCutoff
+                      ),
+                      "Created",
+                      SortOrder.Descending
+                  )
+              );
+              Notify(
+                  "Refreshed: " & CountRows(colTickets) & " tickets loaded (last 180 days)",
+                  NotificationType.Success
+              )
+            Text: ="Refresh "
+            Width: =84
+            X: =1250
+            Y: =14
+      - Button3_2:
+          Control: ModernButton@1.0.0
+          Properties:
+            OnSelect: |
+              =Navigate(BS_Dashboard_1, ScreenTransition.Fade)
+            Text: =">"
+            Width: =33
+            X: =1207
+            Y: =14
+      - Button3_3:
+          Control: ModernButton@1.0.0
+          Properties:
+            OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
+            Text: ="<"
+            Width: =33
+            X: =1162
+            Y: =14
+      - Label1_1:
+          Control: Label@2.5.1
+          Properties:
+            ContentLanguage: =CountRows(colTickets)
+            FontWeight: =FontWeight.Semibold
+            Height: =61
+            Size: =23
+            Text: ="Business Support Ticket Dashboard"
+            Width: =569
+      - Title5:
+          Control: Label@2.5.1
+          Group: CompositeLineChart1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Height: =37
+            Size: =14
+            Text: ="Tickets created by week"
+            Width: =850
+            X: |+
+              =515
+            Y: =97
+      - LineChart1:
+          Control: LineChart@2.3.0
+          Group: CompositeLineChart1
+          Properties:
+            Height: =323
+            Items: |-
+              =SortByColumns(
+                  ForAll(
+                      GroupBy(
+                          AddColumns(
+                              Filter(
+                                  colTickets,
+                                  Created >= DateAdd(Today(), -35, TimeUnit.Days)
+                              ),
+                              WeekKey,
+                              Text(Year(Created), "0000") & "-" & Text(WeekNum(Created, StartOfWeek.Monday), "00")
+                          ),
+                          WeekKey,
+                          Grouped
+                      ),
+                      {
+                          Period: "Wk " & Right(WeekKey, 2),
+                          Count: CountRows(Grouped)
+                      }
+                  ),
+                  "Period",
+                  SortOrder.Ascending
+              )
+            Items.Labels: =Period
+            Items.Series1: =Count
+            Items.Series2: =Count
+            Items.Series3: =Count
+            Items.Series4: =Count
+            Items.Series5: =Count
+            Items.Series6: =Count
+            Items.Series7: =Count
+            Items.Series8: =Count
+            Items.Series9: =Count
+            Width: =850
+            X: |+
+              =515
+            Y: =97
+      - Legend1:
+          Control: Legend@2.1.0
+          Group: CompositeLineChart1
+          Properties:
+            Height: =323
+            ItemColorSet: =LineChart1.ItemColorSet
+            Items: =LineChart1.SeriesLabels
+            Items.Value: =Value
+            Width: =771
+            X: =594
+            Y: =97
+      - Title8:
+          Control: Label@2.5.1
+          Group: CompositeColumnChart5
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Height: =31
+            Size: =14
+            Text: ="Active tickets by Asignee"
+            Width: =470
+            X: =25
+            Y: =97
+      - ColumnChart5:
+          Control: BarChart@2.4.0
+          Group: CompositeColumnChart5
+          Properties:
+            Height: =692
+            Items: |-
+              =With(
+                  {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
+                  SortByColumns(
+                      Filter(
+                          ForAll(
+                              GroupBy(
+                                  AddColumns(
+                                      Active,
+                                      Assignee,
+                                      Coalesce('Assigned to'.DisplayName, "(Unassigned)")
+                                  ),
+                                  Assignee,
+                                  Grouped
+                              ),
+                              {Assignee: Assignee, Count: CountRows(Grouped)}
+                          ),
+                          Count > 0
+                      ),
+                      "Count",
+                      SortOrder.Descending
+                  )
+              )
+            Items.Labels: =Assignee
+            Items.Series1: =Count
+            Items.Series2: =Count
+            Items.Series3: =Count
+            Items.Series4: =Count
+            Items.Series5: =Count
+            Items.Series6: =Count
+            Items.Series7: =Count
+            Items.Series8: =Count
+            Items.Series9: =Count
+            Width: =470
+            X: |+
+              =24
+            Y: =61
+      - Legend3:
+          Control: Legend@2.1.0
+          Group: CompositeColumnChart5
+          Properties:
+            Height: =550
+            ItemColorSet: =ColumnChart5.ItemColorSet
+            Items: =ColumnChart5.SeriesLabels
+            Items.Value: =Value
+            Width: =470
+            X: =25
+            Y: =97
+      - Title9:
+          Control: Label@2.5.1
+          Group: CompositeColumnChart6
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Height: =41
+            Size: =14
+            Text: ="Avg. age of active tickets by priority"
+            Width: =400
+            X: =515
+            Y: =414
+      - ColumnChart6:
+          Control: BarChart@2.4.0
+          Group: CompositeColumnChart6
+          Properties:
+            Height: =338
+            Items: |-
+              =With(
+                  {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
+                  Filter(
+                      Table(
+                          {
+                              PriorityText: "Critical",
+                              AvgAge: If(
+                                  CountRows(Filter(Active, Priority.Value = "Critical")) = 0,
+                                  Blank(),
+                                  Round(Average(Filter(Active, Priority.Value = "Critical"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
+                              )
+                          },
+                          {
+                              PriorityText: "High",
+                              AvgAge: If(
+                                  CountRows(Filter(Active, Priority.Value = "High")) = 0,
+                                  Blank(),
+                                  Round(Average(Filter(Active, Priority.Value = "High"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
+                              )
+                          },
+                          {
+                              PriorityText: "Medium",
+                              AvgAge: If(
+                                  CountRows(Filter(Active, Priority.Value = "Medium")) = 0,
+                                  Blank(),
+                                  Round(Average(Filter(Active, Priority.Value = "Medium"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
+                              )
+                          },
+                          {
+                              PriorityText: "Low",
+                              AvgAge: If(
+                                  CountRows(Filter(Active, Priority.Value = "Low")) = 0,
+                                  Blank(),
+                                  Round(Average(Filter(Active, Priority.Value = "Low"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
+                              )
+                          },
+                          {
+                              PriorityText: "Enhancement",
+                              AvgAge: If(
+                                  CountRows(Filter(Active, Priority.Value = "Enhancement")) = 0,
+                                  Blank(),
+                                  Round(Average(Filter(Active, Priority.Value = "Enhancement"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
+                              )
+                          }
+                      ),
+                      !IsBlank(AvgAge)
+                  )
+              )
+            Items.Labels: =PriorityText
+            Items.Series1: =AvgAge
+            Items.Series2: =AvgAge
+            Items.Series3: =AvgAge
+            Items.Series4: =AvgAge
+            Items.Series5: =AvgAge
+            Items.Series6: =AvgAge
+            Items.Series7: =AvgAge
+            Items.Series8: =AvgAge
+            Items.Series9: =AvgAge
+            X: =515
+            Y: =409
+      - Title10:
+          Control: Label@2.5.1
+          Group: CompositeColumnChart7
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Height: =20
+            Size: =14
+            Text: ="Active Critical / High by Area"
+            Width: =450
+            X: =915
+            Y: =430
+      - ColumnChart7:
+          Control: BarChart@2.4.0
+          Group: CompositeColumnChart7
+          Properties:
+            Height: =301
+            Items: |+
+              =With(
+                  {
+                      UrgentActive: Filter(
+                          colTickets,
+                          Status.Value <> "Closed" &&
+                          Status.Value <> "Resolved" &&
+                          (Priority.Value = "Critical" || Priority.Value = "High")
+                      )
+                  },
+                  SortByColumns(
+                      Filter(
+                          ForAll(
+                              GroupBy(
+                                  AddColumns(UrgentActive, AreaText, Coalesce(Area.Value, "(Blank)")),
+                                  AreaText,
+                                  Grouped
+                              ),
+                              {Area: AreaText, Count: CountRows(Grouped)}
+                          ),
+                          Count > 0 && Area <> "(Blank)"
+                      ),
+                      "Count",
+                      SortOrder.Descending
+                  )
+              )
+            Items.Labels: =Area
+            Items.Series1: =Count
+            Items.Series2: =Count
+            Items.Series3: =Count
+            Items.Series4: =Count
+            Items.Series5: =Count
+            Items.Series6: =Count
+            Items.Series7: =Count
+            Items.Series8: =Count
+            Items.Series9: =Count
+            Width: =450
+            X: =915
+            Y: =452

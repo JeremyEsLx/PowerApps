@@ -1,0 +1,401 @@
+DashboardScreen As screen:
+    CopilotContext: |-
+        ={ ScreenName: Self.Name }
+    CopilotPromptSuggestions: =[]
+    Fill: =Color.White
+    LoadingSpinnerColor: =App.Theme.Colors.Primary
+    OnVisible: |
+        =ClearCollect(
+            colTickets,
+            SortByColumns(
+                Filter(
+                    'Tijuana DC Requests',
+                    Created >= DateAdd(Today(), -30, TimeUnit.Days)
+                ),
+                "Created",
+                SortOrder.Descending
+            )
+        )
+
+    Label1 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        ContentLanguage: =CountRows(colTickets)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =61
+        Size: =23
+        Text: ="Business Support Ticket Dashboard"
+        Width: =569
+        X: =25
+        ZIndex: =1
+
+    Button1 As modernButton:
+        ContentLanguage: =CountRows(colTickets)
+        OnSelect: |
+            =Set(varCutoff, DateAdd(Today(), -180, TimeUnit.Days));
+            ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter(
+                        'Tijuana DC Requests',
+                        Created >= varCutoff
+                    ),
+                    "Created",
+                    SortOrder.Descending
+                )
+            );
+            Notify(
+                "Refreshed: " & CountRows(colTickets) & " tickets loaded (last 180 days)",
+                NotificationType.Success
+            )
+        Text: ="Refresh "
+        Width: =84
+        X: =1250
+        Y: =14
+        ZIndex: =2
+
+    CompositeColumnChart1 As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =5
+
+        Title1 As label:
+            Align: =Align.Center
+            Color: =RGBA(0, 0, 0, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =30
+            Text: ="Tickets by area"
+            Width: =982
+            X: =366
+            Y: =453
+            ZIndex: =16
+
+        ColumnChart1 As barChart:
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Height: =337
+            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Items: |-
+                =SortByColumns(
+                    Filter(
+                        ForAll(
+                            GroupBy(
+                                AddColumns(colTickets, AreaText, Coalesce(Area.Value, "(Blank)")),
+                                AreaText,
+                                Grouped
+                            ),
+                            {AreaText: AreaText, Count: CountRows(Grouped)}
+                        ),
+                        Count > 0
+                    ),
+                    "Count",
+                    SortOrder.Descending
+                )
+            Width: =980
+            X: =385
+            Y: =426
+            ZIndex: =17
+
+    CompositePieChart3 As group:
+        Height: =5
+        Width: =5
+        X: =40
+        Y: =40
+        ZIndex: =6
+
+        Title6 As label:
+            Align: =Align.Center
+            Color: =RGBA(0, 0, 0, 1)
+            ContentLanguage: =CountRows(colTickets)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =31
+            Text: ="Active Tickets by Status"
+            Width: =470
+            X: =29
+            Y: =100
+            ZIndex: =3
+
+        PieChart3 As pieChart:
+            ContentLanguage: =CountRows(colTickets)
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Height: =387
+            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Items: |-
+                =Filter(
+                    Table(
+                        {StatusText: "Open", Count: CountRows(Filter(colTickets, Status.Value = "Open"))},
+                        {StatusText: "Under Review by Business Support", Count: CountRows(Filter(colTickets, Status.Value = "Under Review by Business Support"))},
+                        {StatusText: "Under Validation by Business", Count: CountRows(Filter(colTickets, Status.Value = "Under Validation by Business"))},
+                        {StatusText: "Under Review by IT", Count: CountRows(Filter(colTickets, Status.Value = "Under Review by IT"))},
+                        {StatusText: "WIP by IT", Count: CountRows(Filter(colTickets, Status.Value = "WIP by IT"))},
+                        {StatusText: "WIP by Business Support", Count: CountRows(Filter(colTickets, Status.Value = "WIP by Business Support"))},
+                        {StatusText: "WIP by 3rd Party", Count: CountRows(Filter(colTickets, Status.Value = "WIP by 3rd Party"))},
+                        {StatusText: "Additional Info Needed", Count: CountRows(Filter(colTickets, Status.Value = "Additional Info Needed"))},
+                        {StatusText: "WIP by Ops", Count: CountRows(Filter(colTickets, Status.Value = "WIP by Ops"))},
+                        {StatusText: "Enhancement Requested", Count: CountRows(Filter(colTickets, Status.Value = "Enhancement Requested"))},
+                        {StatusText: "Requirements Provided", Count: CountRows(Filter(colTickets, Status.Value = "Requirements Provided"))}
+                    ),
+                    Count > 0
+                )
+            Width: =470
+            X: =29
+            Y: =87
+            ZIndex: =4
+
+    Label3 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Size: =13
+        Text: |-
+            ="Tickets (last 30 days):"
+        Width: =177
+        X: =29
+        Y: =53
+        ZIndex: =8
+
+    Label3_1 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Size: =13
+        Text: |-
+            ="Active Tickets:"
+        Width: =132
+        X: =279
+        Y: =53
+        ZIndex: =9
+
+    Label3_2 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Size: =13
+        Text: |-
+            ="Active Critical / High:"
+        Width: =177
+        X: =456
+        Y: =53
+        ZIndex: =10
+
+    Label3_3 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =42
+        Size: =13
+        Text: |-
+            ="Over 7 Days:"
+        Width: =109
+        X: =687
+        Y: =51
+        ZIndex: =11
+
+    Label4 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Lighter
+        Size: =13
+        Text: |
+            =CountRows(colTickets)
+        Width: =72
+        X: =205
+        Y: =55
+        ZIndex: =12
+
+    Label5 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Lighter
+        Size: =13
+        Text: |
+            =CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved"))
+        Width: =61
+        X: =395
+        Y: =53
+        ZIndex: =13
+
+    Label4_1 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Lighter
+        Size: =13
+        Text: |
+            =CountRows(
+                Filter(
+                    colTickets,
+                    (Priority.Value = "Critical" || Priority.Value = "High") &&
+                    Status.Value <> "Closed" &&
+                    Status.Value <> "Resolved"
+                )
+            )
+        Width: =72
+        X: =630
+        Y: =53
+        ZIndex: =14
+
+    Label5_1 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Lighter
+        Size: =13
+        Text: |-
+            =CountRows(
+                Filter(
+                    colTickets,
+                    Status.Value <> "Closed" && 
+                    Status.Value <> "Resolved" && 
+                    DateDiff(Created, Today(), TimeUnit.Days) > 7
+                )
+            )
+        Width: =61
+        X: =796
+        Y: =53
+        ZIndex: =15
+
+    CompositeColumnChart2 As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =18
+
+        Title2 As label:
+            Align: =Align.Center
+            Color: =RGBA(0, 0, 0, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =43
+            Text: ="Tickets by priority"
+            Width: =389
+            X: =496
+            Y: =99
+            ZIndex: =19
+
+        ColumnChart2 As barChart:
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Height: =336
+            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Items: |
+                =Filter(
+                    Table(
+                        {LabelText: "Critical", Count: CountRows(Filter(colTickets, Priority.Value = "Critical"))},
+                        {LabelText: "High", Count: CountRows(Filter(colTickets, Priority.Value = "High"))},
+                        {LabelText: "Medium", Count: CountRows(Filter(colTickets, Priority.Value = "Medium"))},
+                        {LabelText: "Low", Count: CountRows(Filter(colTickets, Priority.Value = "Low"))},
+                        {LabelText: "Enhancement", Count: CountRows(Filter(colTickets, Priority.Value = "Enhancement"))}
+                    ),
+                    Count > 0
+                )
+            Width: =389
+            X: =499
+            Y: =103
+            ZIndex: =20
+
+    CompositeColumnChart3 As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =21
+
+        Title3 As label:
+            Align: =Align.Center
+            Color: =RGBA(0, 0, 0, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =35
+            Text: ="Active by Age"
+            Width: =410
+            X: =924
+            Y: =99
+            ZIndex: =22
+
+        ColumnChart3 As barChart:
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Height: =352
+            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Items: |-
+                =With(
+                    {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
+                    Filter(
+                        Table(
+                            {Bucket: "0-2 days", Count: CountRows(Filter(Active, DateDiff(Created, Today(), TimeUnit.Days) <= 2))},
+                            {Bucket: "3-7 days", Count: CountRows(Filter(Active, DateDiff(Created, Today(), TimeUnit.Days) >= 3 && DateDiff(Created, Today(), TimeUnit.Days) <= 7))},
+                            {Bucket: "8-14 days", Count: CountRows(Filter(Active, DateDiff(Created, Today(), TimeUnit.Days) >= 8 && DateDiff(Created, Today(), TimeUnit.Days) <= 14))},
+                            {Bucket: "15+ days", Count: CountRows(Filter(Active, DateDiff(Created, Today(), TimeUnit.Days) > 14))}
+                        ),
+                        Count > 0
+                    )
+                )
+            Width: =410
+            X: =923
+            Y: =87
+            ZIndex: =23
+
+    CompositeColumnChart4 As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =24
+
+        Title4 As label:
+            Align: =Align.Center
+            Color: =RGBA(0, 0, 0, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =19
+            Text: ="LUP vs DWP"
+            Width: =307
+            X: =58
+            Y: =450
+            ZIndex: =25
+
+        ColumnChart4 As barChart:
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Height: =283
+            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Items: |
+                =Filter(
+                    Table(
+                        {LabelText: "LUP", Count: CountRows(Filter(colTickets, System.Value = "AFS 1 LUP"))},
+                        {LabelText: "DWP", Count: CountRows(Filter(colTickets, System.Value = "AFS 1 DWP"))}
+                    ),
+                    Count > 0
+                )
+            Width: =307
+            X: =51
+            Y: =477
+            ZIndex: =26
+
+    Button3 As modernButton:
+        OnSelect: |
+            =Navigate(DashboardScreen2, ScreenTransition.Fade)
+        Text: =">"
+        Width: =33
+        X: =1207
+        Y: =14
+        ZIndex: =27
+
