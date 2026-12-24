@@ -2,7 +2,7 @@ DashboardScreen As screen:
     CopilotContext: |-
         ={ ScreenName: Self.Name }
     CopilotPromptSuggestions: =[]
-    Fill: =Color.White
+    Fill: =RGBA(241, 245, 249, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
     OnVisible: |
         =ClearCollect(
@@ -17,19 +17,176 @@ DashboardScreen As screen:
             )
         )
 
+    hdrBar As label:
+        Fill: =RGBA(30, 41, 59, 1)
+        Height: =64
+        Text: =""
+        Width: =1366
+        X: =0
+        Y: =0
+        ZIndex: =1
+
+    kpiCard1 As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =96
+        Text: =""
+        Width: =317
+        X: =24
+        Y: =80
+        ZIndex: =2
+
+    kpiCard2 As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =96
+        Text: =""
+        Width: =317
+        X: =357
+        Y: =80
+        ZIndex: =3
+
+    kpiCard3 As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =96
+        Text: =""
+        Width: =317
+        X: =690
+        Y: =80
+        ZIndex: =4
+
+    kpiCard4 As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =96
+        Text: =""
+        Width: =317
+        X: =1023
+        Y: =80
+        ZIndex: =5
+
+    kpiAccent1 As label:
+        Fill: =RGBA(37, 99, 235, 1)
+        Height: =96
+        Text: =""
+        Width: =5
+        X: =24
+        Y: =80
+        ZIndex: =6
+
+    kpiAccent2 As label:
+        Fill: =RGBA(13, 148, 136, 1)
+        Height: =96
+        Text: =""
+        Width: =5
+        X: =357
+        Y: =80
+        ZIndex: =7
+
+    kpiAccent3 As label:
+        Fill: =RGBA(220, 38, 38, 1)
+        Height: =96
+        Text: =""
+        Width: =5
+        X: =690
+        Y: =80
+        ZIndex: =8
+
+    kpiAccent4 As label:
+        Fill: =RGBA(217, 119, 6, 1)
+        Height: =96
+        Text: =""
+        Width: =5
+        X: =1023
+        Y: =80
+        ZIndex: =9
+
+    cardStatus As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =290
+        Text: =""
+        Width: =428
+        X: =24
+        Y: =192
+        ZIndex: =10
+
+    cardPriority As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =290
+        Text: =""
+        Width: =428
+        X: =468
+        Y: =192
+        ZIndex: =11
+
+    cardAge As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =290
+        Text: =""
+        Width: =428
+        X: =912
+        Y: =192
+        ZIndex: =12
+
+    cardSystem As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =254
+        Text: =""
+        Width: =428
+        X: =24
+        Y: =498
+        ZIndex: =13
+
+    cardArea As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =254
+        Text: =""
+        Width: =872
+        X: =468
+        Y: =498
+        ZIndex: =14
+
     Label1 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(255, 255, 255, 1)
         ContentLanguage: =CountRows(colTickets)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =61
-        Size: =23
+        Height: =64
+        Size: =20
         Text: ="Business Support Ticket Dashboard"
-        Width: =569
-        X: =25
-        ZIndex: =1
+        Width: =680
+        X: =24
+        Y: =0
+        ZIndex: =15
+
+    lblHeaderSub As label:
+        Align: =Align.Right
+        Color: =RGBA(203, 213, 225, 1)
+        Font: =App.Theme.Font
+        Height: =64
+        Size: =11
+        Text: ="Tijuana DC  |  " & CountRows(colTickets) & " tickets loaded"
+        Width: =420
+        X: =720
+        Y: =0
+        ZIndex: =16
 
     Button1 As modernButton:
         ContentLanguage: =CountRows(colTickets)
@@ -50,35 +207,38 @@ DashboardScreen As screen:
                 "Refreshed: " & CountRows(colTickets) & " tickets loaded (last 180 days)",
                 NotificationType.Success
             )
-        Text: ="Refresh "
-        Width: =84
-        X: =1250
+        Height: =36
+        Text: ="Refresh"
+        Width: =100
+        X: =1160
         Y: =14
-        ZIndex: =2
+        ZIndex: =17
 
     CompositeColumnChart1 As group:
         Height: =5
         Width: =5
         X: =60
         Y: =60
-        ZIndex: =5
+        ZIndex: =39
 
         Title1 As label:
-            Align: =Align.Center
-            Color: =RGBA(0, 0, 0, 1)
+            Align: =Align.Left
+            Color: =RGBA(30, 41, 59, 1)
             DisabledColor: =RGBA(166, 166, 166, 1)
             Font: =App.Theme.Font
-            Height: =30
-            Text: ="Tickets by area"
-            Width: =982
-            X: =366
-            Y: =453
-            ZIndex: =16
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            Size: =13
+            Text: ="Tickets by Area"
+            Width: =840
+            X: =484
+            Y: =506
+            ZIndex: =40
 
         ColumnChart1 As barChart:
             DisabledBorderColor: =RGBA(166, 166, 166, 1)
-            Height: =337
-            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Height: =202
+            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(14, 165, 233, 1), RGBA(20, 184, 166, 1), RGBA(34, 197, 94, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(239, 68, 68, 1), RGBA(168, 85, 247, 1), RGBA(236, 72, 153, 1), RGBA(100, 116, 139, 1), RGBA(15, 118, 110, 1)]
             Items: |-
                 =SortByColumns(
                     Filter(
@@ -95,36 +255,38 @@ DashboardScreen As screen:
                     "Count",
                     SortOrder.Descending
                 )
-            Width: =980
-            X: =385
-            Y: =426
-            ZIndex: =17
+            Width: =856
+            X: =476
+            Y: =542
+            ZIndex: =41
 
     CompositePieChart3 As group:
         Height: =5
         Width: =5
         X: =40
         Y: =40
-        ZIndex: =6
+        ZIndex: =27
 
         Title6 As label:
-            Align: =Align.Center
-            Color: =RGBA(0, 0, 0, 1)
+            Align: =Align.Left
+            Color: =RGBA(30, 41, 59, 1)
             ContentLanguage: =CountRows(colTickets)
             DisabledColor: =RGBA(166, 166, 166, 1)
             Font: =App.Theme.Font
-            Height: =31
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            Size: =13
             Text: ="Active Tickets by Status"
-            Width: =470
-            X: =29
-            Y: =100
-            ZIndex: =3
+            Width: =396
+            X: =40
+            Y: =200
+            ZIndex: =28
 
         PieChart3 As pieChart:
             ContentLanguage: =CountRows(colTickets)
             DisabledBorderColor: =RGBA(166, 166, 166, 1)
-            Height: =387
-            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Height: =240
+            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(14, 165, 233, 1), RGBA(20, 184, 166, 1), RGBA(34, 197, 94, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(239, 68, 68, 1), RGBA(168, 85, 247, 1), RGBA(236, 72, 153, 1), RGBA(100, 116, 139, 1), RGBA(15, 118, 110, 1)]
             Items: |-
                 =Filter(
                     Table(
@@ -142,103 +304,105 @@ DashboardScreen As screen:
                     ),
                     Count > 0
                 )
-            Width: =470
-            X: =29
-            Y: =87
-            ZIndex: =4
+            Width: =412
+            X: =32
+            Y: =236
+            ZIndex: =29
 
     Label3 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(100, 116, 139, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Size: =13
-        Text: |-
-            ="Tickets (last 30 days):"
-        Width: =177
-        X: =29
-        Y: =53
-        ZIndex: =8
+        Height: =22
+        Size: =10
+        Text: ="TOTAL TICKETS"
+        Width: =280
+        X: =44
+        Y: =92
+        ZIndex: =19
 
     Label3_1 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(100, 116, 139, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Size: =13
-        Text: |-
-            ="Active Tickets:"
-        Width: =132
-        X: =279
-        Y: =53
-        ZIndex: =9
+        Height: =22
+        Size: =10
+        Text: ="ACTIVE TICKETS"
+        Width: =280
+        X: =377
+        Y: =92
+        ZIndex: =20
 
     Label3_2 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(100, 116, 139, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Size: =13
-        Text: |-
-            ="Active Critical / High:"
-        Width: =177
-        X: =456
-        Y: =53
-        ZIndex: =10
+        Height: =22
+        Size: =10
+        Text: ="ACTIVE CRITICAL / HIGH"
+        Width: =280
+        X: =710
+        Y: =92
+        ZIndex: =21
 
     Label3_3 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(100, 116, 139, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =42
-        Size: =13
-        Text: |-
-            ="Over 7 Days:"
-        Width: =109
-        X: =687
-        Y: =51
-        ZIndex: =11
+        Height: =22
+        Size: =10
+        Text: ="ACTIVE OVER 7 DAYS"
+        Width: =280
+        X: =1043
+        Y: =92
+        ZIndex: =22
 
     Label4 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(15, 23, 42, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
-        FontWeight: =FontWeight.Lighter
-        Size: =13
+        FontWeight: =FontWeight.Bold
+        Height: =48
+        Size: =26
         Text: |
             =CountRows(colTickets)
-        Width: =72
-        X: =205
-        Y: =55
-        ZIndex: =12
+        Width: =280
+        X: =44
+        Y: =116
+        ZIndex: =23
 
     Label5 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(15, 23, 42, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
-        FontWeight: =FontWeight.Lighter
-        Size: =13
+        FontWeight: =FontWeight.Bold
+        Height: =48
+        Size: =26
         Text: |
             =CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved"))
-        Width: =61
-        X: =395
-        Y: =53
-        ZIndex: =13
+        Width: =280
+        X: =377
+        Y: =116
+        ZIndex: =24
 
     Label4_1 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(220, 38, 38, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
-        FontWeight: =FontWeight.Lighter
-        Size: =13
+        FontWeight: =FontWeight.Bold
+        Height: =48
+        Size: =26
         Text: |
             =CountRows(
                 Filter(
@@ -248,18 +412,19 @@ DashboardScreen As screen:
                     Status.Value <> "Resolved"
                 )
             )
-        Width: =72
-        X: =630
-        Y: =53
-        ZIndex: =14
+        Width: =280
+        X: =710
+        Y: =116
+        ZIndex: =25
 
     Label5_1 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(217, 119, 6, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
-        FontWeight: =FontWeight.Lighter
-        Size: =13
+        FontWeight: =FontWeight.Bold
+        Height: =48
+        Size: =26
         Text: |-
             =CountRows(
                 Filter(
@@ -269,34 +434,36 @@ DashboardScreen As screen:
                     DateDiff(Created, Today(), TimeUnit.Days) > 7
                 )
             )
-        Width: =61
-        X: =796
-        Y: =53
-        ZIndex: =15
+        Width: =280
+        X: =1043
+        Y: =116
+        ZIndex: =26
 
     CompositeColumnChart2 As group:
         Height: =5
         Width: =5
         X: =60
         Y: =60
-        ZIndex: =18
+        ZIndex: =30
 
         Title2 As label:
-            Align: =Align.Center
-            Color: =RGBA(0, 0, 0, 1)
+            Align: =Align.Left
+            Color: =RGBA(30, 41, 59, 1)
             DisabledColor: =RGBA(166, 166, 166, 1)
             Font: =App.Theme.Font
-            Height: =43
-            Text: ="Tickets by priority"
-            Width: =389
-            X: =496
-            Y: =99
-            ZIndex: =19
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            Size: =13
+            Text: ="Tickets by Priority"
+            Width: =396
+            X: =484
+            Y: =200
+            ZIndex: =31
 
         ColumnChart2 As barChart:
             DisabledBorderColor: =RGBA(166, 166, 166, 1)
-            Height: =336
-            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Height: =240
+            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(14, 165, 233, 1), RGBA(20, 184, 166, 1), RGBA(34, 197, 94, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(239, 68, 68, 1), RGBA(168, 85, 247, 1), RGBA(236, 72, 153, 1), RGBA(100, 116, 139, 1), RGBA(15, 118, 110, 1)]
             Items: |
                 =Filter(
                     Table(
@@ -308,34 +475,36 @@ DashboardScreen As screen:
                     ),
                     Count > 0
                 )
-            Width: =389
-            X: =499
-            Y: =103
-            ZIndex: =20
+            Width: =412
+            X: =476
+            Y: =236
+            ZIndex: =32
 
     CompositeColumnChart3 As group:
         Height: =5
         Width: =5
         X: =60
         Y: =60
-        ZIndex: =21
+        ZIndex: =33
 
         Title3 As label:
-            Align: =Align.Center
-            Color: =RGBA(0, 0, 0, 1)
+            Align: =Align.Left
+            Color: =RGBA(30, 41, 59, 1)
             DisabledColor: =RGBA(166, 166, 166, 1)
             Font: =App.Theme.Font
-            Height: =35
-            Text: ="Active by Age"
-            Width: =410
-            X: =924
-            Y: =99
-            ZIndex: =22
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            Size: =13
+            Text: ="Active Tickets by Age"
+            Width: =396
+            X: =928
+            Y: =200
+            ZIndex: =34
 
         ColumnChart3 As barChart:
             DisabledBorderColor: =RGBA(166, 166, 166, 1)
-            Height: =352
-            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Height: =240
+            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(14, 165, 233, 1), RGBA(20, 184, 166, 1), RGBA(34, 197, 94, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(239, 68, 68, 1), RGBA(168, 85, 247, 1), RGBA(236, 72, 153, 1), RGBA(100, 116, 139, 1), RGBA(15, 118, 110, 1)]
             Items: |-
                 =With(
                     {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
@@ -349,34 +518,36 @@ DashboardScreen As screen:
                         Count > 0
                     )
                 )
-            Width: =410
-            X: =923
-            Y: =87
-            ZIndex: =23
+            Width: =412
+            X: =920
+            Y: =236
+            ZIndex: =35
 
     CompositeColumnChart4 As group:
         Height: =5
         Width: =5
         X: =60
         Y: =60
-        ZIndex: =24
+        ZIndex: =36
 
         Title4 As label:
-            Align: =Align.Center
-            Color: =RGBA(0, 0, 0, 1)
+            Align: =Align.Left
+            Color: =RGBA(30, 41, 59, 1)
             DisabledColor: =RGBA(166, 166, 166, 1)
             Font: =App.Theme.Font
-            Height: =19
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            Size: =13
             Text: ="LUP vs DWP"
-            Width: =307
-            X: =58
-            Y: =450
-            ZIndex: =25
+            Width: =396
+            X: =40
+            Y: =506
+            ZIndex: =37
 
         ColumnChart4 As barChart:
             DisabledBorderColor: =RGBA(166, 166, 166, 1)
-            Height: =283
-            ItemColorSet: =[RGBA(49, 130, 93, 1),RGBA(48,166,103, 1), RGBA(94,193,108,1), RGBA(246,199,144,1), RGBA(247,199,114,1), RGBA(247,180,91,1), RGBA(246,143,100,1), RGBA(212,96,104,1), RGBA(148, 110, 176, 1), RGBA(118, 154, 204, 1), RGBA(96, 197, 234, 1)]
+            Height: =202
+            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(14, 165, 233, 1), RGBA(20, 184, 166, 1), RGBA(34, 197, 94, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(239, 68, 68, 1), RGBA(168, 85, 247, 1), RGBA(236, 72, 153, 1), RGBA(100, 116, 139, 1), RGBA(15, 118, 110, 1)]
             Items: |
                 =Filter(
                     Table(
@@ -385,17 +556,18 @@ DashboardScreen As screen:
                     ),
                     Count > 0
                 )
-            Width: =307
-            X: =51
-            Y: =477
-            ZIndex: =26
+            Width: =412
+            X: =32
+            Y: =542
+            ZIndex: =38
 
     Button3 As modernButton:
         OnSelect: |
             =Navigate(DashboardScreen2, ScreenTransition.Fade)
-        Text: =">"
-        Width: =33
-        X: =1207
+        Height: =36
+        Text: ="Next  >"
+        Width: =70
+        X: =1272
         Y: =14
-        ZIndex: =27
+        ZIndex: =18
 
