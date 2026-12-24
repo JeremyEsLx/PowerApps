@@ -7,7 +7,7 @@
 # For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
 # ************************************************************************************************
 Screens:
-  DashboardScreen2:
+  TeamWorkloadScreen:
     Properties:
       OnVisible: |+
         =ClearCollect(
@@ -52,7 +52,7 @@ Screens:
           Control: ModernButton@1.0.0
           Properties:
             OnSelect: |
-              =Navigate(BS_Dashboard_1, ScreenTransition.Fade)
+              =Navigate(WeeklyTrendsScreen, ScreenTransition.Fade)
             Text: =">"
             Width: =33
             X: =1207

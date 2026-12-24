@@ -353,7 +353,7 @@ Screens:
           Control: ModernButton@1.0.0
           Properties:
             OnSelect: |+
-              =Navigate(DashboardScreen2, ScreenTransition.Fade)
+              =Navigate(TeamWorkloadScreen, ScreenTransition.Fade)
             Text: =">"
             Width: =33
             X: =1207

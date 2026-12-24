@@ -1,8 +1,8 @@
-BS_Dashboard_1 As screen:
+WeeklyTrendsScreen As screen:
     CopilotContext: |-
         ={ ScreenName: Self.Name }
     CopilotPromptSuggestions: =[]
-    Fill: =Color.White
+    Fill: =RGBA(241, 245, 249, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
     OnVisible: |+
         =ClearCollect(
@@ -18,38 +18,158 @@ BS_Dashboard_1 As screen:
         )
         
 
+    wtHeaderBar As label:
+        Fill: =RGBA(30, 41, 59, 1)
+        Height: =64
+        Text: =""
+        Width: =1366
+        X: =0
+        Y: =0
+        ZIndex: =1
+
+    wtKpiCard1 As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =72
+        Text: =""
+        Width: =428
+        X: =24
+        Y: =80
+        ZIndex: =2
+
+    wtKpiCard2 As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =72
+        Text: =""
+        Width: =428
+        X: =468
+        Y: =80
+        ZIndex: =3
+
+    wtKpiCard3 As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =72
+        Text: =""
+        Width: =428
+        X: =912
+        Y: =80
+        ZIndex: =4
+
+    wtKpiAccent1 As label:
+        Fill: =RGBA(37, 99, 235, 1)
+        Height: =72
+        Text: =""
+        Width: =5
+        X: =24
+        Y: =80
+        ZIndex: =5
+
+    wtKpiAccent2 As label:
+        Fill: =RGBA(22, 163, 74, 1)
+        Height: =72
+        Text: =""
+        Width: =5
+        X: =468
+        Y: =80
+        ZIndex: =6
+
+    wtKpiAccent3 As label:
+        Fill: =RGBA(220, 38, 38, 1)
+        Height: =72
+        Text: =""
+        Width: =5
+        X: =912
+        Y: =80
+        ZIndex: =7
+
     Label1_2 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(255, 255, 255, 1)
         ContentLanguage: =CountRows(colTickets)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =61
-        Size: =23
-        Text: ="Business Support Ticket Dashboard"
-        Width: =569
-        ZIndex: =1
+        Height: =64
+        Size: =20
+        Text: ="Weekly Trends"
+        Width: =560
+        X: =24
+        Y: =0
+        ZIndex: =8
+
+    wtHeaderSub As label:
+        Align: =Align.Right
+        Color: =RGBA(203, 213, 225, 1)
+        Font: =App.Theme.Font
+        Height: =64
+        Size: =11
+        Text: ="Tickets created vs resolved, and how fast they get closed"
+        Width: =440
+        X: =620
+        Y: =0
+        ZIndex: =9
+
+    wtKpiTitle1 As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =20
+        Size: =10
+        Text: ="TICKETS CREATED"
+        Width: =380
+        X: =44
+        Y: =88
+        ZIndex: =10
+
+    wtKpiTitle2 As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =20
+        Size: =10
+        Text: ="TICKETS RESOLVED"
+        Width: =380
+        X: =488
+        Y: =88
+        ZIndex: =11
+
+    wtKpiTitle3 As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =20
+        Size: =10
+        Text: ="BACKLOG (CREATED MINUS RESOLVED)"
+        Width: =380
+        X: =932
+        Y: =88
+        ZIndex: =12
 
     Label2 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(15, 23, 42, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
-        Height: =31
-        Size: =13
-        Text: |
-            ="Created: " & CountRows(colTickets)
-        X: =533
-        Y: =15
-        ZIndex: =5
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        Size: =22
+        Text: =CountRows(colTickets)
+        Width: =380
+        X: =44
+        Y: =106
+        ZIndex: =13
 
     Group1 As group:
         Height: =5
         Width: =5
         X: =40
         Y: =40
-        ZIndex: =5
+        ZIndex: =16
 
         Button1_2 As modernButton:
             BorderStyle: =""
@@ -69,98 +189,79 @@ BS_Dashboard_1 As screen:
                 );
                 Notify("Refreshed: " & CountRows(colTickets) & " tickets loaded", NotificationType.Success)
             Size: =0
-            Text: ="Refresh "
-            Width: =84
-            X: =1250
+            Height: =36
+            Text: ="Refresh"
+            Width: =100
+            X: =1160
             Y: =14
-            ZIndex: =2
+            ZIndex: =18
 
         Button3_4 As modernButton:
             BorderStyle: =""
             Font: =""
-            OnSelect: |
-                =ClearCollect(
-                    colTickets,
-                    SortByColumns(
-                        Filter(
-                            'Tijuana DC Requests',
-                            Created >= DateAdd(Today(), -40, TimeUnit.Days)
-                        ),
-                        "Created",
-                        SortOrder.Descending
-                    )
-                );
-                Set(varRefreshTick, Now());
-                Notify("Refreshed: " & CountRows(colTickets) & " tickets loaded", NotificationType.Success)
+            Height: =36
+            OnSelect: =Navigate(BS_Dashboard_2, ScreenTransition.Fade)
             Size: =0
-            Text: =">"
-            Width: =33
-            X: =1207
+            Text: ="Next  >"
+            Width: =70
+            X: =1272
             Y: =14
-            ZIndex: =3
+            ZIndex: =19
 
         Button3_5 As modernButton:
             BorderStyle: =""
             Font: =""
-            OnSelect: |
-                =ClearCollect(
-                    colTickets,
-                    SortByColumns(
-                        Filter(
-                            'Tijuana DC Requests',
-                            Created >= DateAdd(Today(), -40, TimeUnit.Days)
-                        ),
-                        "Created",
-                        SortOrder.Descending
-                    )
-                );
-                Set(varRefreshTick, Now());
-                Notify("Refreshed: " & CountRows(colTickets) & " tickets loaded", NotificationType.Success)
+            Height: =36
+            OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.Fade)
             Size: =0
-            Text: ="<"
-            Width: =33
-            X: =1162
+            Text: ="<  Back"
+            Width: =80
+            X: =1072
             Y: =14
-            ZIndex: =4
+            ZIndex: =17
 
     Label2_1 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =RGBA(22, 163, 74, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
-        Height: =31
-        Size: =13
-        Text: |-
-            ="Resolved: " & CountRows(Filter(colTickets, Status.Value = "Resolved" || Status.Value = "Closed"))
-        X: =743
-        Y: =14
-        ZIndex: =6
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        Size: =22
+        Text: =CountRows(Filter(colTickets, Status.Value = "Resolved" || Status.Value = "Closed"))
+        Width: =380
+        X: =488
+        Y: =106
+        ZIndex: =14
 
     Label2_2 As label:
         BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(0, 0, 0, 1)
+        Color: =If(CountRows(colTickets) - CountRows(Filter(colTickets, Status.Value = "Resolved" || Status.Value = "Closed")) > 0, RGBA(220, 38, 38, 1), RGBA(22, 163, 74, 1))
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
-        Height: =31
-        Size: =13
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        Size: =22
         Text: |-
             =With(
                 {
                     c: CountRows(colTickets),
                     r: CountRows(Filter(colTickets, Status.Value = "Resolved" || Status.Value = "Closed"))
                 },
-                "Backlog " & If(c - r > 0, "+", "") & (c - r)
+                If(c - r > 0, "+", "") & (c - r)
             )
-        X: =954
-        Y: =15
-        ZIndex: =7
+        Width: =380
+        X: =932
+        Y: =106
+        ZIndex: =15
 
     "'Created vs resolved' As image":
-        BorderColor: =App.Theme.Colors.Darker40
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
         DisabledFill: =RGBA(244, 244, 244, 1)
-        Height: |
-            =340
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =284
         Image: |-
             =With(
                 {
@@ -273,17 +374,18 @@ BS_Dashboard_1 As screen:
                     )
                 )
             )
-        Width: =846
-        X: =488
-        Y: =428
-        ZIndex: =8
+        Width: =872
+        X: =468
+        Y: =168
+        ZIndex: =21
 
     "'CVR Summary' As image":
-        BorderColor: =App.Theme.Colors.Darker40
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
         DisabledFill: =RGBA(244, 244, 244, 1)
-        Height: |
-            =340
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =284
         Image: |-
             =With(
                 {
@@ -350,16 +452,18 @@ BS_Dashboard_1 As screen:
                     "</svg>"
                 )
             )
-        Width: =476
-        X: =12
-        Y: =428
-        ZIndex: =9
+        Width: =428
+        X: =24
+        Y: =168
+        ZIndex: =20
 
     ImgAgingTrend As image:
-        BorderColor: =App.Theme.Colors.Darker40
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
         DisabledFill: =RGBA(244, 244, 244, 1)
-        Height: =312
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =284
         Image: |-
             =With(
                 {
@@ -504,16 +608,18 @@ BS_Dashboard_1 As screen:
                     "</svg>"
                 )
             )
-        Width: =846
-        X: =488
-        Y: =91
-        ZIndex: =10
+        Width: =872
+        X: =468
+        Y: =468
+        ZIndex: =23
 
     "'CVR Summary_1' As image":
-        BorderColor: =App.Theme.Colors.Darker40
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
         DisabledFill: =RGBA(244, 244, 244, 1)
-        Height: =325
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =284
         Image: |-
             =With(
                 {
@@ -627,8 +733,8 @@ BS_Dashboard_1 As screen:
                     "</svg>"
                 )
             )
-        Width: =476
-        X: =12
-        Y: =88
-        ZIndex: =11
+        Width: =428
+        X: =24
+        Y: =468
+        ZIndex: =22
 

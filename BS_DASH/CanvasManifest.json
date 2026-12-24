@@ -135,8 +135,10 @@
   },
   "ScreenOrder": [
     "DashboardScreen",
-    "DashboardScreen2",
-    "BS_Dashboard_1",
-    "BS_Dashboard_2"
+    "TeamWorkloadScreen",
+    "WeeklyTrendsScreen",
+    "BS_Dashboard_2",
+    "TemplatePartsScreen",
+    "TemplateStarterScreen"
   ]
 }

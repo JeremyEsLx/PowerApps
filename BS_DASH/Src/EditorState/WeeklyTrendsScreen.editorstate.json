@@ -1,6 +1,6 @@
 {
   "ControlStates": {
-    "BS_Dashboard_1": {
+    "WeeklyTrendsScreen": {
       "AllowAccessToGlobals": true,
       "ControlPropertyState": [
         "Fill",
@@ -30,7 +30,7 @@
       "IsLocked": false,
       "LayoutName": "",
       "MetaDataIDKey": "",
-      "Name": "BS_Dashboard_1",
+      "Name": "WeeklyTrendsScreen",
       "OptimizeForDevices": "Off",
       "ParentIndex": 0,
       "PersistMetaDataIDKey": false,
@@ -300,7 +300,7 @@
         {
           "AFDDataSourceName": "",
           "AutoRuleBindingEnabled": false,
-          "AutoRuleBindingString": "Navigate(BS_Dashboard_1, ScreenTransition.Fade)\n",
+          "AutoRuleBindingString": "Navigate(WeeklyTrendsScreen, ScreenTransition.Fade)\n",
           "InvariantPropertyName": "OnSelect",
           "IsLockable": false,
           "NameMapSourceSchema": "?"
@@ -3122,5 +3122,5 @@
       "Type": "ControlInfo"
     }
   },
-  "TopParentName": "BS_Dashboard_1"
+  "TopParentName": "WeeklyTrendsScreen"
 }

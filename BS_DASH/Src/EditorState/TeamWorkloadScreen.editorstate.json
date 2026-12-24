@@ -195,7 +195,7 @@
         {
           "AFDDataSourceName": "",
           "AutoRuleBindingEnabled": false,
-          "AutoRuleBindingString": "Navigate(DashboardScreen2, ScreenTransition.Fade)\n",
+          "AutoRuleBindingString": "Navigate(TeamWorkloadScreen, ScreenTransition.Fade)\n",
           "InvariantPropertyName": "OnSelect",
           "IsLockable": false,
           "NameMapSourceSchema": "?"
@@ -1230,7 +1230,7 @@
       "StyleName": "",
       "Type": "ControlInfo"
     },
-    "DashboardScreen2": {
+    "TeamWorkloadScreen": {
       "AllowAccessToGlobals": true,
       "ControlPropertyState": [
         "Fill",
@@ -1260,7 +1260,7 @@
       "IsLocked": false,
       "LayoutName": "",
       "MetaDataIDKey": "",
-      "Name": "DashboardScreen2",
+      "Name": "TeamWorkloadScreen",
       "OptimizeForDevices": "Off",
       "ParentIndex": 0,
       "PersistMetaDataIDKey": false,
@@ -3073,5 +3073,5 @@
       "Type": "ControlInfo"
     }
   },
-  "TopParentName": "DashboardScreen2"
+  "TopParentName": "TeamWorkloadScreen"
 }

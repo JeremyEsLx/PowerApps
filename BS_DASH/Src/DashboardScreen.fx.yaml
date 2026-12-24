@@ -563,7 +563,7 @@ DashboardScreen As screen:
 
     Button3 As modernButton:
         OnSelect: |
-            =Navigate(DashboardScreen2, ScreenTransition.Fade)
+            =Navigate(TeamWorkloadScreen, ScreenTransition.Fade)
         Height: =36
         Text: ="Next  >"
         Width: =70
