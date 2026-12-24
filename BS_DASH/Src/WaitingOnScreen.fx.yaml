@@ -218,50 +218,91 @@ WaitingOnScreen As screen:
         Y: =226
         ZIndex: =8
 
-    woOldestList As image:
+    woByAssignee As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =526
         Image: |-
             =With(
-                {Top: FirstN(SortByColumns(colOpenTickets, "Days", SortOrder.Descending), 10)},
+                {
+                    Gs: Table(
+                        {K: "IT", L: "IT", C: "rgb(37,99,235)"},
+                        {K: "Business Support", L: "BS", C: "rgb(13,148,136)"},
+                        {K: "3rd Party", L: "3RD P.", C: "rgb(124,58,237)"},
+                        {K: "Ops", L: "OPS", C: "rgb(217,119,6)"},
+                        {K: "Requester", L: "REQ.", C: "rgb(220,38,38)"},
+                        {K: "Enhancement", L: "ENH.", C: "rgb(100,116,139)"}
+                    ),
+                    People: FirstN(
+                        SortByColumns(
+                            ForAll(
+                                GroupBy(AddColumns(colOpenTickets, Who, Coalesce('Assigned to'.DisplayName, "Unassigned")), Who, G) As g,
+                                {
+                                    Who: g.Who,
+                                    Tot: CountRows(g.G),
+                                    AvgD: Round(Average(g.G, Days), 1),
+                                    Old15: CountRows(Filter(g.G, Days >= 15)),
+                                    Rows: g.G
+                                }
+                            ),
+                            "Tot",
+                            SortOrder.Descending
+                        ),
+                        10
+                    )
+                },
                 "data:image/svg+xml;utf8," &
                 EncodeUrl(
                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 740 526'>" &
-                    "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Longest waiting tickets</text>" &
-                    "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Top 10 open tickets by days since created - chase these first</text>" &
+                    "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Who owns the waiting tickets</text>" &
+                    "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open tickets per person, split by who the ticket is waiting on - top 10 by count</text>" &
                     "<rect x='8' y='56' width='724' height='26' rx='4' fill='rgb(241,245,249)'/>" &
-                    "<text x='16' y='73' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>ID</text>" &
-                    "<text x='62' y='73' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>TICKET</text>" &
-                    "<text x='330' y='73' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>WAITING ON</text>" &
-                    "<text x='480' y='73' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>ASSIGNED TO</text>" &
-                    "<text x='610' y='73' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>PRIORITY</text>" &
-                    "<text x='728' y='73' text-anchor='end' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>DAYS</text>" &
+                    "<text x='16' y='73' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>ASSIGNED TO</text>" &
                     Concat(
-                        Sequence(CountRows(Top)),
+                        Sequence(6),
                         With(
-                            {r: Index(Top, Value), y: 82 + (Value * 42)},
+                            {gg: Index(Gs, Value), cx: 215 + ((Value - 1) * 58)},
+                            "<text x='" & cx & "' y='73' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='" & gg.C & "'>" & gg.L & "</text>"
+                        )
+                    ) &
+                    "<text x='580' y='73' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>TOTAL</text>" &
+                    "<text x='645' y='73' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>AVG DAYS</text>" &
+                    "<text x='708' y='73' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>15+ DAYS</text>" &
+                    Concat(
+                        Sequence(CountRows(People)),
+                        With(
+                            {r: Index(People, Value), y: 82 + (Value * 42)},
                             With(
-                                {
-                                    t: Substitute(Substitute(Left(Coalesce(r.Title, ""), 36), "&", "&amp;"), "<", "&lt;"),
-                                    st: Substitute(Substitute(Left(Coalesce(r.Status.Value, ""), 22), "&", "&amp;"), "<", "&lt;"),
-                                    who: Substitute(Substitute(Left(Coalesce(r.'Assigned to'.DisplayName, ""), 18), "&", "&amp;"), "<", "&lt;"),
-                                    pr: Substitute(Substitute(Left(Coalesce(r.Priority.Value, "-"), 12), "&", "&amp;"), "<", "&lt;"),
-                                    dc: If(r.Days > 14, "rgb(220,38,38)", r.Days > 7, "rgb(217,119,6)", "rgb(15,23,42)")
-                                },
-                                "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(100,116,139)'>" & r.ID & "</text>" &
-                                "<text x='62' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & t & "</text>" &
-                                "<text x='330' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & st & "</text>" &
-                                "<text x='480' y='" & y & "' font-family='Segoe UI' font-size='12' fill='" & If(who = "", "rgb(220,38,38)", "rgb(51,65,85)") & "'>" & If(who = "", "Unassigned", who) & "</text>" &
-                                "<text x='610' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & pr & "</text>" &
-                                "<text x='728' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='14' font-weight='bold' fill='" & dc & "'>" & r.Days & "</text>" &
+                                {nm: Substitute(Substitute(Left(r.Who, 24), "&", "&amp;"), "<", "&lt;")},
+                                "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='" &
+                                If(r.Who = "Unassigned", "rgb(220,38,38)", "rgb(15,23,42)") & "'>" & nm & "</text>" &
+                                Concat(
+                                    Sequence(6),
+                                    With(
+                                        {gg: Index(Gs, Value), cx: 215 + ((Value - 1) * 58)},
+                                        With(
+                                            {n: CountRows(Filter(r.Rows, Grp = gg.K))},
+                                            If(
+                                                n = 0,
+                                                "<text x='" & cx & "' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='12' fill='rgb(203,213,225)'>-</text>",
+                                                "<rect x='" & (cx - 20) & "' y='" & (y - 16) & "' width='40' height='22' rx='4' fill='" & gg.C & "' fill-opacity='0.14'/>" &
+                                                "<text x='" & cx & "' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='12' font-weight='bold' fill='" & gg.C & "'>" & n & "</text>"
+                                            )
+                                        )
+                                    )
+                                ) &
+                                "<text x='580' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='14' font-weight='bold' fill='rgb(15,23,42)'>" & r.Tot & "</text>" &
+                                "<text x='645' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='12' fill='" &
+                                If(r.AvgD > 14, "rgb(220,38,38)", r.AvgD > 7, "rgb(217,119,6)", "rgb(15,23,42)") & "'>" & r.AvgD & "</text>" &
+                                "<text x='708' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='12' font-weight='bold' fill='" &
+                                If(r.Old15 > 0, "rgb(220,38,38)", "rgb(203,213,225)") & "'>" & If(r.Old15 > 0, Text(r.Old15), "-") & "</text>" &
                                 "<line x1='8' x2='732' y1='" & (y + 14) & "' y2='" & (y + 14) & "' stroke='rgb(226,232,240)' stroke-width='1'/>"
                             )
                         )
                     ) &
                     If(
-                        CountRows(Top) = 0,
+                        CountRows(People) = 0,
                         "<text x='370' y='260' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No open tickets waiting</text>",
                         ""
                     ) &
