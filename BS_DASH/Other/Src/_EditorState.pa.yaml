@@ -13,5 +13,7 @@ EditorState:
     - WeeklyTrendsScreen
     - ImpactScreen
     - WeeklyReportScreen
+    - MonthlySummaryScreen
+    - WaitingOnScreen
   ComponentDefinitionsOrder:
     - Component1

@@ -138,6 +138,8 @@
     "TeamWorkloadScreen",
     "WeeklyTrendsScreen",
     "ImpactScreen",
-    "WeeklyReportScreen"
+    "WeeklyReportScreen",
+    "MonthlySummaryScreen",
+    "WaitingOnScreen"
   ]
 }

@@ -132,7 +132,7 @@ WeeklyReportScreen As screen:
 
     wrBtnNext As modernButton:
         Height: =36
-        OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
+        OnSelect: =Navigate(MonthlySummaryScreen, ScreenTransition.Fade)
         Text: ="Next  >"
         Width: =90
         X: =1252
