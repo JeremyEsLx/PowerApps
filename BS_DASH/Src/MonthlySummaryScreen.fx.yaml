@@ -1,36 +1,37 @@
 MonthlySummaryScreen As screen:
-    Fill: =RGBA(241, 245, 249, 1)
+    Fill: =RGBA(255, 255, 255, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
     OnVisible: |
         =If(IsBlank(varMsMonth), Set(varMsMonth, Month(Today())));
         If(IsBlank(varMsYear), Set(varMsYear, Year(Today())));
+        // Same data as the Weekly Report (colYearTickets)
         If(IsEmpty(colYearTickets), Select(msBtnRefresh))
 
-    msHeaderBar As label:
-        Fill: =RGBA(30, 41, 59, 1)
-        Height: =64
-        Text: =""
-        Width: =1366
-        X: =0
-        Y: =0
-        ZIndex: =1
-
     msTitle As label:
-        Color: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =64
+        FontWeight: =FontWeight.Bold
+        Height: =40
         Size: =20
         Text: ="Monthly Summary"
         Width: =380
         X: =24
-        Y: =0
+        Y: =8
+        ZIndex: =1
+
+    msSubtitle As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =24
+        Size: =11
+        Text: ="Compared with last month and the same month last year"
+        Width: =380
+        X: =24
+        Y: =46
         ZIndex: =2
 
     msBtnPrevMonth As modernButton:
         Height: =36
         OnSelect: |
-            =If(
+            =// Data starts in January of last year, so do not go before that
+            If(
                 !(varMsYear = Year(Today()) - 1 && varMsMonth = 1),
                 If(
                     varMsMonth = 1,
@@ -44,23 +45,22 @@ MonthlySummaryScreen As screen:
         Y: =14
         ZIndex: =3
 
-    msMonthPicker As label:
+    msMonthLabel As label:
         Align: =Align.Center
-        Color: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =64
+        FontWeight: =FontWeight.Bold
+        Height: =36
         Size: =14
         Text: =Text(Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1), "mmmm yyyy")
         Width: =150
         X: =468
-        Y: =0
+        Y: =14
         ZIndex: =4
 
     msBtnNextMonth As modernButton:
         Height: =36
         OnSelect: |
-            =If(
+            =// Do not go past the current month
+            If(
                 Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1) < Date(Year(Today()), Month(Today()), 1),
                 If(
                     varMsMonth = 12,
@@ -74,18 +74,6 @@ MonthlySummaryScreen As screen:
         Y: =14
         ZIndex: =5
 
-    msSubtitle As label:
-        Align: =Align.Right
-        Color: =RGBA(203, 213, 225, 1)
-        Font: =App.Theme.Font
-        Height: =64
-        Size: =11
-        Text: ="vs last month and same month last year"
-        Width: =360
-        X: =676
-        Y: =0
-        ZIndex: =6
-
     msBtnBack As modernButton:
         Height: =36
         OnSelect: =Navigate(WeeklyReportScreen, ScreenTransition.Fade)
@@ -93,14 +81,14 @@ MonthlySummaryScreen As screen:
         Width: =90
         X: =1046
         Y: =14
-        ZIndex: =7
+        ZIndex: =6
 
     msBtnRefresh As modernButton:
         Height: =36
         OnSelect: |
             =Set(varRptStart, Date(Year(Today()) - 1, 1, 1));
             Clear(colYearRaw);
-            // One month per request so each request stays under the row limit
+            // One month per request so each request stays under the row limit (24 months)
             Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 0, TimeUnit.Months) && Created < DateAdd(varRptStart, 1, TimeUnit.Months)));
             Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 1, TimeUnit.Months) && Created < DateAdd(varRptStart, 2, TimeUnit.Months)));
             Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 2, TimeUnit.Months) && Created < DateAdd(varRptStart, 3, TimeUnit.Months)));
@@ -125,7 +113,7 @@ MonthlySummaryScreen As screen:
             Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 21, TimeUnit.Months) && Created < DateAdd(varRptStart, 22, TimeUnit.Months)));
             Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 22, TimeUnit.Months) && Created < DateAdd(varRptStart, 23, TimeUnit.Months)));
             Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 23, TimeUnit.Months) && Created < DateAdd(varRptStart, 24, TimeUnit.Months)));
-            // Same columns as the Weekly Report, so both screens share colYearTickets
+            // Same helper columns as the Weekly Report, so both screens share colYearTickets
             ClearCollect(
                 colYearTickets,
                 AddColumns(
@@ -156,7 +144,7 @@ MonthlySummaryScreen As screen:
         Width: =100
         X: =1144
         Y: =14
-        ZIndex: =8
+        ZIndex: =7
 
     msBtnNext As modernButton:
         Height: =36
@@ -165,339 +153,412 @@ MonthlySummaryScreen As screen:
         Width: =90
         X: =1252
         Y: =14
+        ZIndex: =8
+
+    msCreatedCaption As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =20
+        Size: =11
+        Text: ="Tickets created"
+        Width: =250
+        X: =24
+        Y: =80
         ZIndex: =9
 
-    msCards As image:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =130
-        Image: |-
+    msCreatedValue As label:
+        Color: =RGBA(37, 99, 235, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: |-
             =With(
-                {MS: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1), DataStart: Date(Year(Today()) - 1, 1, 1)},
+                {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                CountRows(Filter(colYearTickets, Created >= M && Created < DateAdd(M, 1, TimeUnit.Months)))
+            )
+        Width: =250
+        X: =24
+        Y: =100
+        ZIndex: =10
+
+    msCreatedCompare As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =40
+        Size: =10
+        Text: |-
+            =With(
+                {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                With(
+                    {LM: DateAdd(M, -1, TimeUnit.Months), LY: DateAdd(M, -12, TimeUnit.Months)},
+                    "Last month: " & If(LM < Date(Year(Today()) - 1, 1, 1), "n/a", CountRows(Filter(colYearTickets, Created >= LM && Created < DateAdd(LM, 1, TimeUnit.Months)))) & Char(10) &
+                    "Last year: " & If(LY < Date(Year(Today()) - 1, 1, 1), "n/a", CountRows(Filter(colYearTickets, Created >= LY && Created < DateAdd(LY, 1, TimeUnit.Months))))
+                )
+            )
+        Width: =250
+        X: =24
+        Y: =144
+        ZIndex: =11
+
+    msResolvedCaption As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =20
+        Size: =11
+        Text: ="Tickets resolved"
+        Width: =250
+        X: =290
+        Y: =80
+        ZIndex: =12
+
+    msResolvedValue As label:
+        Color: =RGBA(22, 163, 74, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: |-
+            =With(
+                {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                CountRows(
+                    Filter(
+                        colYearTickets,
+                        (Status.Value = "Resolved" || Status.Value = "Closed") &&
+                        Coalesce('Closure Date & Time', Created) >= M &&
+                        Coalesce('Closure Date & Time', Created) < DateAdd(M, 1, TimeUnit.Months)
+                    )
+                )
+            )
+        Width: =250
+        X: =290
+        Y: =100
+        ZIndex: =13
+
+    msResolvedCompare As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =40
+        Size: =10
+        Text: |-
+            =With(
+                {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                With(
+                    {LM: DateAdd(M, -1, TimeUnit.Months), LY: DateAdd(M, -12, TimeUnit.Months)},
+                    "Last month: " & If(
+                        LM < Date(Year(Today()) - 1, 1, 1),
+                        "n/a",
+                        CountRows(Filter(colYearTickets, (Status.Value = "Resolved" || Status.Value = "Closed") && Coalesce('Closure Date & Time', Created) >= LM && Coalesce('Closure Date & Time', Created) < DateAdd(LM, 1, TimeUnit.Months)))
+                    ) & Char(10) &
+                    "Last year: " & If(
+                        LY < Date(Year(Today()) - 1, 1, 1),
+                        "n/a",
+                        CountRows(Filter(colYearTickets, (Status.Value = "Resolved" || Status.Value = "Closed") && Coalesce('Closure Date & Time', Created) >= LY && Coalesce('Closure Date & Time', Created) < DateAdd(LY, 1, TimeUnit.Months)))
+                    )
+                )
+            )
+        Width: =250
+        X: =290
+        Y: =144
+        ZIndex: =14
+
+    msOpenCaption As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =20
+        Size: =11
+        Text: ="Still open at month end"
+        Width: =250
+        X: =556
+        Y: =80
+        ZIndex: =15
+
+    msOpenValue As label:
+        Color: =RGBA(220, 38, 38, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: |-
+            =With(
+                {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                With(
+                    // Month end, or right now if the month is not over yet
+                    {Cut: If(DateAdd(M, 1, TimeUnit.Months) > Now(), Now(), DateAdd(M, 1, TimeUnit.Months))},
+                    CountRows(
+                        Filter(
+                            colYearTickets,
+                            Created < Cut &&
+                            (!(Status.Value = "Resolved" || Status.Value = "Closed") || Coalesce('Closure Date & Time', Created) >= Cut)
+                        )
+                    )
+                )
+            )
+        Width: =250
+        X: =556
+        Y: =100
+        ZIndex: =16
+
+    msOpenCompare As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =40
+        Size: =10
+        Text: |-
+            =With(
+                {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                With(
+                    {LMEnd: M, LYEnd: DateAdd(M, -11, TimeUnit.Months)},
+                    "Last month: " & If(
+                        DateAdd(LMEnd, -1, TimeUnit.Months) < Date(Year(Today()) - 1, 1, 1),
+                        "n/a",
+                        CountRows(Filter(colYearTickets, Created < LMEnd && (!(Status.Value = "Resolved" || Status.Value = "Closed") || Coalesce('Closure Date & Time', Created) >= LMEnd)))
+                    ) & Char(10) &
+                    "Last year: " & If(
+                        DateAdd(LYEnd, -1, TimeUnit.Months) < Date(Year(Today()) - 1, 1, 1),
+                        "n/a",
+                        CountRows(Filter(colYearTickets, Created < LYEnd && (!(Status.Value = "Resolved" || Status.Value = "Closed") || Coalesce('Closure Date & Time', Created) >= LYEnd)))
+                    )
+                )
+            )
+        Width: =250
+        X: =556
+        Y: =144
+        ZIndex: =17
+
+    msAvgCaption As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =20
+        Size: =11
+        Text: ="Avg hours to resolve"
+        Width: =250
+        X: =822
+        Y: =80
+        ZIndex: =18
+
+    msAvgValue As label:
+        Color: =RGBA(217, 119, 6, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: |-
+            =With(
+                {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                With(
+                    {Done: Filter(colYearTickets, Created >= M && Created < DateAdd(M, 1, TimeUnit.Months) && !IsBlank(Hrs))},
+                    If(IsEmpty(Done), "-", Round(Average(Done, Hrs), 1) & " h")
+                )
+            )
+        Width: =250
+        X: =822
+        Y: =100
+        ZIndex: =19
+
+    msAvgCompare As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =40
+        Size: =10
+        Text: |-
+            =With(
+                {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
                 With(
                     {
-                        Stats: ForAll(
-                            Table(
-                                {K: "cur", S: MS},
-                                {K: "pm", S: DateAdd(MS, -1, TimeUnit.Months)},
-                                {K: "py", S: DateAdd(MS, -12, TimeUnit.Months)}
-                            ) As p,
+                        LMDone: Filter(colYearTickets, Created >= DateAdd(M, -1, TimeUnit.Months) && Created < M && !IsBlank(Hrs)),
+                        LYDone: Filter(colYearTickets, Created >= DateAdd(M, -12, TimeUnit.Months) && Created < DateAdd(M, -11, TimeUnit.Months) && !IsBlank(Hrs))
+                    },
+                    "Last month: " & If(IsEmpty(LMDone), "n/a", Round(Average(LMDone, Hrs), 1) & " h") & Char(10) &
+                    "Last year: " & If(IsEmpty(LYDone), "n/a", Round(Average(LYDone, Hrs), 1) & " h")
+                )
+            )
+        Width: =250
+        X: =822
+        Y: =144
+        ZIndex: =20
+
+    msPctCaption As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =20
+        Size: =11
+        Text: ="Resolved within 24 hours"
+        Width: =250
+        X: =1088
+        Y: =80
+        ZIndex: =21
+
+    msPctValue As label:
+        Color: =RGBA(124, 58, 237, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: |-
+            =With(
+                {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                With(
+                    {R: Filter(colYearTickets, Created >= M && Created < DateAdd(M, 1, TimeUnit.Months))},
+                    If(IsEmpty(R), "-", Round(CountRows(Filter(R, !IsBlank(Hrs) && Hrs <= 24)) / CountRows(R) * 100, 0) & "%")
+                )
+            )
+        Width: =250
+        X: =1088
+        Y: =100
+        ZIndex: =22
+
+    msPctCompare As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =40
+        Size: =10
+        Text: |-
+            =With(
+                {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                With(
+                    {
+                        LMR: Filter(colYearTickets, Created >= DateAdd(M, -1, TimeUnit.Months) && Created < M),
+                        LYR: Filter(colYearTickets, Created >= DateAdd(M, -12, TimeUnit.Months) && Created < DateAdd(M, -11, TimeUnit.Months))
+                    },
+                    "Last month: " & If(IsEmpty(LMR), "n/a", Round(CountRows(Filter(LMR, !IsBlank(Hrs) && Hrs <= 24)) / CountRows(LMR) * 100, 0) & "%") & Char(10) &
+                    "Last year: " & If(IsEmpty(LYR), "n/a", Round(CountRows(Filter(LYR, !IsBlank(Hrs) && Hrs <= 24)) / CountRows(LYR) * 100, 0) & "%")
+                )
+            )
+        Width: =250
+        X: =1088
+        Y: =144
+        ZIndex: =23
+
+    msGrpMonths As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =24
+
+        msMonthsTitle As label:
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12
+            Text: |-
+                ="Tickets per month  (blue = " & (Coalesce(varMsYear, Year(Today())) - 1) & ", orange = " & Coalesce(varMsYear, Year(Today())) & ", red = still open at month end)"
+            Width: =860
+            X: =24
+            Y: =196
+            ZIndex: =25
+
+        msMonthsChart As barChart:
+            Height: =528
+            ItemColorSet: =[RGBA(68, 114, 196, 1), RGBA(237, 125, 49, 1), RGBA(220, 38, 38, 1)]
+            Items: |-
+                =With(
+                    {Y: Coalesce(varMsYear, Year(Today())), DataStart: Date(Year(Today()) - 1, 1, 1)},
+                    ForAll(
+                        Sequence(12) As s,
+                        With(
+                            {S1: Date(Y - 1, s.Value, 1), S2: Date(Y, s.Value, 1)},
                             With(
-                                {E: DateAdd(p.S, 1, TimeUnit.Months)},
-                                With(
-                                    {Cut: If(E > Now(), Now(), E), Cr: Filter(colYearTickets, Created >= p.S && Created < E)},
-                                    {
-                                        K: p.K,
-                                        Avail: p.S >= DataStart,
-                                        Cnt: CountRows(Cr),
-                                        Res: CountRows(
-                                            Filter(
-                                                colYearTickets,
-                                                (Status.Value = "Resolved" || Status.Value = "Closed") &&
-                                                Coalesce('Closure Date & Time', Created) >= p.S &&
-                                                Coalesce('Closure Date & Time', Created) < E
-                                            )
-                                        ),
-                                        Opn: CountRows(
+                                {Cut: If(DateAdd(S2, 1, TimeUnit.Months) > Now(), Now(), DateAdd(S2, 1, TimeUnit.Months))},
+                                {
+                                    MonthName: Text(S2, "mmm"),
+                                    LastYear: If(S1 < DataStart, Blank(), CountRows(Filter(colYearTickets, Created >= S1 && Created < DateAdd(S1, 1, TimeUnit.Months)))),
+                                    ThisYear: If(S2 > Today(), Blank(), CountRows(Filter(colYearTickets, Created >= S2 && Created < DateAdd(S2, 1, TimeUnit.Months)))),
+                                    StillOpen: If(
+                                        S2 > Today(),
+                                        Blank(),
+                                        CountRows(
                                             Filter(
                                                 colYearTickets,
                                                 Created < Cut &&
                                                 (!(Status.Value = "Resolved" || Status.Value = "Closed") || Coalesce('Closure Date & Time', Created) >= Cut)
                                             )
-                                        ),
-                                        AvgH: If(
-                                            CountRows(Filter(Cr, !IsBlank(Hrs))) = 0,
-                                            Blank(),
-                                            Round(Average(Filter(Cr, !IsBlank(Hrs)), Hrs), 1)
-                                        ),
-                                        P24: If(
-                                            CountRows(Cr) = 0,
-                                            Blank(),
-                                            Round((CountRows(Filter(Cr, !IsBlank(Hrs) && Hrs <= 24)) / CountRows(Cr)) * 100, 0)
-                                        )
-                                    }
-                                )
-                            )
-                        )
-                    },
-                    With(
-                        {
-                            c: LookUp(Stats, K = "cur"),
-                            a: LookUp(Stats, K = "pm"),
-                            b: LookUp(Stats, K = "py"),
-                            La: Text(DateAdd(MS, -1, TimeUnit.Months), "mmm yyyy"),
-                            Lb: Text(DateAdd(MS, -12, TimeUnit.Months), "mmm yyyy")
-                        },
-                        With(
-                            {
-                                Cards: Table(
-                                    {T: "TICKETS CREATED", V: c.Cnt, A: a.Cnt, B: b.Cnt, G: 0, Sx: ""},
-                                    {T: "TICKETS RESOLVED", V: c.Res, A: a.Res, B: b.Res, G: 1, Sx: ""},
-                                    {T: "STILL OPEN AT MONTH END", V: c.Opn, A: a.Opn, B: b.Opn, G: -1, Sx: ""},
-                                    {T: "AVG HOURS TO RESOLVE", V: c.AvgH, A: a.AvgH, B: b.AvgH, G: -1, Sx: "h"},
-                                    {T: "RESOLVED WITHIN 24 HOURS", V: c.P24, A: a.P24, B: b.P24, G: 1, Sx: "%"}
-                                )
-                            },
-                            "data:image/svg+xml;utf8," &
-                            EncodeUrl(
-                                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1316 130'>" &
-                                Concat(
-                                    Sequence(5),
-                                    With(
-                                        {k: Index(Cards, Value), x: (Value - 1) * 263},
-                                        With(
-                                            {
-                                                naA: !a.Avail || IsBlank(k.A) || IsBlank(k.V),
-                                                naB: !b.Avail || IsBlank(k.B) || IsBlank(k.V),
-                                                da: Round(Coalesce(k.V, 0) - Coalesce(k.A, 0), 1),
-                                                db: Round(Coalesce(k.V, 0) - Coalesce(k.B, 0), 1)
-                                            },
-                                            "<rect x='" & (x + 0.5) & "' y='0.5' width='252' height='129' rx='6' fill='rgb(255,255,255)' stroke='rgb(226,232,240)'/>" &
-                                            "<rect x='" & x & "' y='0' width='5' height='130' rx='2' fill='rgb(37,99,235)'/>" &
-                                            "<text x='" & (x + 20) & "' y='32' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>" & k.T & "</text>" &
-                                            "<text x='" & (x + 20) & "' y='92' font-family='Segoe UI' font-size='38' font-weight='bold' fill='rgb(15,23,42)'>" &
-                                            If(IsBlank(k.V), "-", k.V & k.Sx) & "</text>" &
-                                            "<line x1='" & (x + 128) & "' x2='" & (x + 128) & "' y1='54' y2='104' stroke='rgb(226,232,240)' stroke-width='1'/>" &
-                                            "<text x='" & (x + 140) & "' y='66' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>vs " & La & "</text>" &
-                                            "<text x='" & (x + 140) & "' y='82' font-family='Segoe UI' font-size='13' font-weight='bold' fill='" &
-                                            If(naA || k.G = 0 || da = 0, "rgb(100,116,139)", (da > 0) = (k.G > 0), "rgb(22,163,74)", "rgb(220,38,38)") & "'>" &
-                                            If(naA, "n/a", If(da > 0, "+", "") & da & k.Sx) & "</text>" &
-                                            "<text x='" & (x + 140) & "' y='100' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>vs " & Lb & "</text>" &
-                                            "<text x='" & (x + 140) & "' y='116' font-family='Segoe UI' font-size='13' font-weight='bold' fill='" &
-                                            If(naB || k.G = 0 || db = 0, "rgb(100,116,139)", (db > 0) = (k.G > 0), "rgb(22,163,74)", "rgb(220,38,38)") & "'>" &
-                                            If(naB, "n/a", If(db > 0, "+", "") & db & k.Sx) & "</text>"
                                         )
                                     )
-                                ) &
-                                "</svg>"
+                                }
                             )
                         )
                     )
                 )
-            )
-        Width: =1316
-        X: =24
-        Y: =80
-        ZIndex: =10
+            NumberOfSeries: =3
+            Width: =860
+            X: =24
+            Y: =224
+            ZIndex: =26
 
-    msMonthChart As image:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =526
-        Image: |-
-            =With(
-                {Y: Coalesce(varMsYear, Year(Today())), DataStart: Date(Year(Today()) - 1, 1, 1)},
-                With(
-                    {
-                        Months: ForAll(
-                            Sequence(12) As s,
-                            With(
-                                {S1: Date(Y - 1, s.Value, 1), S2: Date(Y, s.Value, 1)},
-                                With(
-                                    {Cut: If(DateAdd(S2, 1, TimeUnit.Months) > Now(), Now(), DateAdd(S2, 1, TimeUnit.Months))},
-                                    {
-                                        M: s.Value,
-                                        A: If(
-                                            S1 < DataStart,
-                                            Blank(),
-                                            CountRows(Filter(colYearTickets, Created >= S1 && Created < DateAdd(S1, 1, TimeUnit.Months)))
-                                        ),
-                                        B: If(
-                                            S2 > Today(),
-                                            Blank(),
-                                            CountRows(Filter(colYearTickets, Created >= S2 && Created < DateAdd(S2, 1, TimeUnit.Months)))
-                                        ),
-                                        O: If(
-                                            S2 > Today(),
-                                            Blank(),
-                                            CountRows(
-                                                Filter(
-                                                    colYearTickets,
-                                                    Created < Cut &&
-                                                    (!(Status.Value = "Resolved" || Status.Value = "Closed") || Coalesce('Closure Date & Time', Created) >= Cut)
-                                                )
-                                            )
-                                        )
-                                    }
-                                )
-                            )
-                        )
-                    },
-                    With(
-                        {MaxV: Max(10, Max(Months, Coalesce(A, 0)), Max(Months, Coalesce(B, 0)), Max(Months, Coalesce(O, 0)))},
-                        "data:image/svg+xml;utf8," &
-                        EncodeUrl(
-                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 860 526'>" &
-                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Tickets created per month: " & (Y - 1) & " vs " & Y & "</text>" &
-                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Bars = tickets created. Dark line = tickets still open at the end of each month (" & Y & "). Selected month is highlighted.</text>" &
-                            "<rect x='" & (50 + ((Coalesce(varMsMonth, Month(Today())) - 1) * 65)) & "' y='60' width='65' height='410' fill='rgb(239,246,255)'/>" &
-                            Concat(
-                                Sequence(5, 0),
-                                "<line x1='50' x2='830' y1='" & (470 - (Value * 95)) & "' y2='" & (470 - (Value * 95)) & "' stroke='rgb(226,232,240)' stroke-width='1'/>" &
-                                "<text x='44' y='" & (474 - (Value * 95)) & "' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & Round((MaxV * Value) / 4, 0) & "</text>"
-                            ) &
-                            Concat(
-                                Months,
-                                With(
-                                    {
-                                        gx: 50 + ((M - 1) * 65),
-                                        ha: If(IsBlank(A), 0, Round((A / MaxV) * 380, 1)),
-                                        hb: If(IsBlank(B), 0, Round((B / MaxV) * 380, 1))
-                                    },
-                                    If(
-                                        ha > 0,
-                                        "<rect x='" & (gx + 9) & "' y='" & (470 - ha) & "' width='22' height='" & ha & "' rx='2' fill='rgb(147,197,253)'/>" &
-                                        "<text x='" & (gx + 20) & "' y='" & (464 - ha) & "' text-anchor='middle' font-family='Segoe UI' font-size='9' fill='rgb(100,116,139)'>" & A & "</text>",
-                                        ""
-                                    ) &
-                                    If(
-                                        hb > 0,
-                                        "<rect x='" & (gx + 33) & "' y='" & (470 - hb) & "' width='22' height='" & hb & "' rx='2' fill='rgb(37,99,235)'/>" &
-                                        "<text x='" & (gx + 44) & "' y='" & (464 - hb) & "' text-anchor='middle' font-family='Segoe UI' font-size='9' font-weight='bold' fill='rgb(15,23,42)'>" & B & "</text>",
-                                        ""
-                                    ) &
-                                    "<text x='" & (gx + 32) & "' y='490' text-anchor='middle' font-family='Segoe UI' font-size='11' " &
-                                    If(M = Coalesce(varMsMonth, Month(Today())), "font-weight='bold' fill='rgb(37,99,235)'", "fill='rgb(51,65,85)'") & ">" &
-                                    Text(Date(2000, M, 1), "mmm") & "</text>"
-                                )
-                            ) &
-                            "<polyline fill='none' stroke='rgb(30,41,59)' stroke-width='2' points='" &
-                            Concat(
-                                Filter(Months, !IsBlank(O)),
-                                (50 + ((M - 1) * 65) + 32) & "," & Round(470 - ((O / MaxV) * 380), 1) & " "
-                            ) & "'/>" &
-                            Concat(
-                                Filter(Months, !IsBlank(O)),
-                                "<circle cx='" & (50 + ((M - 1) * 65) + 32) & "' cy='" & Round(470 - ((O / MaxV) * 380), 1) & "' r='3.5' fill='rgb(30,41,59)'/>"
-                            ) &
-                            "<rect x='230' y='506' width='12' height='12' rx='2' fill='rgb(147,197,253)'/>" &
-                            "<text x='248' y='516' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>" & (Y - 1) & " created</text>" &
-                            "<rect x='350' y='506' width='12' height='12' rx='2' fill='rgb(37,99,235)'/>" &
-                            "<text x='368' y='516' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>" & Y & " created</text>" &
-                            "<line x1='470' x2='490' y1='512' y2='512' stroke='rgb(30,41,59)' stroke-width='2'/>" &
-                            "<text x='496' y='516' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>" & Y & " still open at month end</text>" &
-                            If(
-                                Y - 1 < Year(DataStart),
-                                "<text x='830' y='28' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(217,119,6)'>No data loaded for " & (Y - 1) & "</text>",
-                                ""
-                            ) &
-                            "</svg>"
-                        )
+    msGrpPriority As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =27
+
+        msPriorityTitle As label:
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12
+            Text: ="Tickets by priority (selected month)"
+            Width: =440
+            X: =900
+            Y: =196
+            ZIndex: =28
+
+        msPriorityChart As pieChart:
+            Height: =240
+            ItemColorSet: =[RGBA(220, 38, 38, 1), RGBA(249, 115, 22, 1), RGBA(234, 179, 8, 1), RGBA(37, 99, 235, 1), RGBA(124, 58, 237, 1), RGBA(100, 116, 139, 1)]
+            Items: |-
+                =With(
+                    {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                    SortByColumns(
+                        ForAll(
+                            GroupBy(
+                                AddColumns(
+                                    Filter(colYearTickets, Created >= M && Created < DateAdd(M, 1, TimeUnit.Months)),
+                                    PName, Coalesce(Priority.Value, "No priority")
+                                ),
+                                PName,
+                                G
+                            ),
+                            {Priority: PName, Tickets: CountRows(G)}
+                        ),
+                        "Tickets",
+                        SortOrder.Descending
                     )
                 )
-            )
-        Width: =860
-        X: =24
-        Y: =226
-        ZIndex: =11
+            Width: =440
+            X: =900
+            Y: =224
+            ZIndex: =29
 
-    msBreakdown As image:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =526
-        Image: |-
-            =With(
-                {MS: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
-                With(
-                    {R: Filter(colYearTickets, Created >= MS && Created < DateAdd(MS, 1, TimeUnit.Months))},
-                    With(
-                        {
-                            Pr: FirstN(
-                                SortByColumns(
-                                    ForAll(
-                                        GroupBy(AddColumns(R, PName, Coalesce(Priority.Value, "No priority")), PName, G) As g,
-                                        {
-                                            Nm: g.PName,
-                                            Cnt: CountRows(g.G),
-                                            Opn: CountRows(Filter(g.G, IsBlank(Hrs))),
-                                            AvgH: If(
-                                                CountRows(Filter(g.G, !IsBlank(Hrs))) = 0,
-                                                Blank(),
-                                                Round(Average(Filter(g.G, !IsBlank(Hrs)), Hrs), 1)
-                                            )
-                                        }
+    msGrpCategory As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =30
+
+        msCategoryTitle As label:
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12
+            Text: ="Top 6 categories (selected month)"
+            Width: =440
+            X: =900
+            Y: =472
+            ZIndex: =31
+
+        msCategoryChart As barChart:
+            Height: =252
+            ItemColorSet: =[RGBA(13, 148, 136, 1)]
+            Items: |-
+                =With(
+                    {M: Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1)},
+                    FirstN(
+                        SortByColumns(
+                            ForAll(
+                                GroupBy(
+                                    AddColumns(
+                                        Filter(colYearTickets, Created >= M && Created < DateAdd(M, 1, TimeUnit.Months)),
+                                        CName, Coalesce('Support Category'.Value, "No category")
                                     ),
-                                    "Cnt",
-                                    SortOrder.Descending
+                                    CName,
+                                    G
                                 ),
-                                5
+                                {Category: Left(CName, 20), Tickets: CountRows(G)}
                             ),
-                            Ca: FirstN(
-                                SortByColumns(
-                                    ForAll(
-                                        GroupBy(AddColumns(R, CName, Coalesce('Support Category'.Value, "No category")), CName, G) As g,
-                                        {
-                                            Nm: g.CName,
-                                            Cnt: CountRows(g.G),
-                                            Opn: CountRows(Filter(g.G, IsBlank(Hrs))),
-                                            AvgH: If(
-                                                CountRows(Filter(g.G, !IsBlank(Hrs))) = 0,
-                                                Blank(),
-                                                Round(Average(Filter(g.G, !IsBlank(Hrs)), Hrs), 1)
-                                            )
-                                        }
-                                    ),
-                                    "Cnt",
-                                    SortOrder.Descending
-                                ),
-                                6
-                            ),
-                            Lbl: Text(MS, "mmmm yyyy")
-                        },
-                        "data:image/svg+xml;utf8," &
-                        EncodeUrl(
-                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 526'>" &
-                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Breakdown - " & Lbl & "</text>" &
-                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets created in the selected month</text>" &
-                            "<rect x='8' y='58' width='424' height='24' rx='4' fill='rgb(241,245,249)'/>" &
-                            "<text x='16' y='74' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>PRIORITY</text>" &
-                            "<text x='250' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>CREATED</text>" &
-                            "<text x='340' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>STILL OPEN</text>" &
-                            "<text x='424' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>AVG HOURS</text>" &
-                            Concat(
-                                Sequence(CountRows(Pr)),
-                                With(
-                                    {r: Index(Pr, Value), y: 80 + (Value * 28)},
-                                    "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" &
-                                    Substitute(Substitute(Left(r.Nm, 24), "&", "&amp;"), "<", "&lt;") & "</text>" &
-                                    "<text x='250' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.Cnt & "</text>" &
-                                    "<text x='340' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='" & If(r.Opn > 0, "rgb(217,119,6)", "rgb(15,23,42)") & "'>" & r.Opn & "</text>" &
-                                    "<text x='424' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='rgb(15,23,42)'>" & If(IsBlank(r.AvgH), "-", r.AvgH & "h") & "</text>" &
-                                    "<line x1='8' x2='432' y1='" & (y + 10) & "' y2='" & (y + 10) & "' stroke='rgb(226,232,240)' stroke-width='1'/>"
-                                )
-                            ) &
-                            "<text x='16' y='262' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(30,41,59)'>Top support categories</text>" &
-                            "<rect x='8' y='272' width='424' height='24' rx='4' fill='rgb(241,245,249)'/>" &
-                            "<text x='16' y='288' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>CATEGORY</text>" &
-                            "<text x='250' y='288' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>CREATED</text>" &
-                            "<text x='340' y='288' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>STILL OPEN</text>" &
-                            "<text x='424' y='288' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>AVG HOURS</text>" &
-                            Concat(
-                                Sequence(CountRows(Ca)),
-                                With(
-                                    {r: Index(Ca, Value), y: 294 + (Value * 28)},
-                                    "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" &
-                                    Substitute(Substitute(Left(r.Nm, 26), "&", "&amp;"), "<", "&lt;") & "</text>" &
-                                    "<text x='250' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.Cnt & "</text>" &
-                                    "<text x='340' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='" & If(r.Opn > 0, "rgb(217,119,6)", "rgb(15,23,42)") & "'>" & r.Opn & "</text>" &
-                                    "<text x='424' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='rgb(15,23,42)'>" & If(IsBlank(r.AvgH), "-", r.AvgH & "h") & "</text>" &
-                                    "<line x1='8' x2='432' y1='" & (y + 10) & "' y2='" & (y + 10) & "' stroke='rgb(226,232,240)' stroke-width='1'/>"
-                                )
-                            ) &
-                            If(
-                                CountRows(R) = 0,
-                                "<text x='220' y='200' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No tickets created this month</text>",
-                                ""
-                            ) &
-                            "<text x='16' y='512' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>Still open = not resolved yet. Avg hours = resolved tickets only.</text>" &
-                            "</svg>"
-                        )
+                            "Tickets",
+                            SortOrder.Descending
+                        ),
+                        6
                     )
                 )
-            )
-        Width: =440
-        X: =900
-        Y: =226
-        ZIndex: =12
-
+            Markers: =true
+            Width: =440
+            X: =900
+            Y: =500
+            ZIndex: =32

@@ -1,40 +1,29 @@
 WaitingOnScreen As screen:
-    Fill: =RGBA(241, 245, 249, 1)
+    Fill: =RGBA(255, 255, 255, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
-    OnVisible: =If(IsEmpty(colOpenTickets), Select(woBtnRefresh))
-
-    woHeaderBar As label:
-        Fill: =RGBA(30, 41, 59, 1)
-        Height: =64
-        Text: =""
-        Width: =1366
-        X: =0
-        Y: =0
-        ZIndex: =1
+    OnVisible: |
+        =// Load every open ticket the first time (the Refresh button does the loading)
+        If(IsEmpty(colOpenTickets), Select(woBtnRefresh))
 
     woTitle As label:
-        Color: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =64
+        FontWeight: =FontWeight.Bold
+        Height: =40
         Size: =20
         Text: ="Waiting On"
-        Width: =400
+        Width: =560
         X: =24
-        Y: =0
-        ZIndex: =2
+        Y: =8
+        ZIndex: =1
 
     woSubtitle As label:
-        Align: =Align.Right
-        Color: =RGBA(203, 213, 225, 1)
-        Font: =App.Theme.Font
-        Height: =64
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =24
         Size: =11
-        Text: ="All open tickets, any age  |  " & CountRows(colOpenTickets) & " open"
-        Width: =440
-        X: =580
-        Y: =0
-        ZIndex: =3
+        Text: =CountRows(colOpenTickets) & " open tickets (all dates), grouped by who has to act next"
+        Width: =560
+        X: =24
+        Y: =46
+        ZIndex: =2
 
     woBtnBack As modernButton:
         Height: =36
@@ -43,7 +32,7 @@ WaitingOnScreen As screen:
         Width: =90
         X: =1046
         Y: =14
-        ZIndex: =4
+        ZIndex: =3
 
     woBtnRefresh As modernButton:
         Height: =36
@@ -61,6 +50,7 @@ WaitingOnScreen As screen:
             Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Additional Info Needed"));
             Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Enhancement Requested"));
             Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Requirements Provided"));
+            // Grp = who has to act next, Days = days since the ticket was created
             ClearCollect(
                 colOpenTickets,
                 AddColumns(
@@ -87,7 +77,7 @@ WaitingOnScreen As screen:
         Width: =100
         X: =1144
         Y: =14
-        ZIndex: =5
+        ZIndex: =4
 
     woBtnNext As modernButton:
         Height: =36
@@ -96,231 +86,293 @@ WaitingOnScreen As screen:
         Width: =90
         X: =1252
         Y: =14
-        ZIndex: =6
+        ZIndex: =5
 
-    woGroupCards As image:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =130
-        Image: |-
-            =With(
-                {
-                    Groups: Table(
-                        {K: "IT", D: "Under Review / WIP by IT", C: "rgb(37,99,235)"},
-                        {K: "Business Support", D: "Open / Review / WIP by BS", C: "rgb(13,148,136)"},
-                        {K: "3rd Party", D: "WIP by 3rd Party", C: "rgb(124,58,237)"},
-                        {K: "Ops", D: "WIP by Ops", C: "rgb(217,119,6)"},
-                        {K: "Requester", D: "Info Needed / Validation", C: "rgb(220,38,38)"},
-                        {K: "Enhancement", D: "Enhancement / Requirements", C: "rgb(100,116,139)"}
-                    )
-                },
-                "data:image/svg+xml;utf8," &
-                EncodeUrl(
-                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1316 130'>" &
-                    Concat(
-                        Sequence(6),
-                        With(
-                            {g: Index(Groups, Value), x: (Value - 1) * 219},
-                            With(
-                                {R: Filter(colOpenTickets, Grp = g.K)},
-                                With(
-                                    {n: CountRows(R), old: First(SortByColumns(Filter(colOpenTickets, Grp = g.K), "Days", SortOrder.Descending))},
-                                    "<rect x='" & (x + 0.5) & "' y='0.5' width='209' height='129' rx='6' fill='rgb(255,255,255)' stroke='rgb(226,232,240)'/>" &
-                                    "<rect x='" & x & "' y='0' width='210' height='5' rx='2' fill='" & g.C & "'/>" &
-                                    "<text x='" & (x + 14) & "' y='28' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(30,41,59)'>" & g.K & "</text>" &
-                                    "<text x='" & (x + 14) & "' y='44' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & g.D & "</text>" &
-                                    "<text x='" & (x + 14) & "' y='98' font-family='Segoe UI' font-size='38' font-weight='bold' fill='" & g.C & "'>" & n & "</text>" &
-                                    "<text x='" & (x + 14) & "' y='118' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>open tickets</text>" &
-                                    "<line x1='" & (x + 92) & "' x2='" & (x + 92) & "' y1='58' y2='118' stroke='rgb(226,232,240)' stroke-width='1'/>" &
-                                    Concat(
-                                        Table(
-                                            {L: "0-7 days", Lo: 0, Hi: 7, C: "rgb(22,163,74)", Row: 0},
-                                            {L: "8-14 days", Lo: 8, Hi: 14, C: "rgb(249,115,22)", Row: 1},
-                                            {L: "15+ days", Lo: 15, Hi: 100000, C: "rgb(220,38,38)", Row: 2}
-                                        ),
-                                        With(
-                                            {cnt: CountRows(Filter(R, Days >= Lo && Days <= Hi)), ry: 72 + (Row * 20)},
-                                            "<circle cx='" & (x + 108) & "' cy='" & (ry - 4) & "' r='4' fill='" & C & "'/>" &
-                                            "<text x='" & (x + 118) & "' y='" & ry & "' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>" & L & "</text>" &
-                                            "<text x='" & (x + 196) & "' y='" & ry & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='" &
-                                            If(cnt = 0, "rgb(203,213,225)", "rgb(15,23,42)") & "'>" & cnt & "</text>"
-                                        )
-                                    )
-                                )
-                            )
-                        )
-                    ) &
-                    "</svg>"
-                )
-            )
-        Width: =1316
+    woItCaption As label:
+        FontWeight: =FontWeight.Bold
+        Height: =20
+        Size: =11
+        Text: ="IT"
+        Width: =210
         X: =24
         Y: =80
+        ZIndex: =6
+
+    woItValue As label:
+        Color: =RGBA(37, 99, 235, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: =CountRows(Filter(colOpenTickets, Grp = "IT"))
+        Width: =210
+        X: =24
+        Y: =100
         ZIndex: =7
 
-    woAgeChart As image:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =526
-        Image: |-
-            =With(
-                {
-                    Groups: Table({K: "IT"}, {K: "Business Support"}, {K: "3rd Party"}, {K: "Ops"}, {K: "Requester"}, {K: "Enhancement"}),
-                    Bk: Table(
-                        {L: "0-2 days", Lo: 0, Hi: 2, C: "rgb(22,163,74)"},
-                        {L: "3-7 days", Lo: 3, Hi: 7, C: "rgb(234,179,8)"},
-                        {L: "8-14 days", Lo: 8, Hi: 14, C: "rgb(249,115,22)"},
-                        {L: "15+ days", Lo: 15, Hi: 100000, C: "rgb(220,38,38)"}
-                    )
-                },
-                With(
-                    {MaxN: Max(1, Max(ForAll(Groups As gg, {N: CountRows(Filter(colOpenTickets, Grp = gg.K))}), N))},
-                    "data:image/svg+xml;utf8," &
-                    EncodeUrl(
-                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 526'>" &
-                        "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>How long tickets have been waiting</text>" &
-                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open tickets per group, by days since the ticket was created</text>" &
-                        Concat(
-                            Sequence(6),
-                            With(
-                                {g: Index(Groups, Value), y: 100 + ((Value - 1) * 66)},
-                                With(
-                                    {R: Filter(colOpenTickets, Grp = g.K)},
-                                    "<text x='16' y='" & (y + 4) & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & g.K & "</text>" &
-                                    "<rect x='140' y='" & (y - 12) & "' width='360' height='22' rx='4' fill='rgb(241,245,249)'/>" &
-                                    Concat(
-                                        Sequence(4),
-                                        With(
-                                            {b: Index(Bk, Value)},
-                                            With(
-                                                {n: CountRows(Filter(R, Days >= b.Lo && Days <= b.Hi)), below: CountRows(Filter(R, Days < b.Lo))},
-                                                With(
-                                                    {w: Round((n / MaxN) * 360, 1), x0: Round(140 + ((below / MaxN) * 360), 1)},
-                                                    If(
-                                                        n > 0,
-                                                        "<rect x='" & x0 & "' y='" & (y - 12) & "' width='" & w & "' height='22' fill='" & b.C & "'/>" &
-                                                        If(
-                                                            w >= 18,
-                                                            "<text x='" & (x0 + (w / 2)) & "' y='" & (y + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(255,255,255)'>" & n & "</text>",
-                                                            ""
-                                                        ),
-                                                        ""
-                                                    )
-                                                )
-                                            )
-                                        )
-                                    ) &
-                                    "<text x='548' y='" & (y + 4) & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & CountRows(R) & "</text>"
-                                )
-                            )
-                        ) &
-                        Concat(
-                            Sequence(4),
-                            With(
-                                {b: Index(Bk, Value), lx: 140 + ((Value - 1) * 100)},
-                                "<rect x='" & lx & "' y='494' width='12' height='12' rx='2' fill='" & b.C & "'/>" &
-                                "<text x='" & (lx + 18) & "' y='504' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>" & b.L & "</text>"
-                            )
-                        ) &
-                        "</svg>"
-                    )
-                )
-            )
-        Width: =560
+    woItAges As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =24
+        Size: =10
+        Text: |-
+            ="0-7 d: " & CountRows(Filter(colOpenTickets, Grp = "IT" && Days <= 7)) &
+            "  |  8-14 d: " & CountRows(Filter(colOpenTickets, Grp = "IT" && Days >= 8 && Days <= 14)) &
+            "  |  15+ d: " & CountRows(Filter(colOpenTickets, Grp = "IT" && Days >= 15))
+        Width: =210
         X: =24
-        Y: =226
+        Y: =144
         ZIndex: =8
 
-    woByAssignee As image:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =526
-        Image: |-
-            =With(
-                {
-                    Gs: Table(
-                        {K: "IT", L: "IT", C: "rgb(37,99,235)"},
-                        {K: "Business Support", L: "BS", C: "rgb(13,148,136)"},
-                        {K: "3rd Party", L: "3RD P.", C: "rgb(124,58,237)"},
-                        {K: "Ops", L: "OPS", C: "rgb(217,119,6)"},
-                        {K: "Requester", L: "REQ.", C: "rgb(220,38,38)"},
-                        {K: "Enhancement", L: "ENH.", C: "rgb(100,116,139)"}
-                    ),
-                    People: FirstN(
-                        SortByColumns(
-                            ForAll(
-                                GroupBy(AddColumns(colOpenTickets, Who, Coalesce('Assigned to'.DisplayName, "Unassigned")), Who, G) As g,
-                                {
-                                    Who: g.Who,
-                                    Tot: CountRows(g.G),
-                                    AvgD: Round(Average(g.G, Days), 1),
-                                    Old15: CountRows(Filter(g.G, Days >= 15)),
-                                    Rows: g.G
-                                }
-                            ),
-                            "Tot",
-                            SortOrder.Descending
-                        ),
-                        10
-                    )
-                },
-                "data:image/svg+xml;utf8," &
-                EncodeUrl(
-                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 740 526'>" &
-                    "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Who owns the waiting tickets</text>" &
-                    "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open tickets per person, split by who the ticket is waiting on - top 10 by count</text>" &
-                    "<rect x='8' y='56' width='724' height='26' rx='4' fill='rgb(241,245,249)'/>" &
-                    "<text x='16' y='73' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>ASSIGNED TO</text>" &
-                    Concat(
-                        Sequence(6),
-                        With(
-                            {gg: Index(Gs, Value), cx: 215 + ((Value - 1) * 58)},
-                            "<text x='" & cx & "' y='73' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='" & gg.C & "'>" & gg.L & "</text>"
-                        )
-                    ) &
-                    "<text x='610' y='73' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>TOTAL</text>" &
-                    "<text x='708' y='73' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>15+ DAYS</text>" &
-                    Concat(
-                        Sequence(CountRows(People)),
-                        With(
-                            {r: Index(People, Value), y: 82 + (Value * 42)},
-                            With(
-                                {nm: Substitute(Substitute(Left(r.Who, 24), "&", "&amp;"), "<", "&lt;")},
-                                "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='" &
-                                If(r.Who = "Unassigned", "rgb(220,38,38)", "rgb(15,23,42)") & "'>" & nm & "</text>" &
-                                Concat(
-                                    Sequence(6),
-                                    With(
-                                        {gg: Index(Gs, Value), cx: 215 + ((Value - 1) * 58)},
-                                        With(
-                                            {n: CountRows(Filter(r.Rows, Grp = gg.K))},
-                                            If(
-                                                n = 0,
-                                                "<text x='" & cx & "' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='12' fill='rgb(203,213,225)'>-</text>",
-                                                "<rect x='" & (cx - 20) & "' y='" & (y - 16) & "' width='40' height='22' rx='4' fill='" & gg.C & "' fill-opacity='0.14'/>" &
-                                                "<text x='" & cx & "' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='12' font-weight='bold' fill='" & gg.C & "'>" & n & "</text>"
-                                            )
-                                        )
-                                    )
-                                ) &
-                                "<text x='610' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='14' font-weight='bold' fill='rgb(15,23,42)'>" & r.Tot & "</text>" &
-                                "<text x='708' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='12' font-weight='bold' fill='" &
-                                If(r.Old15 > 0, "rgb(220,38,38)", "rgb(203,213,225)") & "'>" & If(r.Old15 > 0, Text(r.Old15), "-") & "</text>" &
-                                "<line x1='8' x2='732' y1='" & (y + 14) & "' y2='" & (y + 14) & "' stroke='rgb(226,232,240)' stroke-width='1'/>"
-                            )
-                        )
-                    ) &
-                    If(
-                        CountRows(People) = 0,
-                        "<text x='370' y='260' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No open tickets waiting</text>",
-                        ""
-                    ) &
-                    "</svg>"
-                )
-            )
-        Width: =740
-        X: =600
-        Y: =226
+    woBsCaption As label:
+        FontWeight: =FontWeight.Bold
+        Height: =20
+        Size: =11
+        Text: ="Business Support"
+        Width: =210
+        X: =243
+        Y: =80
         ZIndex: =9
 
+    woBsValue As label:
+        Color: =RGBA(13, 148, 136, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: =CountRows(Filter(colOpenTickets, Grp = "Business Support"))
+        Width: =210
+        X: =243
+        Y: =100
+        ZIndex: =10
+
+    woBsAges As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =24
+        Size: =10
+        Text: |-
+            ="0-7 d: " & CountRows(Filter(colOpenTickets, Grp = "Business Support" && Days <= 7)) &
+            "  |  8-14 d: " & CountRows(Filter(colOpenTickets, Grp = "Business Support" && Days >= 8 && Days <= 14)) &
+            "  |  15+ d: " & CountRows(Filter(colOpenTickets, Grp = "Business Support" && Days >= 15))
+        Width: =210
+        X: =243
+        Y: =144
+        ZIndex: =11
+
+    wo3pCaption As label:
+        FontWeight: =FontWeight.Bold
+        Height: =20
+        Size: =11
+        Text: ="3rd Party"
+        Width: =210
+        X: =462
+        Y: =80
+        ZIndex: =12
+
+    wo3pValue As label:
+        Color: =RGBA(124, 58, 237, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: =CountRows(Filter(colOpenTickets, Grp = "3rd Party"))
+        Width: =210
+        X: =462
+        Y: =100
+        ZIndex: =13
+
+    wo3pAges As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =24
+        Size: =10
+        Text: |-
+            ="0-7 d: " & CountRows(Filter(colOpenTickets, Grp = "3rd Party" && Days <= 7)) &
+            "  |  8-14 d: " & CountRows(Filter(colOpenTickets, Grp = "3rd Party" && Days >= 8 && Days <= 14)) &
+            "  |  15+ d: " & CountRows(Filter(colOpenTickets, Grp = "3rd Party" && Days >= 15))
+        Width: =210
+        X: =462
+        Y: =144
+        ZIndex: =14
+
+    woOpsCaption As label:
+        FontWeight: =FontWeight.Bold
+        Height: =20
+        Size: =11
+        Text: ="Ops"
+        Width: =210
+        X: =681
+        Y: =80
+        ZIndex: =15
+
+    woOpsValue As label:
+        Color: =RGBA(217, 119, 6, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: =CountRows(Filter(colOpenTickets, Grp = "Ops"))
+        Width: =210
+        X: =681
+        Y: =100
+        ZIndex: =16
+
+    woOpsAges As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =24
+        Size: =10
+        Text: |-
+            ="0-7 d: " & CountRows(Filter(colOpenTickets, Grp = "Ops" && Days <= 7)) &
+            "  |  8-14 d: " & CountRows(Filter(colOpenTickets, Grp = "Ops" && Days >= 8 && Days <= 14)) &
+            "  |  15+ d: " & CountRows(Filter(colOpenTickets, Grp = "Ops" && Days >= 15))
+        Width: =210
+        X: =681
+        Y: =144
+        ZIndex: =17
+
+    woReqCaption As label:
+        FontWeight: =FontWeight.Bold
+        Height: =20
+        Size: =11
+        Text: ="Requester"
+        Width: =210
+        X: =900
+        Y: =80
+        ZIndex: =18
+
+    woReqValue As label:
+        Color: =RGBA(220, 38, 38, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: =CountRows(Filter(colOpenTickets, Grp = "Requester"))
+        Width: =210
+        X: =900
+        Y: =100
+        ZIndex: =19
+
+    woReqAges As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =24
+        Size: =10
+        Text: |-
+            ="0-7 d: " & CountRows(Filter(colOpenTickets, Grp = "Requester" && Days <= 7)) &
+            "  |  8-14 d: " & CountRows(Filter(colOpenTickets, Grp = "Requester" && Days >= 8 && Days <= 14)) &
+            "  |  15+ d: " & CountRows(Filter(colOpenTickets, Grp = "Requester" && Days >= 15))
+        Width: =210
+        X: =900
+        Y: =144
+        ZIndex: =20
+
+    woEnhCaption As label:
+        FontWeight: =FontWeight.Bold
+        Height: =20
+        Size: =11
+        Text: ="Enhancement"
+        Width: =210
+        X: =1119
+        Y: =80
+        ZIndex: =21
+
+    woEnhValue As label:
+        Color: =RGBA(100, 116, 139, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        Size: =26
+        Text: =CountRows(Filter(colOpenTickets, Grp = "Enhancement"))
+        Width: =210
+        X: =1119
+        Y: =100
+        ZIndex: =22
+
+    woEnhAges As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =24
+        Size: =10
+        Text: |-
+            ="0-7 d: " & CountRows(Filter(colOpenTickets, Grp = "Enhancement" && Days <= 7)) &
+            "  |  8-14 d: " & CountRows(Filter(colOpenTickets, Grp = "Enhancement" && Days >= 8 && Days <= 14)) &
+            "  |  15+ d: " & CountRows(Filter(colOpenTickets, Grp = "Enhancement" && Days >= 15))
+        Width: =210
+        X: =1119
+        Y: =144
+        ZIndex: =23
+
+    woGrpAge As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =24
+
+        woAgeTitle As label:
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12
+            Text: ="How long tickets have been waiting  (green 0-2 days, yellow 3-7, orange 8-14, red 15+)"
+            Width: =660
+            X: =24
+            Y: =184
+            ZIndex: =25
+
+        woAgeChart As barChart:
+            Height: =540
+            ItemColorSet: =[RGBA(22, 163, 74, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(220, 38, 38, 1)]
+            Items: |-
+                =ForAll(
+                    Table({G: "IT"}, {G: "Business Support"}, {G: "3rd Party"}, {G: "Ops"}, {G: "Requester"}, {G: "Enhancement"}) As g,
+                    {
+                        WaitingGroup: g.G,
+                        Days0to2: CountRows(Filter(colOpenTickets, Grp = g.G && Days <= 2)),
+                        Days3to7: CountRows(Filter(colOpenTickets, Grp = g.G && Days >= 3 && Days <= 7)),
+                        Days8to14: CountRows(Filter(colOpenTickets, Grp = g.G && Days >= 8 && Days <= 14)),
+                        Days15plus: CountRows(Filter(colOpenTickets, Grp = g.G && Days >= 15))
+                    }
+                )
+            Markers: =true
+            NumberOfSeries: =4
+            Width: =660
+            X: =24
+            Y: =212
+            ZIndex: =26
+
+    woGrpOwner As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =27
+
+        woOwnerTitle As label:
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12
+            Text: ="Who owns the waiting tickets, top 10  (blue = open, red = waiting 15+ days)"
+            Width: =640
+            X: =700
+            Y: =184
+            ZIndex: =28
+
+        woOwnerChart As barChart:
+            Height: =540
+            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(220, 38, 38, 1)]
+            Items: |-
+                =FirstN(
+                    SortByColumns(
+                        ForAll(
+                            GroupBy(
+                                AddColumns(colOpenTickets, Who, Coalesce('Assigned to'.DisplayName, "(Unassigned)")),
+                                Who,
+                                Grouped
+                            ),
+                            {
+                                Person: Who,
+                                OpenTickets: CountRows(Grouped),
+                                Over14Days: CountRows(Filter(Grouped, Days >= 15))
+                            }
+                        ),
+                        "OpenTickets",
+                        SortOrder.Descending
+                    ),
+                    10
+                )
+            Markers: =true
+            NumberOfSeries: =2
+            Width: =640
+            X: =700
+            Y: =212
+            ZIndex: =29

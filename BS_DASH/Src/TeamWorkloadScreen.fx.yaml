@@ -1,11 +1,9 @@
 TeamWorkloadScreen As screen:
-    CopilotContext: |-
-        ={ ScreenName: Self.Name }
-    CopilotPromptSuggestions: =[]
-    Fill: =RGBA(241, 245, 249, 1)
+    Fill: =RGBA(255, 255, 255, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
     OnVisible: |
-        =If(
+        =// Same tickets as the Overview screen (last gblDays days)
+        If(
             IsEmpty(colTickets),
             ClearCollect(
                 colTickets,
@@ -17,10 +15,49 @@ TeamWorkloadScreen As screen:
             )
         )
 
-    Button1_1 As modernButton:
-        BorderStyle: =""
-        ContentLanguage: =CountRows(colTickets)
-        Font: =""
+    twTitle As label:
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        Size: =20
+        Text: ="Team Workload"
+        Width: =560
+        X: =24
+        Y: =8
+        ZIndex: =1
+
+    twSubtitle As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =24
+        Size: =11
+        Text: ="Who is working on what, and when tickets come in (last " & gblDays & " days)"
+        Width: =560
+        X: =24
+        Y: =46
+        ZIndex: =2
+
+    twCutoffWarn As label:
+        Color: =RGBA(220, 38, 38, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =36
+        Size: =11
+        Text: ="Warning - 2000 tickets or more - some may be missing"
+        Visible: =CountRows(colTickets) >= 2000
+        Width: =420
+        X: =600
+        Y: =14
+        ZIndex: =3
+
+    twBtnBack As modernButton:
+        Height: =36
+        OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
+        Text: ="<  Back"
+        Width: =90
+        X: =1046
+        Y: =14
+        ZIndex: =4
+
+    twBtnRefresh As modernButton:
+        Height: =36
         OnSelect: |
             =ClearCollect(
                 colTickets,
@@ -31,57 +68,45 @@ TeamWorkloadScreen As screen:
                 )
             );
             Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
-        Size: =0
-        Height: =36
         Text: ="Refresh"
         Width: =100
         X: =1144
         Y: =14
-        ZIndex: =9
+        ZIndex: =5
 
-    Button3_2 As modernButton:
-        BorderStyle: =""
-        Font: =""
+    twBtnNext As modernButton:
         Height: =36
-        OnSelect: |
-            =Navigate(WeeklyTrendsScreen, ScreenTransition.Fade)
-        Size: =0
+        OnSelect: =Navigate(WeeklyTrendsScreen, ScreenTransition.Fade)
         Text: ="Next  >"
         Width: =90
         X: =1252
         Y: =14
-        ZIndex: =10
+        ZIndex: =6
 
-    Button3_3 As modernButton:
-        BorderStyle: =""
-        Font: =""
-        Height: =36
-        OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
-        Size: =0
-        Text: ="<  Back"
-        Width: =90
-        X: =1046
-        Y: =14
-        ZIndex: =8
+    twGrpAnalyst As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =7
 
-    twHeaderBar As label:
-        Fill: =RGBA(30, 41, 59, 1)
-        Height: =64
-        Text: =""
-        Width: =1366
-        X: =0
-        Y: =0
-        ZIndex: =1
+        twAnalystTitle As label:
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12
+            Text: ="Workload by analyst, top 10  (blue = resolved, orange = active)"
+            Width: =650
+            X: =24
+            Y: =80
+            ZIndex: =8
 
-    twAnalystWorkload As image:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =400
-        Image: |-
-            =With(
-                {
-                    People: FirstN(
+        twAnalystChart As barChart:
+            Height: =330
+            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(249, 115, 22, 1)]
+            Items: |-
+                =// Count tickets per person, keep the 10 people with the most tickets
+                DropColumns(
+                    FirstN(
                         SortByColumns(
                             ForAll(
                                 GroupBy(
@@ -89,342 +114,189 @@ TeamWorkloadScreen As screen:
                                     Who,
                                     Grouped
                                 ),
-                                With(
-                                    {
-                                        Done: Filter(
-                                            Grouped,
-                                            (Status.Value = "Resolved" || Status.Value = "Closed") && !IsBlank('Closure Date & Time')
-                                        )
-                                    },
-                                    {
-                                        Who: Who,
-                                        Total: CountRows(Grouped),
-                                        Resolved: CountRows(Filter(Grouped, Status.Value = "Resolved" || Status.Value = "Closed")),
-                                        Active: CountRows(Filter(Grouped, Status.Value <> "Resolved" && Status.Value <> "Closed")),
-                                        AvgHours: If(
-                                            CountRows(Done) = 0,
-                                            Blank(),
-                                            Round(Average(Done, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), 1)
-                                        )
-                                    }
-                                )
+                                {
+                                    Analyst: Who,
+                                    Resolved: CountRows(Filter(Grouped, Status.Value = "Resolved" || Status.Value = "Closed")),
+                                    Active: CountRows(Filter(Grouped, Status.Value <> "Resolved" && Status.Value <> "Closed")),
+                                    Total: CountRows(Grouped)
+                                }
                             ),
                             "Total",
                             SortOrder.Descending
                         ),
                         10
-                    )
-                },
-                With(
-                    {MaxT: Max(1, Max(People, Total))},
-                    "data:image/svg+xml;utf8," &
-                    EncodeUrl(
-                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 400'>" &
-                        "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Workload by analyst</text>" &
-                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Resolved / active tickets (last " & gblDays & " days) and average hours to resolve</text>" &
-                        "<rect x='478' y='19' width='10' height='10' rx='2' fill='rgb(13,148,136)'/>" &
-                        "<text x='494' y='28' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Resolved</text>" &
-                        "<rect x='566' y='19' width='10' height='10' rx='2' fill='rgb(217,119,6)'/>" &
-                        "<text x='582' y='28' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Active</text>" &
-                        Concat(
-                            Sequence(CountRows(People)),
-                            With(
-                                {p: Index(People, Value), y: 36 + (Value * 33)},
-                                With(
-                                    {
-                                        wr: Round((p.Resolved / MaxT) * 280, 1),
-                                        wa: Round((p.Active / MaxT) * 280, 1),
-                                        nm: Substitute(Left(p.Who, 28), "&", "&amp;")
-                                    },
-                                    "<text x='16' y='" & (y + 14) & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & nm & "</text>" &
-                                    "<rect x='230' y='" & (y + 5) & "' width='280' height='10' rx='5' fill='rgb(241,245,249)'/>" &
-                                    If(wr > 0, "<rect x='230' y='" & (y + 5) & "' width='" & wr & "' height='10' fill='rgb(13,148,136)'/>", "") &
-                                    If(wa > 0, "<rect x='" & (230 + wr) & "' y='" & (y + 5) & "' width='" & wa & "' height='10' fill='rgb(217,119,6)'/>", "") &
-                                    "<text x='634' y='" & (y + 13) & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='rgb(15,23,42)'><tspan font-weight='bold'>" & p.Resolved & "</tspan> / " & p.Active & "</text>" &
-                                    "<text x='634' y='" & (y + 26) & "' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & If(IsBlank(p.AvgHours), "none resolved", "avg " & p.AvgHours & "h") & "</text>" &
-                                    "<line x1='16' x2='634' y1='" & (y + 31) & "' y2='" & (y + 31) & "' stroke='rgb(241,245,249)' stroke-width='1'/>"
-                                )
-                            )
-                        ) &
-                        If(
-                            CountRows(People) = 0,
-                            "<text x='325' y='200' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No tickets loaded</text>",
-                            ""
-                        ) &
-                        "</svg>"
-                    )
+                    ),
+                    Total
                 )
+            NumberOfSeries: =2
+            Width: =650
+            X: =24
+            Y: =108
+            ZIndex: =9
+
+    twAvgHours As label:
+        Color: =RGBA(102, 102, 102, 1)
+        Height: =24
+        Size: =10
+        Text: |-
+            =// Average hours to resolve, for everyone together
+            With(
+                {Done: Filter(colTickets, Status.Value = "Resolved" || Status.Value = "Closed")},
+                "Average time to resolve (all analysts): " &
+                If(IsEmpty(Done), "-", Round(Average(Done, DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours)), 1) & " hours")
             )
         Width: =650
         X: =24
-        Y: =80
-        ZIndex: =2
+        Y: =440
+        ZIndex: =10
 
-    twHeatmap As image:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =400
-        Image: |-
-            =With(
-                {
-                    Cells: ForAll(
-                        Sequence(168, 0) As s,
-                        With(
-                            {dd: RoundDown(s.Value / 24, 0), hh: Mod(s.Value, 24)},
-                            {
-                                Day: dd,
-                                Hr: hh,
-                                C: CountRows(
-                                    Filter(
-                                        colTickets,
-                                        Weekday(Created, StartOfWeek.Monday) = dd + 1 && Hour(Created) = hh
-                                    )
-                                )
-                            }
-                        )
-                    )
-                },
-                With(
-                    {MaxC: Max(1, Max(Cells, C))},
-                    "data:image/svg+xml;utf8," &
-                    EncodeUrl(
-                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 400'>" &
-                        "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>When tickets are opened</text>" &
-                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Day of week by hour of day (last " & gblDays & " days). Darker = more tickets</text>" &
-                        Concat(
-                            Sequence(7, 0),
-                            "<text x='40' y='" & (60 + (Value * 44) + 24) & "' text-anchor='end' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>" &
-                            Switch(Value, 0, "Mon", 1, "Tue", 2, "Wed", 3, "Thu", 4, "Fri", 5, "Sat", "Sun") & "</text>"
-                        ) &
-                        Concat(
-                            Cells,
-                            With(
-                                {t: C / MaxC},
-                                "<rect x='" & (48 + (Hr * 24)) & "' y='" & (60 + (Day * 44)) & "' width='22' height='40' rx='3' fill='" &
-                                If(
-                                    C = 0,
-                                    "rgb(241,245,249)",
-                                    "rgb(" & Round(204 - (189 * t), 0) & "," & Round(237 - (119 * t), 0) & "," & Round(234 - (124 * t), 0) & ")"
-                                ) & "'/>" &
-                                If(
-                                    C > 0,
-                                    "<text x='" & (48 + (Hr * 24) + 11) & "' y='" & (60 + (Day * 44) + 24) & "' text-anchor='middle' font-family='Segoe UI' font-size='9' fill='" &
-                                    If(t > 0.5, "rgb(255,255,255)", "rgb(15,23,42)") & "'>" & C & "</text>",
-                                    ""
-                                )
-                            )
-                        ) &
-                        Concat(
-                            Sequence(8, 0),
-                            "<text x='" & (48 + (Value * 72) + 11) & "' y='386' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" &
-                            Switch(Value, 0, "12a", 1, "3a", 2, "6a", 3, "9a", 4, "12p", 5, "3p", 6, "6p", "9p") & "</text>"
-                        ) &
-                        "</svg>"
-                    )
-                )
-            )
-        Width: =650
-        X: =690
-        Y: =80
-        ZIndex: =3
-
-    twCardAge As label:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =256
-        Text: =""
-        Width: =650
-        X: =24
-        Y: =496
-        ZIndex: =4
-
-    twCardArea As label:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =256
-        Text: =""
-        Width: =650
-        X: =690
-        Y: =496
-        ZIndex: =5
-
-    Label1_1 As label:
-        BorderColor: =App.Theme.Colors.Darker40
-        Color: =RGBA(255, 255, 255, 1)
-        ContentLanguage: =CountRows(colTickets)
-        DisabledColor: =RGBA(166, 166, 166, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =64
-        Size: =20
-        Text: ="Team Workload"
-        Width: =560
-        X: =24
-        Y: =0
-        ZIndex: =6
-
-    twCutoffWarn As label:
-        Align: =Align.Center
-        Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(220, 38, 38, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =40
-        Size: =11
-        Text: ="Data cut off at " & CountRows(colTickets) & " tickets - lower gblDays in App.OnStart"
-        Visible: =CountRows(colTickets) >= 2000
-        Width: =440
-        X: =580
-        Y: =12
-        ZIndex: =25
-
-    twHeaderSub As label:
-        Align: =Align.Right
-        Color: =RGBA(203, 213, 225, 1)
-        Font: =App.Theme.Font
-        Height: =64
-        Size: =11
-        Text: ="Who works on the tickets, and when tickets come in"
-        Width: =440
-        X: =580
-        Y: =0
-        ZIndex: =7
-
-    CompositeColumnChart6 As group:
+    twGrpWeekday As group:
         Height: =5
         Width: =5
-        X: =40
-        Y: =40
-        ZIndex: =19
+        X: =60
+        Y: =60
+        ZIndex: =11
 
-        Title9 As label:
-            Align: =Align.Left
-            Color: =RGBA(30, 41, 59, 1)
-            DisabledColor: =RGBA(166, 166, 166, 1)
-            Font: =App.Theme.Font
-            FontWeight: =FontWeight.Semibold
-            Height: =32
-            Size: =13
-            Text: ="Average Days Open, by Priority"
-            Width: =618
-            X: =40
-            Y: =504
-            ZIndex: =20
+        twWeekdayTitle As label:
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12
+            Text: ="Tickets opened by day of the week"
+            Width: =650
+            X: =692
+            Y: =80
+            ZIndex: =12
 
-        ColumnChart6 As barChart:
-            DisabledBorderColor: =RGBA(166, 166, 166, 1)
-            Height: =200
-            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(14, 165, 233, 1), RGBA(20, 184, 166, 1), RGBA(34, 197, 94, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(239, 68, 68, 1), RGBA(168, 85, 247, 1), RGBA(236, 72, 153, 1), RGBA(100, 116, 139, 1), RGBA(15, 118, 110, 1)]
+        twWeekdayChart As barChart:
+            Height: =150
+            ItemColorSet: =[RGBA(13, 148, 136, 1)]
             Items: |-
-                =With(
-                    {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
-                    Filter(
-                        Table(
-                            {
-                                PriorityText: "Critical",
-                                AvgAge: If(
-                                    CountRows(Filter(Active, Priority.Value = "Critical")) = 0,
-                                    Blank(),
-                                    Round(Average(Filter(Active, Priority.Value = "Critical"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
-                                )
-                            },
-                            {
-                                PriorityText: "High",
-                                AvgAge: If(
-                                    CountRows(Filter(Active, Priority.Value = "High")) = 0,
-                                    Blank(),
-                                    Round(Average(Filter(Active, Priority.Value = "High"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
-                                )
-                            },
-                            {
-                                PriorityText: "Medium",
-                                AvgAge: If(
-                                    CountRows(Filter(Active, Priority.Value = "Medium")) = 0,
-                                    Blank(),
-                                    Round(Average(Filter(Active, Priority.Value = "Medium"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
-                                )
-                            },
-                            {
-                                PriorityText: "Low",
-                                AvgAge: If(
-                                    CountRows(Filter(Active, Priority.Value = "Low")) = 0,
-                                    Blank(),
-                                    Round(Average(Filter(Active, Priority.Value = "Low"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
-                                )
-                            },
-                            {
-                                PriorityText: "Enhancement",
-                                AvgAge: If(
-                                    CountRows(Filter(Active, Priority.Value = "Enhancement")) = 0,
-                                    Blank(),
-                                    Round(Average(Filter(Active, Priority.Value = "Enhancement"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
-                                )
-                            }
-                        ),
-                        !IsBlank(AvgAge)
+                =ForAll(
+                    Sequence(7) As s,
+                    {
+                        Day: Switch(s.Value, 1, "Mon", 2, "Tue", 3, "Wed", 4, "Thu", 5, "Fri", 6, "Sat", "Sun"),
+                        Tickets: CountRows(Filter(colTickets, Weekday(Created, StartOfWeek.Monday) = s.Value))
+                    }
+                )
+            Markers: =true
+            Width: =650
+            X: =692
+            Y: =108
+            ZIndex: =13
+
+    twGrpHour As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =14
+
+        twHourTitle As label:
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12
+            Text: ="Tickets opened by hour of the day"
+            Width: =650
+            X: =692
+            Y: =266
+            ZIndex: =15
+
+        twHourChart As barChart:
+            Height: =170
+            ItemColorSet: =[RGBA(13, 148, 136, 1)]
+            Items: |-
+                =ForAll(
+                    Sequence(24, 0) As s,
+                    {
+                        HourOfDay: Text(s.Value, "00"),
+                        Tickets: CountRows(Filter(colTickets, Hour(Created) = s.Value))
+                    }
+                )
+            Width: =650
+            X: =692
+            Y: =294
+            ZIndex: =16
+
+    twGrpPriority As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =17
+
+        twPriorityTitle As label:
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12
+            Text: ="Average days open by priority (active tickets)"
+            Width: =650
+            X: =24
+            Y: =476
+            ZIndex: =18
+
+        twPriorityChart As barChart:
+            Height: =250
+            ItemColorSet: =[RGBA(217, 119, 6, 1)]
+            Items: |-
+                =ForAll(
+                    Table({P: "Critical"}, {P: "High"}, {P: "Medium"}, {P: "Low"}, {P: "Enhancement"}) As p,
+                    With(
+                        {R: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Priority.Value = p.P)},
+                        {
+                            Priority: p.P,
+                            AvgDays: If(IsEmpty(R), 0, Round(Average(R, DateDiff(Created, Today(), TimeUnit.Days)), 1))
+                        }
                     )
                 )
-            Width: =634
-            X: =32
-            Y: =540
+            Markers: =true
+            Width: =650
+            X: =24
+            Y: =504
+            ZIndex: =19
+
+    twGrpUrgent As group:
+        Height: =5
+        Width: =5
+        X: =60
+        Y: =60
+        ZIndex: =20
+
+        twUrgentTitle As label:
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12
+            Text: ="Critical / High open tickets by area"
+            Width: =650
+            X: =692
+            Y: =476
             ZIndex: =21
 
-    CompositeColumnChart7 As group:
-        Height: =5
-        Width: =5
-        X: =40
-        Y: =40
-        ZIndex: =22
-
-        Title10 As label:
-            Align: =Align.Left
-            Color: =RGBA(30, 41, 59, 1)
-            DisabledColor: =RGBA(166, 166, 166, 1)
-            Font: =App.Theme.Font
-            FontWeight: =FontWeight.Semibold
-            Height: =32
-            Size: =13
-            Text: ="Urgent Open Tickets by Area"
-            Width: =618
-            X: =706
-            Y: =504
-            ZIndex: =23
-
-        ColumnChart7 As barChart:
-            DisabledBorderColor: =RGBA(166, 166, 166, 1)
-            Height: =200
-            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(14, 165, 233, 1), RGBA(20, 184, 166, 1), RGBA(34, 197, 94, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(239, 68, 68, 1), RGBA(168, 85, 247, 1), RGBA(236, 72, 153, 1), RGBA(100, 116, 139, 1), RGBA(15, 118, 110, 1)]
-            Items: |
-                =With(
-                    {
-                        UrgentActive: Filter(
-                            colTickets,
-                            Status.Value <> "Closed" &&
-                            Status.Value <> "Resolved" &&
-                            (Priority.Value = "Critical" || Priority.Value = "High")
-                        )
-                    },
-                    SortByColumns(
-                        Filter(
-                            ForAll(
-                                GroupBy(
-                                    AddColumns(UrgentActive, AreaText, Coalesce(Area.Value, "(Blank)")),
-                                    AreaText,
-                                    Grouped
+        twUrgentChart As barChart:
+            Height: =250
+            ItemColorSet: =[RGBA(220, 38, 38, 1)]
+            Items: |-
+                =SortByColumns(
+                    ForAll(
+                        GroupBy(
+                            AddColumns(
+                                Filter(
+                                    colTickets,
+                                    Status.Value <> "Closed" && Status.Value <> "Resolved" &&
+                                    (Priority.Value = "Critical" || Priority.Value = "High") &&
+                                    !IsBlank(Area.Value)
                                 ),
-                                {Area: AreaText, Count: CountRows(Grouped)}
+                                AreaText, Area.Value
                             ),
-                            Count > 0 && Area <> "(Blank)"
+                            AreaText,
+                            Grouped
                         ),
-                        "Count",
-                        SortOrder.Descending
-                    )
+                        {AreaName: AreaText, Tickets: CountRows(Grouped)}
+                    ),
+                    "Tickets",
+                    SortOrder.Descending
                 )
-            Width: =634
-            X: =698
-            Y: =540
-            ZIndex: =24
-
+            Markers: =true
+            Width: =650
+            X: =692
+            Y: =504
+            ZIndex: =22
