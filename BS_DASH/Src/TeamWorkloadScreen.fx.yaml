@@ -237,23 +237,157 @@ TeamWorkloadScreen As screen:
         Y: =80
         ZIndex: =3
 
-    twCardAge As label:
+    twPriorityAge As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =256
-        Text: =""
+        Image: |-
+            =With(
+                {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
+                With(
+                    {
+                        // One row per priority that has open tickets, with its own colour
+                        Rows: Filter(
+                            ForAll(
+                                Table(
+                                    {P: "Critical", Col: "220,38,38"},
+                                    {P: "High", Col: "234,88,12"},
+                                    {P: "Medium", Col: "217,119,6"},
+                                    {P: "Low", Col: "37,99,235"},
+                                    {P: "Enhancement", Col: "124,58,237"}
+                                ) As t,
+                                With(
+                                    {G: Filter(Active, Priority.Value = t.P)},
+                                    {
+                                        P: t.P,
+                                        Col: t.Col,
+                                        N: CountRows(G),
+                                        Avg: If(CountRows(G) = 0, 0, Round(Average(G, DateDiff(Created, Today(), TimeUnit.Days)), 1))
+                                    }
+                                )
+                            ),
+                            N > 0
+                        )
+                    },
+                    With(
+                        {MaxA: Max(1, Max(Rows, Avg))},
+                        "data:image/svg+xml;utf8," &
+                        EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 256'>" &
+                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Average days open, by priority</text>" &
+                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open tickets only - how long they have been waiting on average</text>" &
+                            Concat(
+                                Sequence(CountRows(Rows)),
+                                With(
+                                    {r: Index(Rows, Value), y: 26 + (Value * 38)},
+                                    With(
+                                        {w: Max(2, Round((r.Avg / MaxA) * 360, 1))},
+                                        "<circle cx='22' cy='" & (y + 13) & "' r='5' fill='rgb(" & r.Col & ")'/>" &
+                                        "<text x='34' y='" & (y + 17) & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & r.P & "</text>" &
+                                        "<rect x='140' y='" & (y + 6) & "' width='360' height='14' rx='7' fill='rgb(241,245,249)'/>" &
+                                        "<rect x='140' y='" & (y + 6) & "' width='" & w & "' height='14' rx='7' fill='rgb(" & r.Col & ")'/>" &
+                                        "<text x='634' y='" & (y + 14) & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.Avg & " days</text>" &
+                                        "<text x='634' y='" & (y + 28) & "' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & r.N & " open</text>" &
+                                        "<line x1='16' x2='634' y1='" & (y + 34) & "' y2='" & (y + 34) & "' stroke='rgb(241,245,249)' stroke-width='1'/>"
+                                    )
+                                )
+                            ) &
+                            If(
+                                CountRows(Rows) = 0,
+                                "<text x='325' y='150' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No open tickets</text>",
+                                ""
+                            ) &
+                            "</svg>"
+                        )
+                    )
+                )
+            )
         Width: =650
         X: =24
         Y: =496
         ZIndex: =4
 
-    twCardArea As label:
+    twUrgentArea As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =256
-        Text: =""
+        Image: |-
+            =With(
+                {
+                    UrgentActive: Filter(
+                        colTickets,
+                        Status.Value <> "Closed" && Status.Value <> "Resolved" &&
+                        (Priority.Value = "Critical" || Priority.Value = "High")
+                    )
+                },
+                With(
+                    {
+                        NoArea: CountRows(Filter(UrgentActive, IsBlank(Area.Value))),
+                        // Top 6 areas, split into Critical and High
+                        Rows: FirstN(
+                            SortByColumns(
+                                ForAll(
+                                    GroupBy(
+                                        AddColumns(Filter(UrgentActive, !IsBlank(Area.Value)), AreaText, Area.Value),
+                                        AreaText,
+                                        Grouped
+                                    ),
+                                    {
+                                        AreaName: AreaText,
+                                        Crit: CountRows(Filter(Grouped, Priority.Value = "Critical")),
+                                        High: CountRows(Filter(Grouped, Priority.Value = "High")),
+                                        Tot: CountRows(Grouped)
+                                    }
+                                ),
+                                "Tot",
+                                SortOrder.Descending
+                            ),
+                            6
+                        )
+                    },
+                    With(
+                        {MaxT: Max(1, Max(Rows, Tot))},
+                        "data:image/svg+xml;utf8," &
+                        EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 256'>" &
+                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Urgent open tickets by area</text>" &
+                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open Critical and High tickets, top 6 areas" &
+                            If(NoArea > 0, " (" & NoArea & " with no area not shown)", "") & "</text>" &
+                            "<rect x='478' y='19' width='10' height='10' rx='2' fill='rgb(220,38,38)'/>" &
+                            "<text x='494' y='28' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Critical</text>" &
+                            "<rect x='560' y='19' width='10' height='10' rx='2' fill='rgb(234,88,12)'/>" &
+                            "<text x='576' y='28' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>High</text>" &
+                            Concat(
+                                Sequence(CountRows(Rows)),
+                                With(
+                                    {r: Index(Rows, Value), y: 28 + (Value * 32)},
+                                    With(
+                                        {
+                                            wc: Round((r.Crit / MaxT) * 340, 1),
+                                            wh: Round((r.High / MaxT) * 340, 1),
+                                            nm: Substitute(Left(r.AreaName, 26), "&", "&amp;")
+                                        },
+                                        "<text x='16' y='" & (y + 17) & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & nm & "</text>" &
+                                        "<rect x='200' y='" & (y + 7) & "' width='340' height='12' rx='6' fill='rgb(241,245,249)'/>" &
+                                        If(wc > 0, "<rect x='200' y='" & (y + 7) & "' width='" & wc & "' height='12' fill='rgb(220,38,38)'/>", "") &
+                                        If(wh > 0, "<rect x='" & (200 + wc) & "' y='" & (y + 7) & "' width='" & wh & "' height='12' fill='rgb(234,88,12)'/>", "") &
+                                        "<text x='634' y='" & (y + 17) & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='rgb(100,116,139)'><tspan font-weight='bold' font-size='13' fill='rgb(15,23,42)'>" & r.Tot & "</tspan>  (" & r.Crit & " / " & r.High & ")</text>" &
+                                        "<line x1='16' x2='634' y1='" & (y + 28) & "' y2='" & (y + 28) & "' stroke='rgb(241,245,249)' stroke-width='1'/>"
+                                    )
+                                )
+                            ) &
+                            If(
+                                CountRows(Rows) = 0,
+                                "<text x='325' y='150' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No urgent open tickets</text>",
+                                ""
+                            ) &
+                            "</svg>"
+                        )
+                    )
+                )
+            )
         Width: =650
         X: =690
         Y: =496
@@ -301,138 +435,4 @@ TeamWorkloadScreen As screen:
         Y: =0
         ZIndex: =7
 
-    CompositeColumnChart6 As group:
-        Height: =5
-        Width: =5
-        X: =40
-        Y: =40
-        ZIndex: =19
-
-        Title9 As label:
-            Align: =Align.Left
-            Color: =RGBA(30, 41, 59, 1)
-            DisabledColor: =RGBA(166, 166, 166, 1)
-            Font: =App.Theme.Font
-            FontWeight: =FontWeight.Semibold
-            Height: =32
-            Size: =13
-            Text: ="Average Days Open, by Priority"
-            Width: =618
-            X: =40
-            Y: =504
-            ZIndex: =20
-
-        ColumnChart6 As barChart:
-            DisabledBorderColor: =RGBA(166, 166, 166, 1)
-            Height: =200
-            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(14, 165, 233, 1), RGBA(20, 184, 166, 1), RGBA(34, 197, 94, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(239, 68, 68, 1), RGBA(168, 85, 247, 1), RGBA(236, 72, 153, 1), RGBA(100, 116, 139, 1), RGBA(15, 118, 110, 1)]
-            Items: |-
-                =With(
-                    {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
-                    Filter(
-                        Table(
-                            {
-                                PriorityText: "Critical",
-                                AvgAge: If(
-                                    CountRows(Filter(Active, Priority.Value = "Critical")) = 0,
-                                    Blank(),
-                                    Round(Average(Filter(Active, Priority.Value = "Critical"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
-                                )
-                            },
-                            {
-                                PriorityText: "High",
-                                AvgAge: If(
-                                    CountRows(Filter(Active, Priority.Value = "High")) = 0,
-                                    Blank(),
-                                    Round(Average(Filter(Active, Priority.Value = "High"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
-                                )
-                            },
-                            {
-                                PriorityText: "Medium",
-                                AvgAge: If(
-                                    CountRows(Filter(Active, Priority.Value = "Medium")) = 0,
-                                    Blank(),
-                                    Round(Average(Filter(Active, Priority.Value = "Medium"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
-                                )
-                            },
-                            {
-                                PriorityText: "Low",
-                                AvgAge: If(
-                                    CountRows(Filter(Active, Priority.Value = "Low")) = 0,
-                                    Blank(),
-                                    Round(Average(Filter(Active, Priority.Value = "Low"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
-                                )
-                            },
-                            {
-                                PriorityText: "Enhancement",
-                                AvgAge: If(
-                                    CountRows(Filter(Active, Priority.Value = "Enhancement")) = 0,
-                                    Blank(),
-                                    Round(Average(Filter(Active, Priority.Value = "Enhancement"), DateDiff(Created, Today(), TimeUnit.Days)), 1)
-                                )
-                            }
-                        ),
-                        !IsBlank(AvgAge)
-                    )
-                )
-            Width: =634
-            X: =32
-            Y: =540
-            ZIndex: =21
-
-    CompositeColumnChart7 As group:
-        Height: =5
-        Width: =5
-        X: =40
-        Y: =40
-        ZIndex: =22
-
-        Title10 As label:
-            Align: =Align.Left
-            Color: =RGBA(30, 41, 59, 1)
-            DisabledColor: =RGBA(166, 166, 166, 1)
-            Font: =App.Theme.Font
-            FontWeight: =FontWeight.Semibold
-            Height: =32
-            Size: =13
-            Text: ="Urgent Open Tickets by Area"
-            Width: =618
-            X: =706
-            Y: =504
-            ZIndex: =23
-
-        ColumnChart7 As barChart:
-            DisabledBorderColor: =RGBA(166, 166, 166, 1)
-            Height: =200
-            ItemColorSet: =[RGBA(37, 99, 235, 1), RGBA(14, 165, 233, 1), RGBA(20, 184, 166, 1), RGBA(34, 197, 94, 1), RGBA(234, 179, 8, 1), RGBA(249, 115, 22, 1), RGBA(239, 68, 68, 1), RGBA(168, 85, 247, 1), RGBA(236, 72, 153, 1), RGBA(100, 116, 139, 1), RGBA(15, 118, 110, 1)]
-            Items: |
-                =With(
-                    {
-                        UrgentActive: Filter(
-                            colTickets,
-                            Status.Value <> "Closed" &&
-                            Status.Value <> "Resolved" &&
-                            (Priority.Value = "Critical" || Priority.Value = "High")
-                        )
-                    },
-                    SortByColumns(
-                        Filter(
-                            ForAll(
-                                GroupBy(
-                                    AddColumns(UrgentActive, AreaText, Coalesce(Area.Value, "(Blank)")),
-                                    AreaText,
-                                    Grouped
-                                ),
-                                {Area: AreaText, Count: CountRows(Grouped)}
-                            ),
-                            Count > 0 && Area <> "(Blank)"
-                        ),
-                        "Count",
-                        SortOrder.Descending
-                    )
-                )
-            Width: =634
-            X: =698
-            Y: =540
-            ZIndex: =24
 
