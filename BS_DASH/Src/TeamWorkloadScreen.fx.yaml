@@ -237,105 +237,114 @@ TeamWorkloadScreen As screen:
         Y: =80
         ZIndex: =3
 
-    twPriorityAge As image:
+    twResolvedWeekly As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =256
         Image: |-
             =With(
-                {Active: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")},
+                // WS = Monday of this week; S = Monday 7 weeks ago (8 weeks in total)
+                {WS: DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1), TimeUnit.Days)},
                 With(
-                    {
-                        // One row per priority that has open tickets, with its own colour
-                        Rows: Filter(
-                            ForAll(
-                                Table(
-                                    {P: "Critical", Col: "220,38,38"},
-                                    {P: "High", Col: "234,88,12"},
-                                    {P: "Medium", Col: "217,119,6"},
-                                    {P: "Low", Col: "37,99,235"},
-                                    {P: "Enhancement", Col: "124,58,237"}
-                                ) As t,
-                                With(
-                                    {G: Filter(Active, Priority.Value = t.P)},
-                                    {
-                                        P: t.P,
-                                        Col: t.Col,
-                                        N: CountRows(G),
-                                        Avg: If(CountRows(G) = 0, 0, Round(Average(G, DateDiff(Created, Today(), TimeUnit.Days)), 1)),
-                                        // Age buckets (days since created)
-                                        B1: CountRows(Filter(G, DateDiff(Created, Today(), TimeUnit.Days) <= 7)),
-                                        B2: CountRows(Filter(G, DateDiff(Created, Today(), TimeUnit.Days) >= 8 && DateDiff(Created, Today(), TimeUnit.Days) <= 14)),
-                                        B3: CountRows(Filter(G, DateDiff(Created, Today(), TimeUnit.Days) >= 15 && DateDiff(Created, Today(), TimeUnit.Days) <= 30)),
-                                        B4: CountRows(Filter(G, DateDiff(Created, Today(), TimeUnit.Days) > 30))
-                                    }
-                                )
-                            ),
-                            N > 0
-                        )
-                    },
+                    {S: DateAdd(WS, -49, TimeUnit.Days)},
                     With(
                         {
-                            MaxN: Max(1, Max(Rows, N)),
-                            Over30: CountRows(Filter(Active, DateDiff(Created, Today(), TimeUnit.Days) > 30))
+                            // Resolved tickets with an analyst, by the week they were closed (K = 0 oldest ... 7 this week)
+                            Done: AddColumns(
+                                Filter(
+                                    colTickets,
+                                    (Status.Value = "Resolved" || Status.Value = "Closed") &&
+                                    !IsBlank('Assigned to'.DisplayName) &&
+                                    !IsBlank('Closure Date & Time') &&
+                                    'Closure Date & Time' >= S &&
+                                    'Closure Date & Time' < DateAdd(WS, 7, TimeUnit.Days)
+                                ),
+                                Who, 'Assigned to'.DisplayName,
+                                K, RoundDown(DateDiff(S, 'Closure Date & Time', TimeUnit.Days) / 7, 0)
+                            )
                         },
-                        "data:image/svg+xml;utf8," &
-                        EncodeUrl(
-                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 256'>" &
-                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Open tickets by age, per priority</text>" &
-                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>How many days each open ticket has been waiting</text>" &
-                            "<rect x='372' y='19' width='10' height='10' rx='2' fill='rgb(22,163,74)'/>" &
-                            "<text x='386' y='28' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>0-7d</text>" &
-                            "<rect x='428' y='19' width='10' height='10' rx='2' fill='rgb(234,179,8)'/>" &
-                            "<text x='442' y='28' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>8-14d</text>" &
-                            "<rect x='490' y='19' width='10' height='10' rx='2' fill='rgb(234,88,12)'/>" &
-                            "<text x='504' y='28' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>15-30d</text>" &
-                            "<rect x='560' y='19' width='10' height='10' rx='2' fill='rgb(220,38,38)'/>" &
-                            "<text x='574' y='28' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>30+d</text>" &
-                            Concat(
-                                Sequence(CountRows(Rows)),
-                                With(
-                                    {r: Index(Rows, Value), y: 26 + (Value * 34)},
-                                    With(
-                                        {
-                                            // Bar length = number of open tickets; each colour = one age bucket
-                                            w1: Round((r.B1 / MaxN) * 330, 1),
-                                            w2: Round((r.B2 / MaxN) * 330, 1),
-                                            w3: Round((r.B3 / MaxN) * 330, 1),
-                                            w4: Round((r.B4 / MaxN) * 330, 1)
-                                        },
-                                        "<circle cx='22' cy='" & (y + 13) & "' r='5' fill='rgb(" & r.Col & ")'/>" &
-                                        "<text x='34' y='" & (y + 17) & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & r.P & "</text>" &
-                                        "<rect x='140' y='" & (y + 5) & "' width='330' height='16' rx='3' fill='rgb(241,245,249)'/>" &
-                                        If(w1 > 0, "<rect x='140' y='" & (y + 5) & "' width='" & w1 & "' height='16' fill='rgb(22,163,74)'/>", "") &
-                                        If(w2 > 0, "<rect x='" & (140 + w1) & "' y='" & (y + 5) & "' width='" & w2 & "' height='16' fill='rgb(234,179,8)'/>", "") &
-                                        If(w3 > 0, "<rect x='" & (140 + w1 + w2) & "' y='" & (y + 5) & "' width='" & w3 & "' height='16' fill='rgb(234,88,12)'/>", "") &
-                                        If(w4 > 0, "<rect x='" & (140 + w1 + w2 + w3) & "' y='" & (y + 5) & "' width='" & w4 & "' height='16' fill='rgb(220,38,38)'/>", "") &
-                                        // Number inside each piece when it is wide enough
-                                        If(w1 >= 18, "<text x='" & (140 + w1 / 2) & "' y='" & (y + 17) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='white'>" & r.B1 & "</text>", "") &
-                                        If(w2 >= 18, "<text x='" & (140 + w1 + w2 / 2) & "' y='" & (y + 17) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='white'>" & r.B2 & "</text>", "") &
-                                        If(w3 >= 18, "<text x='" & (140 + w1 + w2 + w3 / 2) & "' y='" & (y + 17) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='white'>" & r.B3 & "</text>", "") &
-                                        If(w4 >= 18, "<text x='" & (140 + w1 + w2 + w3 + w4 / 2) & "' y='" & (y + 17) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='white'>" & r.B4 & "</text>", "") &
-                                        "<text x='634' y='" & (y + 13) & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.N & " open</text>" &
-                                        "<text x='634' y='" & (y + 27) & "' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>avg " & r.Avg & " days</text>" &
-                                        "<line x1='16' x2='634' y1='" & (y + 32) & "' y2='" & (y + 32) & "' stroke='rgb(241,245,249)' stroke-width='1'/>"
-                                    )
+                        With(
+                            {
+                                // Top 5 analysts by tickets resolved in the 8 weeks
+                                People: FirstN(
+                                    SortByColumns(
+                                        ForAll(
+                                            GroupBy(Done, Who, Grouped),
+                                            {
+                                                Who: Who,
+                                                Tot: CountRows(Grouped),
+                                                W0: CountRows(Filter(Grouped, K = 0)),
+                                                W1: CountRows(Filter(Grouped, K = 1)),
+                                                W2: CountRows(Filter(Grouped, K = 2)),
+                                                W3: CountRows(Filter(Grouped, K = 3)),
+                                                W4: CountRows(Filter(Grouped, K = 4)),
+                                                W5: CountRows(Filter(Grouped, K = 5)),
+                                                W6: CountRows(Filter(Grouped, K = 6)),
+                                                W7: CountRows(Filter(Grouped, K = 7))
+                                            }
+                                        ),
+                                        "Tot",
+                                        SortOrder.Descending
+                                    ),
+                                    5
                                 )
-                            ) &
-                            // Footer: how many open tickets are older than 30 days
-                            If(
-                                CountRows(Active) > 0,
-                                "<text x='16' y='246' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'><tspan font-weight='bold' fill='rgb(220,38,38)'>" & Over30 & " of " & CountRows(Active) &
-                                "</tspan> open tickets (" & Round(Over30 / CountRows(Active) * 100, 0) & "%) have been open more than 30 days</text>",
-                                ""
-                            ) &
-                            If(
-                                CountRows(Rows) = 0,
-                                "<text x='325' y='150' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No open tickets</text>",
-                                ""
-                            ) &
-                            "</svg>"
+                            },
+                            With(
+                                // Same scale for everyone, so the bars can be compared
+                                {MaxW: Max(1, Max(People, Max(W0, W1, W2, W3, W4, W5, W6, W7)))},
+                                "data:image/svg+xml;utf8," &
+                                EncodeUrl(
+                                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 256'>" &
+                                    "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Resolved per analyst, last 8 weeks</text>" &
+                                    "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets closed each week (Mon-Sun), top 5 analysts</text>" &
+                                    // Light background behind the current (unfinished) week
+                                    "<rect x='494' y='54' width='42' height='176' rx='4' fill='rgb(239,246,255)'/>" &
+                                    Concat(
+                                        Sequence(8, 0),
+                                        "<text x='" & (200 + (Value * 42) + 21) & "' y='66' text-anchor='middle' font-family='Segoe UI' font-size='9' fill='rgb(100,116,139)'>" &
+                                        If(Value = 7, "This wk", Text(DateAdd(S, Value * 7, TimeUnit.Days), "mm/dd")) & "</text>"
+                                    ) &
+                                    Concat(
+                                        Sequence(CountRows(People)),
+                                        With(
+                                            {p: Index(People, Value), y: 70 + ((Value - 1) * 32)},
+                                            "<text x='16' y='" & (y + 20) & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" &
+                                            Substitute(Left(p.Who, 26), "&", "&amp;") & "</text>" &
+                                            Concat(
+                                                Sequence(8, 0),
+                                                With(
+                                                    {
+                                                        c: Switch(Value, 0, p.W0, 1, p.W1, 2, p.W2, 3, p.W3, 4, p.W4, 5, p.W5, 6, p.W6, p.W7),
+                                                        bx: 200 + (Value * 42) + 6
+                                                    },
+                                                    With(
+                                                        {h: If(c = 0, 2, Max(3, Round((c / MaxW) * 18, 1)))},
+                                                        "<rect x='" & bx & "' y='" & (y + 26 - h) & "' width='30' height='" & h & "' rx='2' fill='" &
+                                                        If(c = 0, "rgb(226,232,240)", "rgb(13,148,136)") & "'/>" &
+                                                        If(
+                                                            c > 0,
+                                                            "<text x='" & (bx + 15) & "' y='" & (y + 24 - h) & "' text-anchor='middle' font-family='Segoe UI' font-size='9' fill='rgb(15,23,42)'>" & c & "</text>",
+                                                            ""
+                                                        )
+                                                    )
+                                                )
+                                            ) &
+                                            "<text x='634' y='" & (y + 15) & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & p.Tot & "</text>" &
+                                            "<text x='634' y='" & (y + 27) & "' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>avg " & Round(p.Tot / 8, 1) & " / wk</text>" &
+                                            "<line x1='16' x2='634' y1='" & (y + 30) & "' y2='" & (y + 30) & "' stroke='rgb(241,245,249)' stroke-width='1'/>"
+                                        )
+                                    ) &
+                                    // Footer: whole team
+                                    If(
+                                        CountRows(Done) > 0,
+                                        "<text x='16' y='248' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Team: <tspan font-weight='bold' fill='rgb(13,148,136)'>" & CountRows(Done) &
+                                        " resolved</tspan> in 8 weeks (avg " & Round(CountRows(Done) / 8, 1) & " per week) by " & CountRows(GroupBy(Done, Who, Grouped)) & " analysts</text>",
+                                        "<text x='325' y='150' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No resolved tickets in the last 8 weeks</text>"
+                                    ) &
+                                    "</svg>"
+                                )
+                            )
                         )
                     )
                 )
