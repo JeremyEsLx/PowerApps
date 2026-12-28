@@ -428,6 +428,17 @@ CategoriesScreen As screen:
         Y: =80
         ZIndex: =8
 
+    ctNote As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        Height: =34
+        Size: =10
+        Text: ="Share = % of all loaded tickets. In 24h = % of resolved tickets closed within 24 hours. Open = not Resolved or Closed yet."
+        Width: =900
+        X: =24
+        Y: =720
+        ZIndex: =9
+
     ctBtnPrevPage As modernButton:
         Height: =34
         OnSelect: =If(Coalesce(varCtPage, 1) > 1, Set(varCtPage, Coalesce(varCtPage, 1) - 1))

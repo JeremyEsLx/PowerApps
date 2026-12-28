@@ -624,36 +624,40 @@ MonthlySummaryScreen As screen:
                         "data:image/svg+xml;utf8," &
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 526'>" &
-                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>What came in during " & Lbl & "</text>" &
+                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Breakdown - " & Lbl & "</text>" &
                             "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets created in the selected month</text>" &
                             "<rect x='8' y='58' width='424' height='24' rx='4' fill='rgb(241,245,249)'/>" &
                             "<text x='16' y='74' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>PRIORITY</text>" &
-                            "<text x='320' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>CREATED</text>" &
-                "<text x='424' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>STILL OPEN</text>" &
+                            "<text x='250' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>CREATED</text>" &
+                            "<text x='340' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>STILL OPEN</text>" &
+                            "<text x='424' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>AVG HOURS</text>" &
                             Concat(
                                 Sequence(CountRows(Pr)),
                                 With(
                                     {r: Index(Pr, Value), y: 80 + (Value * 28)},
                                     "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" &
                                     Substitute(Substitute(Left(r.Nm, 24), "&", "&amp;"), "<", "&lt;") & "</text>" &
-                                    "<text x='320' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.Cnt & "</text>" &
-                        "<text x='424' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='" & If(r.Opn > 0, "rgb(217,119,6)", "rgb(15,23,42)") & "'>" & r.Opn & "</text>" &
+                                    "<text x='250' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.Cnt & "</text>" &
+                                    "<text x='340' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='" & If(r.Opn > 0, "rgb(217,119,6)", "rgb(15,23,42)") & "'>" & r.Opn & "</text>" &
+                                    "<text x='424' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='rgb(15,23,42)'>" & If(IsBlank(r.AvgH), "-", r.AvgH & "h") & "</text>" &
                                     "<line x1='8' x2='432' y1='" & (y + 10) & "' y2='" & (y + 10) & "' stroke='rgb(226,232,240)' stroke-width='1'/>"
                                 )
                             ) &
                             "<text x='16' y='262' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(30,41,59)'>Top support categories</text>" &
                             "<rect x='8' y='272' width='424' height='24' rx='4' fill='rgb(241,245,249)'/>" &
                             "<text x='16' y='288' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>CATEGORY</text>" &
-                            "<text x='320' y='288' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>CREATED</text>" &
-                "<text x='424' y='288' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>STILL OPEN</text>" &
+                            "<text x='250' y='288' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>CREATED</text>" &
+                            "<text x='340' y='288' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>STILL OPEN</text>" &
+                            "<text x='424' y='288' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>AVG HOURS</text>" &
                             Concat(
                                 Sequence(CountRows(Ca)),
                                 With(
                                     {r: Index(Ca, Value), y: 294 + (Value * 28)},
                                     "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" &
                                     Substitute(Substitute(Left(r.Nm, 26), "&", "&amp;"), "<", "&lt;") & "</text>" &
-                                    "<text x='320' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.Cnt & "</text>" &
-                        "<text x='424' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='" & If(r.Opn > 0, "rgb(217,119,6)", "rgb(15,23,42)") & "'>" & r.Opn & "</text>" &
+                                    "<text x='250' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.Cnt & "</text>" &
+                                    "<text x='340' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='" & If(r.Opn > 0, "rgb(217,119,6)", "rgb(15,23,42)") & "'>" & r.Opn & "</text>" &
+                                    "<text x='424' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='rgb(15,23,42)'>" & If(IsBlank(r.AvgH), "-", r.AvgH & "h") & "</text>" &
                                     "<line x1='8' x2='432' y1='" & (y + 10) & "' y2='" & (y + 10) & "' stroke='rgb(226,232,240)' stroke-width='1'/>"
                                 )
                             ) &
@@ -662,7 +666,7 @@ MonthlySummaryScreen As screen:
                                 "<text x='220' y='200' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No tickets created this month</text>",
                                 ""
                             ) &
-                            "<text x='16' y='512' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>Still open = not resolved yet.</text>" &
+                            "<text x='16' y='512' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>Still open = not resolved yet. Avg hours = resolved tickets only.</text>" &
                             "</svg>"
                         )
                     )
