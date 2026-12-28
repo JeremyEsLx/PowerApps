@@ -15,8 +15,159 @@ WeeklyTrendsScreen As screen:
                     "Created",
                     SortOrder.Descending
                 )
-            )
+            );
+            Set(varTicketsAt, Now())
         )
+
+    wtTab1 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Overview"
+        Width: =64
+        X: =276
+        Y: =19
+        ZIndex: =61
+
+    wtTab2 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Team"
+        Width: =64
+        X: =344
+        Y: =19
+        ZIndex: =62
+
+    wtTab3 As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =26
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Trends"
+        Width: =64
+        X: =412
+        Y: =19
+        ZIndex: =63
+
+    wtTab4 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(ImpactScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Impact"
+        Width: =64
+        X: =480
+        Y: =19
+        ZIndex: =64
+
+    wtTab5 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(CategoriesScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Category"
+        Width: =64
+        X: =548
+        Y: =19
+        ZIndex: =65
+
+    wtTab6 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(WeeklyReportScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Weekly"
+        Width: =64
+        X: =616
+        Y: =19
+        ZIndex: =66
+
+    wtTab7 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(MonthlySummaryScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Monthly"
+        Width: =64
+        X: =684
+        Y: =19
+        ZIndex: =67
+
+    wtTab8 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Waiting"
+        Width: =64
+        X: =752
+        Y: =19
+        ZIndex: =68
+
+    wtLoading As label:
+        Align: =Align.Center
+        Color: =RGBA(100, 116, 139, 1)
+        Fill: =RGBA(241, 245, 249, 0.92)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =672
+        Size: =14
+        Text: ="Loading tickets..."
+        Visible: =IsEmpty(colTickets) && IsBlank(varTicketsAt)
+        Width: =1318
+        X: =24
+        Y: =80
+        ZIndex: =70
 
     wtHeaderBar As label:
         Fill: =RGBA(30, 41, 59, 1)
@@ -87,19 +238,19 @@ WeeklyTrendsScreen As screen:
         Y: =80
         ZIndex: =7
 
-    Label1_2 As label:
+    wtTitle As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(255, 255, 255, 1)
         ContentLanguage: =CountRows(colTickets)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =64
-        Size: =20
+        Height: =30
+        Size: =16
         Text: ="Weekly Trends"
-        Width: =560
+        Width: =244
         X: =24
-        Y: =0
+        Y: =6
         ZIndex: =8
 
     wtCutoffWarn As label:
@@ -108,25 +259,25 @@ WeeklyTrendsScreen As screen:
         Fill: =RGBA(220, 38, 38, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =40
-        Size: =11
-        Text: ="Data cut off at " & CountRows(colTickets) & " tickets - lower gblDays in App.OnStart"
+        Height: =16
+        Size: =9
+        Text: ="Showing only the newest " & CountRows(colTickets) & " tickets (row limit) - lower gblDays in App.Formulas"
         Visible: =CountRows(colTickets) >= 2000
-        Width: =440
-        X: =580
-        Y: =12
+        Width: =1366
+        X: =0
+        Y: =64
         ZIndex: =24
 
     wtHeaderSub As label:
-        Align: =Align.Right
-        Color: =RGBA(203, 213, 225, 1)
+        Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
-        Height: =64
-        Size: =11
-        Text: ="Last 4 weeks - tickets created vs resolved, and how fast they get closed"
-        Width: =440
-        X: =580
-        Y: =0
+        Height: =20
+        Size: =9
+        Text: ="Screen 3/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
+        Tooltip: ="Last 4 weeks - tickets created vs resolved, and how fast they get closed"
+        Width: =244
+        X: =24
+        Y: =38
         ZIndex: =9
 
     wtKpiTitle1 As label:
@@ -165,7 +316,7 @@ WeeklyTrendsScreen As screen:
         Y: =88
         ZIndex: =12
 
-    Label2 As label:
+    wtKpiValue1 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(15, 23, 42, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -179,60 +330,44 @@ WeeklyTrendsScreen As screen:
         Y: =106
         ZIndex: =13
 
-    Group1 As group:
-        Height: =5
-        Width: =5
-        X: =40
-        Y: =40
-        ZIndex: =16
+    wtBtnRefresh As modernButton:
+        Height: =36
+        OnSelect: |-
+            =ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
+                    "Created",
+                    SortOrder.Descending
+                )
+            );
+            Set(varTicketsAt, Now());
+            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
+        Text: ="Refresh"
+        Width: =100
+        X: =1144
+        Y: =14
+        ZIndex: =18
 
-        Button1_2 As modernButton:
-            BorderStyle: =""
-            ContentLanguage: =CountRows(colTickets)
-            Font: =""
-            OnSelect: |-
-                =ClearCollect(
-                    colTickets,
-                    SortByColumns(
-                        Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
-                        "Created",
-                        SortOrder.Descending
-                    )
-                );
-                Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
-            Size: =0
-            Height: =36
-            Text: ="Refresh"
-            Width: =100
-            X: =1144
-            Y: =14
-            ZIndex: =18
+    wtBtnNext As modernButton:
+        Height: =36
+        OnSelect: =Navigate(ImpactScreen, ScreenTransition.Fade)
+        Text: ="Next  >"
+        Width: =90
+        X: =1252
+        Y: =14
+        ZIndex: =19
 
-        Button3_4 As modernButton:
-            BorderStyle: =""
-            Font: =""
-            Height: =36
-            OnSelect: =Navigate(ImpactScreen, ScreenTransition.Fade)
-            Size: =0
-            Text: ="Next  >"
-            Width: =90
-            X: =1252
-            Y: =14
-            ZIndex: =19
+    wtBtnBack As modernButton:
+        Height: =36
+        OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.Fade)
+        Text: ="<  Back"
+        Width: =90
+        X: =1046
+        Y: =14
+        ZIndex: =17
 
-        Button3_5 As modernButton:
-            BorderStyle: =""
-            Font: =""
-            Height: =36
-            OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.Fade)
-            Size: =0
-            Text: ="<  Back"
-            Width: =90
-            X: =1046
-            Y: =14
-            ZIndex: =17
-
-    Label2_1 As label:
+    wtKpiValue2 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(22, 163, 74, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -246,7 +381,7 @@ WeeklyTrendsScreen As screen:
         Y: =106
         ZIndex: =14
 
-    Label2_2 As label:
+    wtKpiValue3 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =If(Value(Self.Text) > 0, RGBA(220, 38, 38, 1), RGBA(22, 163, 74, 1))
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -267,7 +402,7 @@ WeeklyTrendsScreen As screen:
         Y: =106
         ZIndex: =15
 
-    "'Created vs resolved' As image":
+    wtCreatedResolved As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
@@ -366,7 +501,7 @@ WeeklyTrendsScreen As screen:
         Y: =168
         ZIndex: =21
 
-    "'CVR Summary' As image":
+    wtDayByDay As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
@@ -449,7 +584,7 @@ WeeklyTrendsScreen As screen:
         Y: =168
         ZIndex: =20
 
-    ImgAgingTrend As image:
+    wtAgingTrend As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
@@ -605,7 +740,7 @@ WeeklyTrendsScreen As screen:
         Y: =468
         ZIndex: =23
 
-    "'CVR Summary_1' As image":
+    wtAgingTable As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)

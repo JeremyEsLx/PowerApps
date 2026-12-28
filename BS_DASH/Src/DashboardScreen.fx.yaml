@@ -14,10 +14,11 @@ DashboardScreen As screen:
                     "Created",
                     SortOrder.Descending
                 )
-            )
+            );
+            Set(varTicketsAt, Now())
         )
 
-    hdrBar As label:
+    dbHeaderBar As label:
         Fill: =RGBA(30, 41, 59, 1)
         Height: =64
         Text: =""
@@ -26,7 +27,7 @@ DashboardScreen As screen:
         Y: =0
         ZIndex: =1
 
-    kpiCard1 As label:
+    dbKpiCard1 As label:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -37,7 +38,7 @@ DashboardScreen As screen:
         Y: =80
         ZIndex: =2
 
-    kpiCard2 As label:
+    dbKpiCard2 As label:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -48,7 +49,7 @@ DashboardScreen As screen:
         Y: =80
         ZIndex: =3
 
-    kpiCard3 As label:
+    dbKpiCard3 As label:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -59,7 +60,7 @@ DashboardScreen As screen:
         Y: =80
         ZIndex: =4
 
-    kpiCard4 As label:
+    dbKpiCard4 As label:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -70,7 +71,7 @@ DashboardScreen As screen:
         Y: =80
         ZIndex: =5
 
-    kpiAccent1 As label:
+    dbKpiAccent1 As label:
         Fill: =RGBA(37, 99, 235, 1)
         Height: =96
         Text: =""
@@ -79,7 +80,7 @@ DashboardScreen As screen:
         Y: =80
         ZIndex: =6
 
-    kpiAccent2 As label:
+    dbKpiAccent2 As label:
         Fill: =RGBA(13, 148, 136, 1)
         Height: =96
         Text: =""
@@ -88,7 +89,7 @@ DashboardScreen As screen:
         Y: =80
         ZIndex: =7
 
-    kpiAccent3 As label:
+    dbKpiAccent3 As label:
         Fill: =RGBA(220, 38, 38, 1)
         Height: =96
         Text: =""
@@ -97,7 +98,7 @@ DashboardScreen As screen:
         Y: =80
         ZIndex: =8
 
-    kpiAccent4 As label:
+    dbKpiAccent4 As label:
         Fill: =RGBA(217, 119, 6, 1)
         Height: =96
         Text: =""
@@ -106,7 +107,7 @@ DashboardScreen As screen:
         Y: =80
         ZIndex: =9
 
-    cardStatus As label:
+    dbCardBacklog As label:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -117,7 +118,7 @@ DashboardScreen As screen:
         Y: =192
         ZIndex: =10
 
-    cardPriority As label:
+    dbCardSpeed As label:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -128,7 +129,7 @@ DashboardScreen As screen:
         Y: =192
         ZIndex: =11
 
-    cardAge As label:
+    dbCardPieces As label:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -139,7 +140,7 @@ DashboardScreen As screen:
         Y: =192
         ZIndex: =12
 
-    cardSystem As label:
+    dbCardSystem As label:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -150,7 +151,7 @@ DashboardScreen As screen:
         Y: =498
         ZIndex: =13
 
-    cardArea As label:
+    dbCardArea As label:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -161,19 +162,20 @@ DashboardScreen As screen:
         Y: =498
         ZIndex: =14
 
-    Label1 As label:
+    dbTitle As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(255, 255, 255, 1)
         ContentLanguage: =CountRows(colTickets)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =64
-        Size: =20
-        Text: ="Business Support Ticket Dashboard"
-        Width: =560
+        Height: =30
+        Size: =16
+        Text: ="Business Support TJ"
+        Tooltip: ="Business Support Ticket Dashboard - Tijuana DC"
+        Width: =244
         X: =24
-        Y: =0
+        Y: =6
         ZIndex: =15
 
     dbCutoffWarn As label:
@@ -182,28 +184,28 @@ DashboardScreen As screen:
         Fill: =RGBA(220, 38, 38, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =40
-        Size: =11
-        Text: ="Data cut off at " & CountRows(colTickets) & " tickets - lower gblDays in App.OnStart"
+        Height: =16
+        Size: =9
+        Text: ="Showing only the newest " & CountRows(colTickets) & " tickets (row limit) - lower gblDays in App.Formulas"
         Visible: =CountRows(colTickets) >= 2000
-        Width: =440
-        X: =580
-        Y: =12
+        Width: =1366
+        X: =0
+        Y: =64
         ZIndex: =42
 
-    lblHeaderSub As label:
-        Align: =Align.Right
-        Color: =RGBA(203, 213, 225, 1)
+    dbHeaderSub As label:
+        Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
-        Height: =64
-        Size: =11
-        Text: ="Tijuana DC  |  " & CountRows(colTickets) & " tickets, last " & gblDays & " days"
-        Width: =420
-        X: =600
-        Y: =0
+        Height: =20
+        Size: =9
+        Text: ="Screen 1/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
+        Tooltip: ="Tijuana DC  |  " & CountRows(colTickets) & " tickets, last " & gblDays & " days"
+        Width: =244
+        X: =24
+        Y: =38
         ZIndex: =16
 
-    Button1 As modernButton:
+    dbBtnRefresh As modernButton:
         ContentLanguage: =CountRows(colTickets)
         OnSelect: |
             =ClearCollect(
@@ -214,6 +216,7 @@ DashboardScreen As screen:
                     SortOrder.Descending
                 )
             );
+            Set(varTicketsAt, Now());
             Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
         Height: =36
         Text: ="Refresh"
@@ -496,7 +499,7 @@ DashboardScreen As screen:
         Y: =192
         ZIndex: =29
 
-    Label3 As label:
+    dbKpiTitle1 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(100, 116, 139, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -510,7 +513,7 @@ DashboardScreen As screen:
         Y: =92
         ZIndex: =19
 
-    Label3_1 As label:
+    dbKpiTitle2 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(100, 116, 139, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -524,7 +527,7 @@ DashboardScreen As screen:
         Y: =92
         ZIndex: =20
 
-    Label3_2 As label:
+    dbKpiTitle3 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(100, 116, 139, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -538,7 +541,7 @@ DashboardScreen As screen:
         Y: =92
         ZIndex: =21
 
-    Label3_3 As label:
+    dbKpiTitle4 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(100, 116, 139, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -552,7 +555,7 @@ DashboardScreen As screen:
         Y: =92
         ZIndex: =22
 
-    Label4 As label:
+    dbKpiValue1 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(15, 23, 42, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -567,7 +570,7 @@ DashboardScreen As screen:
         Y: =116
         ZIndex: =23
 
-    Label5 As label:
+    dbKpiValue2 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(15, 23, 42, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -582,7 +585,7 @@ DashboardScreen As screen:
         Y: =116
         ZIndex: =24
 
-    Label4_1 As label:
+    dbKpiValue3 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(220, 38, 38, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -604,7 +607,7 @@ DashboardScreen As screen:
         Y: =116
         ZIndex: =25
 
-    Label5_1 As label:
+    dbKpiValue4 As label:
         BorderColor: =App.Theme.Colors.Darker40
         Color: =RGBA(217, 119, 6, 1)
         DisabledColor: =RGBA(166, 166, 166, 1)
@@ -703,7 +706,166 @@ DashboardScreen As screen:
         Y: =498
         ZIndex: =36
 
-    Button3 As modernButton:
+    dbBtnBack As modernButton:
+        Height: =36
+        OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.Fade)
+        Text: ="<  Back"
+        Width: =90
+        X: =1046
+        Y: =14
+        ZIndex: =60
+
+    dbTab1 As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =26
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Overview"
+        Width: =64
+        X: =276
+        Y: =19
+        ZIndex: =61
+
+    dbTab2 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Team"
+        Width: =64
+        X: =344
+        Y: =19
+        ZIndex: =62
+
+    dbTab3 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(WeeklyTrendsScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Trends"
+        Width: =64
+        X: =412
+        Y: =19
+        ZIndex: =63
+
+    dbTab4 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(ImpactScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Impact"
+        Width: =64
+        X: =480
+        Y: =19
+        ZIndex: =64
+
+    dbTab5 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(CategoriesScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Category"
+        Width: =64
+        X: =548
+        Y: =19
+        ZIndex: =65
+
+    dbTab6 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(WeeklyReportScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Weekly"
+        Width: =64
+        X: =616
+        Y: =19
+        ZIndex: =66
+
+    dbTab7 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(MonthlySummaryScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Monthly"
+        Width: =64
+        X: =684
+        Y: =19
+        ZIndex: =67
+
+    dbTab8 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Waiting"
+        Width: =64
+        X: =752
+        Y: =19
+        ZIndex: =68
+
+    dbLoading As label:
+        Align: =Align.Center
+        Color: =RGBA(100, 116, 139, 1)
+        Fill: =RGBA(241, 245, 249, 0.92)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =672
+        Size: =14
+        Text: ="Loading tickets..."
+        Visible: =IsEmpty(colTickets) && IsBlank(varTicketsAt)
+        Width: =1318
+        X: =24
+        Y: =80
+        ZIndex: =70
+
+    dbBtnNext As modernButton:
         OnSelect: |
             =Navigate(TeamWorkloadScreen, ScreenTransition.Fade)
         Height: =36

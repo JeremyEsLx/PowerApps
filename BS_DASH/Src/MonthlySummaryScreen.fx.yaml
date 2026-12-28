@@ -19,12 +19,12 @@ MonthlySummaryScreen As screen:
         Color: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =64
-        Size: =20
+        Height: =30
+        Size: =16
         Text: ="Monthly Summary"
-        Width: =380
+        Width: =244
         X: =24
-        Y: =0
+        Y: =6
         ZIndex: =2
 
     msBtnPrevMonth As modernButton:
@@ -39,8 +39,8 @@ MonthlySummaryScreen As screen:
                 )
             )
         Text: ="<"
-        Width: =44
-        X: =420
+        Width: =40
+        X: =824
         Y: =14
         ZIndex: =3
 
@@ -50,10 +50,10 @@ MonthlySummaryScreen As screen:
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =64
-        Size: =14
+        Size: =12
         Text: =Text(Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1), "mmmm yyyy")
-        Width: =150
-        X: =468
+        Width: =132
+        X: =866
         Y: =0
         ZIndex: =4
 
@@ -69,22 +69,172 @@ MonthlySummaryScreen As screen:
                 )
             )
         Text: =">"
-        Width: =44
-        X: =622
+        Width: =40
+        X: =1000
         Y: =14
         ZIndex: =5
 
     msSubtitle As label:
-        Align: =Align.Right
-        Color: =RGBA(203, 213, 225, 1)
+        Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
-        Height: =64
-        Size: =11
-        Text: ="vs last month and same month last year"
-        Width: =360
-        X: =676
-        Y: =0
+        Height: =20
+        Size: =9
+        Text: ="Screen 7/8  |  " & If(IsBlank(varYearAt), "Loading...", "Updated " & Text(varYearAt, "hh:mm AM/PM"))
+        Tooltip: ="Compared with last month and the same month last year"
+        Width: =244
+        X: =24
+        Y: =38
         ZIndex: =6
+
+    msTab1 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Overview"
+        Width: =64
+        X: =276
+        Y: =19
+        ZIndex: =61
+
+    msTab2 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Team"
+        Width: =64
+        X: =344
+        Y: =19
+        ZIndex: =62
+
+    msTab3 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(WeeklyTrendsScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Trends"
+        Width: =64
+        X: =412
+        Y: =19
+        ZIndex: =63
+
+    msTab4 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(ImpactScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Impact"
+        Width: =64
+        X: =480
+        Y: =19
+        ZIndex: =64
+
+    msTab5 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(CategoriesScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Category"
+        Width: =64
+        X: =548
+        Y: =19
+        ZIndex: =65
+
+    msTab6 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(WeeklyReportScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Weekly"
+        Width: =64
+        X: =616
+        Y: =19
+        ZIndex: =66
+
+    msTab7 As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =26
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Monthly"
+        Width: =64
+        X: =684
+        Y: =19
+        ZIndex: =67
+
+    msTab8 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Waiting"
+        Width: =64
+        X: =752
+        Y: =19
+        ZIndex: =68
+
+    msLoading As label:
+        Align: =Align.Center
+        Color: =RGBA(100, 116, 139, 1)
+        Fill: =RGBA(241, 245, 249, 0.92)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =672
+        Size: =14
+        Text: ="Loading tickets (last 2 years)..."
+        Visible: =IsEmpty(colYearTickets) && IsBlank(varYearAt)
+        Width: =1318
+        X: =24
+        Y: =80
+        ZIndex: =70
 
     msBtnBack As modernButton:
         Height: =36
@@ -144,6 +294,7 @@ MonthlySummaryScreen As screen:
                 )
             );
             Clear(colYearRaw);
+            Set(varYearAt, Now());
             Notify(
                 If(
                     CountRows(colYearTickets) = 0,

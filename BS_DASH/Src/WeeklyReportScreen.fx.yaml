@@ -1,5 +1,5 @@
 WeeklyReportScreen As screen:
-    Fill: =RGBA(255, 255, 255, 1)
+    Fill: =RGBA(241, 245, 249, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
     OnVisible: |
         =If(IsBlank(varWeek), Set(varWeek, WeekNum(Today())));
@@ -19,20 +19,32 @@ WeeklyReportScreen As screen:
         Color: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =64
-        Size: =20
+        Height: =30
+        Size: =16
         Text: ="Weekly Report"
-        Width: =300
+        Width: =244
         X: =24
-        Y: =0
+        Y: =6
         ZIndex: =2
+
+    wrHeaderSub As label:
+        Color: =RGBA(148, 163, 184, 1)
+        Font: =App.Theme.Font
+        Height: =20
+        Size: =9
+        Text: ="Screen 6/8  |  " & If(IsBlank(varYearAt), "Loading...", "Updated " & Text(varYearAt, "hh:mm AM/PM"))
+        Tooltip: ="Weekly report - pick the week with the arrows"
+        Width: =244
+        X: =24
+        Y: =38
+        ZIndex: =20
 
     wrBtnPrevWeek As modernButton:
         Height: =36
         OnSelect: =Set(varWeek, Max(1, varWeek - 1))
         Text: ="<"
-        Width: =44
-        X: =420
+        Width: =40
+        X: =824
         Y: =14
         ZIndex: =3
 
@@ -42,10 +54,10 @@ WeeklyReportScreen As screen:
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =64
-        Size: =14
+        Size: =12
         Text: ="Week " & varWeek & "  -  " & varRptYear
-        Width: =150
-        X: =468
+        Width: =132
+        X: =866
         Y: =0
         ZIndex: =4
 
@@ -53,8 +65,8 @@ WeeklyReportScreen As screen:
         Height: =36
         OnSelect: =Set(varWeek, Min(53, varWeek + 1))
         Text: =">"
-        Width: =44
-        X: =622
+        Width: =40
+        X: =1000
         Y: =14
         ZIndex: =5
 
@@ -116,6 +128,7 @@ WeeklyReportScreen As screen:
                 )
             );
             Clear(colYearRaw);
+            Set(varYearAt, Now());
             Notify(
                 If(
                     CountRows(colYearTickets) = 0,
@@ -139,21 +152,177 @@ WeeklyReportScreen As screen:
         Y: =14
         ZIndex: =8
 
+    wrTab1 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Overview"
+        Width: =64
+        X: =276
+        Y: =19
+        ZIndex: =61
+
+    wrTab2 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Team"
+        Width: =64
+        X: =344
+        Y: =19
+        ZIndex: =62
+
+    wrTab3 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(WeeklyTrendsScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Trends"
+        Width: =64
+        X: =412
+        Y: =19
+        ZIndex: =63
+
+    wrTab4 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(ImpactScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Impact"
+        Width: =64
+        X: =480
+        Y: =19
+        ZIndex: =64
+
+    wrTab5 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(CategoriesScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Category"
+        Width: =64
+        X: =548
+        Y: =19
+        ZIndex: =65
+
+    wrTab6 As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =26
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Weekly"
+        Width: =64
+        X: =616
+        Y: =19
+        ZIndex: =66
+
+    wrTab7 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(MonthlySummaryScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Monthly"
+        Width: =64
+        X: =684
+        Y: =19
+        ZIndex: =67
+
+    wrTab8 As label:
+        Align: =Align.Center
+        Color: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =9
+        Text: ="Waiting"
+        Width: =64
+        X: =752
+        Y: =19
+        ZIndex: =68
+
+    wrLoading As label:
+        Align: =Align.Center
+        Color: =RGBA(100, 116, 139, 1)
+        Fill: =RGBA(241, 245, 249, 0.92)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =672
+        Size: =14
+        Text: ="Loading tickets (last 2 years)..."
+        Visible: =IsEmpty(colYearTickets) && IsBlank(varYearAt)
+        Width: =1318
+        X: =24
+        Y: =80
+        ZIndex: =70
+
     wrTitle As label:
         Align: =Align.Center
-        Color: =RGBA(0, 0, 0, 1)
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
         Height: =40
-        Size: =20
+        Size: =16
         Text: ="TIJUANA - SUPPORT TICKETS - WEEK " & varWeek
         Width: =660
         X: =24
-        Y: =72
+        Y: =80
         ZIndex: =9
 
     wrChartYears As image:
-        Height: =330
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =320
         Image: |-
             =With(
                 {Y1: varRptYear - 1, Y2: varRptYear, W: Max(1, varWeek)},
@@ -226,11 +395,14 @@ WeeklyReportScreen As screen:
             )
         Width: =660
         X: =24
-        Y: =116
+        Y: =136
         ZIndex: =10
 
     wrChartTrend As image:
-        Height: =296
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =280
         Image: |-
             =With(
                 {Y2: varRptYear, W: Max(1, varWeek)},
@@ -306,11 +478,12 @@ WeeklyReportScreen As screen:
             )
         Width: =660
         X: =24
-        Y: =456
+        Y: =472
         ZIndex: =11
 
     wrMx03Table As image:
-        Height: =64
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =66
         Image: |-
             =With(
                 {R: Filter(colYearTickets, Yr = varRptYear && Wk = varWeek)},
@@ -346,116 +519,114 @@ WeeklyReportScreen As screen:
                     )
                 )
             )
-        Width: =626
-        X: =716
-        Y: =76
+        Width: =642
+        X: =700
+        Y: =80
         ZIndex: =12
 
     wrWeekBox As label:
         Align: =Align.Center
         Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(0, 0, 0, 1)
+        Fill: =RGBA(37, 99, 235, 1)
         Font: =App.Theme.Font
-        Height: =44
-        Size: =18
-        Text: ="Week " & varWeek & " Tickets = " & CountRows(Filter(colYearTickets, Yr = varRptYear && Wk = varWeek))
-        Width: =300
-        X: =879
-        Y: =150
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        Size: =14
+        Text: ="Week " & varWeek & " tickets = " & CountRows(Filter(colYearTickets, Yr = varRptYear && Wk = varWeek))
+        Width: =642
+        X: =700
+        Y: =162
         ZIndex: =13
 
     wrProjectsHead As label:
         Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(0, 0, 0, 1)
+        Fill: =RGBA(30, 41, 59, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
-        Height: =40
+        Height: =32
         PaddingLeft: =12
-        Size: =18
-        Text: ="Project's"
-        Underline: =true
-        Width: =626
-        X: =716
-        Y: =204
+        Size: =12
+        Text: ="Projects"
+        Width: =642
+        X: =700
+        Y: =218
         ZIndex: =14
 
     wrProjectsBody As label:
-        BorderColor: =RGBA(0, 0, 0, 1)
-        BorderThickness: =2
-        Color: =RGBA(0, 0, 0, 1)
-        Fill: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        Height: =140
-        PaddingLeft: =16
-        PaddingTop: =10
-        Size: =12
-        Text: =""
-        VerticalAlign: =VerticalAlign.Top
-        Width: =626
-        X: =716
-        Y: =244
-        ZIndex: =15
-
-    wrSpikeHead As label:
-        Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(0, 0, 0, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =40
-        PaddingLeft: =12
-        Size: =18
-        Text: ="Tickets Spike / Attention Point"
-        Underline: =true
-        Width: =626
-        X: =716
-        Y: =392
-        ZIndex: =16
-
-    wrSpikeBody As label:
-        BorderColor: =RGBA(0, 0, 0, 1)
-        BorderThickness: =2
-        Color: =RGBA(0, 0, 0, 1)
-        Fill: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        Height: =140
-        PaddingLeft: =16
-        PaddingTop: =10
-        Size: =12
-        Text: =""
-        VerticalAlign: =VerticalAlign.Top
-        Width: =626
-        X: =716
-        Y: =432
-        ZIndex: =17
-
-    wrKaizenHead As label:
-        Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(0, 0, 0, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =40
-        PaddingLeft: =12
-        Size: =18
-        Text: ="Kaizens"
-        Underline: =true
-        Width: =626
-        X: =716
-        Y: =580
-        ZIndex: =18
-
-    wrKaizenBody As label:
-        BorderColor: =RGBA(0, 0, 0, 1)
-        BorderThickness: =2
-        Color: =RGBA(0, 0, 0, 1)
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(15, 23, 42, 1)
         Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         Height: =136
         PaddingLeft: =16
         PaddingTop: =10
-        Size: =12
+        Size: =11
         Text: =""
         VerticalAlign: =VerticalAlign.Top
-        Width: =626
-        X: =716
-        Y: =620
+        Width: =642
+        X: =700
+        Y: =250
+        ZIndex: =15
+
+    wrSpikeHead As label:
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(30, 41, 59, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =32
+        PaddingLeft: =12
+        Size: =12
+        Text: ="Tickets Spike / Attention Point"
+        Width: =642
+        X: =700
+        Y: =402
+        ZIndex: =16
+
+    wrSpikeBody As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(15, 23, 42, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        Height: =136
+        PaddingLeft: =16
+        PaddingTop: =10
+        Size: =11
+        Text: =""
+        VerticalAlign: =VerticalAlign.Top
+        Width: =642
+        X: =700
+        Y: =434
+        ZIndex: =17
+
+    wrKaizenHead As label:
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(30, 41, 59, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =32
+        PaddingLeft: =12
+        Size: =12
+        Text: ="Kaizens"
+        Width: =642
+        X: =700
+        Y: =586
+        ZIndex: =18
+
+    wrKaizenBody As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(15, 23, 42, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        Height: =134
+        PaddingLeft: =16
+        PaddingTop: =10
+        Size: =11
+        Text: =""
+        VerticalAlign: =VerticalAlign.Top
+        Width: =642
+        X: =700
+        Y: =618
         ZIndex: =19
