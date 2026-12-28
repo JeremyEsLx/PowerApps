@@ -60,7 +60,7 @@ WeeklyReportScreen As screen:
 
     wrBtnBack As modernButton:
         Height: =36
-        OnSelect: =Navigate(ImpactScreen, ScreenTransition.Fade)
+        OnSelect: =Navigate(CategoriesScreen, ScreenTransition.Fade)
         Text: ="<  Back"
         Width: =90
         X: =1046

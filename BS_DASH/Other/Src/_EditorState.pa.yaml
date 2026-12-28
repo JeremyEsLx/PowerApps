@@ -12,6 +12,7 @@ EditorState:
     - TeamWorkloadScreen
     - WeeklyTrendsScreen
     - ImpactScreen
+    - CategoriesScreen
     - WeeklyReportScreen
     - MonthlySummaryScreen
     - WaitingOnScreen

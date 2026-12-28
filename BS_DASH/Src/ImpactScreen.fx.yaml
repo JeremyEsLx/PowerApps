@@ -91,7 +91,7 @@ ImpactScreen As screen:
 
     imBtnNext As modernButton:
         Height: =36
-        OnSelect: =Navigate(WeeklyReportScreen, ScreenTransition.Fade)
+        OnSelect: =Navigate(CategoriesScreen, ScreenTransition.Fade)
         Text: ="Next  >"
         Width: =90
         X: =1252
