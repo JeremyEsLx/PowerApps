@@ -50,6 +50,9 @@ WaitingOnScreen As screen:
         OnSelect: |
             =Clear(colOpenRaw);
             // One request per waiting status, so every open ticket is loaded no matter how old it is
+            Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Open"));
+            Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Under Review by Business Support"));
+            Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Under Validation by Business"));
             Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Under Review by IT"));
             Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "WIP by IT"));
             Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "WIP by Business Support"));
@@ -67,6 +70,9 @@ WaitingOnScreen As screen:
                         "Under Review by IT", "IT",
                         "WIP by IT", "IT",
                         "WIP by Business Support", "Business Support",
+                        "Open", "Business Support",
+                        "Under Review by Business Support", "Business Support",
+                        "Under Validation by Business", "Requester",
                         "WIP by 3rd Party", "3rd Party",
                         "WIP by Ops", "Ops",
                         "Additional Info Needed", "Requester",
@@ -100,10 +106,10 @@ WaitingOnScreen As screen:
                 {
                     Groups: Table(
                         {K: "IT", D: "Under Review / WIP by IT", C: "rgb(37,99,235)"},
-                        {K: "Business Support", D: "WIP by Business Support", C: "rgb(13,148,136)"},
+                        {K: "Business Support", D: "Open / Review / WIP by BS", C: "rgb(13,148,136)"},
                         {K: "3rd Party", D: "WIP by 3rd Party", C: "rgb(124,58,237)"},
                         {K: "Ops", D: "WIP by Ops", C: "rgb(217,119,6)"},
-                        {K: "Requester", D: "Additional Info Needed", C: "rgb(220,38,38)"},
+                        {K: "Requester", D: "Info Needed / Validation", C: "rgb(220,38,38)"},
                         {K: "Enhancement", D: "Enhancement / Requirements", C: "rgb(100,116,139)"}
                     )
                 },
