@@ -28,12 +28,12 @@ ImpactScreen As screen:
         Color: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =30
-        Size: =16
+        Height: =26
+        Size: =14
         Text: ="Impact & Categories"
-        Width: =244
-        X: =24
-        Y: =6
+        Width: =210
+        X: =66
+        Y: =9
         ZIndex: =2
 
     imSubtitle As label:
@@ -43,9 +43,9 @@ ImpactScreen As screen:
         Size: =9
         Text: ="Screen 4/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
         Tooltip: ="Urgent tickets, categories and repeat offenders"
-        Width: =244
-        X: =24
-        Y: =38
+        Width: =210
+        X: =66
+        Y: =35
         ZIndex: =3
 
     imCutoffWarn As label:
@@ -63,14 +63,6 @@ ImpactScreen As screen:
         Y: =64
         ZIndex: =10
 
-    imBtnBack As modernButton:
-        Height: =36
-        OnSelect: =Navigate(WeeklyTrendsScreen, ScreenTransition.Fade)
-        Text: ="<  Back"
-        Width: =90
-        X: =1046
-        Y: =14
-        ZIndex: =4
 
     imBtnRefresh As modernButton:
         Height: =36
@@ -86,154 +78,187 @@ ImpactScreen As screen:
             Set(varTicketsAt, Now());
             Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
         Text: ="Refresh"
+        Icon: ="ArrowClockwise"
         Width: =100
-        X: =1144
+        X: =1242
         Y: =14
         ZIndex: =5
 
-    imBtnNext As modernButton:
-        Height: =36
-        OnSelect: =Navigate(CategoriesScreen, ScreenTransition.Fade)
-        Text: ="Next  >"
-        Width: =90
-        X: =1252
-        Y: =14
-        ZIndex: =6
 
     imTab1 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Overview"
-        Width: =64
-        X: =276
-        Y: =19
+        Width: =86
+        X: =290
+        Y: =16
         ZIndex: =61
 
     imTab2 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Team"
-        Width: =64
-        X: =344
-        Y: =19
+        Width: =86
+        X: =380
+        Y: =16
         ZIndex: =62
 
     imTab3 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(WeeklyTrendsScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Trends"
-        Width: =64
-        X: =412
-        Y: =19
+        Width: =86
+        X: =470
+        Y: =16
         ZIndex: =63
 
     imTab4 As label:
         Align: =Align.Center
         Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(37, 99, 235, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
-        Height: =26
+        Height: =32
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Impact"
-        Width: =64
-        X: =480
-        Y: =19
+        Width: =86
+        X: =560
+        Y: =16
         ZIndex: =64
 
     imTab5 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(CategoriesScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Category"
-        Width: =64
-        X: =548
-        Y: =19
+        Width: =86
+        X: =650
+        Y: =16
         ZIndex: =65
 
     imTab6 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(WeeklyReportScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Weekly"
-        Width: =64
-        X: =616
-        Y: =19
+        Width: =86
+        X: =740
+        Y: =16
         ZIndex: =66
 
     imTab7 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(MonthlySummaryScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Monthly"
-        Width: =64
-        X: =684
-        Y: =19
+        Width: =86
+        X: =830
+        Y: =16
         ZIndex: =67
 
     imTab8 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Waiting"
-        Width: =64
-        X: =752
-        Y: =19
+        Width: =86
+        X: =920
+        Y: =16
         ZIndex: =68
+
+    imLogo As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =32
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =11
+        Text: ="BS"
+        Tooltip: ="Business Support - Tijuana DC"
+        Width: =32
+        X: =24
+        Y: =16
+        ZIndex: =59
+
+    imTabLine As label:
+        Fill: =RGBA(59, 130, 246, 1)
+        Height: =3
+        Text: =""
+        Width: =56
+        X: =575
+        Y: =61
+        ZIndex: =69
 
     imLoading As label:
         Align: =Align.Center

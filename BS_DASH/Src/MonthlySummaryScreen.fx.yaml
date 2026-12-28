@@ -19,12 +19,12 @@ MonthlySummaryScreen As screen:
         Color: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =30
-        Size: =16
+        Height: =26
+        Size: =14
         Text: ="Monthly Summary"
-        Width: =244
-        X: =24
-        Y: =6
+        Width: =210
+        X: =66
+        Y: =9
         ZIndex: =2
 
     msBtnPrevMonth As modernButton:
@@ -39,8 +39,8 @@ MonthlySummaryScreen As screen:
                 )
             )
         Text: ="<"
-        Width: =40
-        X: =824
+        Width: =32
+        X: =1028
         Y: =14
         ZIndex: =3
 
@@ -50,10 +50,10 @@ MonthlySummaryScreen As screen:
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =64
-        Size: =12
+        Size: =11
         Text: =Text(Date(Coalesce(varMsYear, Year(Today())), Coalesce(varMsMonth, Month(Today())), 1), "mmmm yyyy")
-        Width: =132
-        X: =866
+        Width: =136
+        X: =1062
         Y: =0
         ZIndex: =4
 
@@ -69,8 +69,8 @@ MonthlySummaryScreen As screen:
                 )
             )
         Text: =">"
-        Width: =40
-        X: =1000
+        Width: =32
+        X: =1200
         Y: =14
         ZIndex: =5
 
@@ -81,145 +81,185 @@ MonthlySummaryScreen As screen:
         Size: =9
         Text: ="Screen 7/8  |  " & If(IsBlank(varYearAt), "Loading...", "Updated " & Text(varYearAt, "hh:mm AM/PM"))
         Tooltip: ="Compared with last month and the same month last year"
-        Width: =244
-        X: =24
-        Y: =38
+        Width: =210
+        X: =66
+        Y: =35
         ZIndex: =6
 
     msTab1 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Overview"
-        Width: =64
-        X: =276
-        Y: =19
+        Width: =86
+        X: =290
+        Y: =16
         ZIndex: =61
 
     msTab2 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Team"
-        Width: =64
-        X: =344
-        Y: =19
+        Width: =86
+        X: =380
+        Y: =16
         ZIndex: =62
 
     msTab3 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(WeeklyTrendsScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Trends"
-        Width: =64
-        X: =412
-        Y: =19
+        Width: =86
+        X: =470
+        Y: =16
         ZIndex: =63
 
     msTab4 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(ImpactScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Impact"
-        Width: =64
-        X: =480
-        Y: =19
+        Width: =86
+        X: =560
+        Y: =16
         ZIndex: =64
 
     msTab5 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(CategoriesScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Category"
-        Width: =64
-        X: =548
-        Y: =19
+        Width: =86
+        X: =650
+        Y: =16
         ZIndex: =65
 
     msTab6 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(WeeklyReportScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Weekly"
-        Width: =64
-        X: =616
-        Y: =19
+        Width: =86
+        X: =740
+        Y: =16
         ZIndex: =66
 
     msTab7 As label:
         Align: =Align.Center
         Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(37, 99, 235, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
-        Height: =26
+        Height: =32
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Monthly"
-        Width: =64
-        X: =684
-        Y: =19
+        Width: =86
+        X: =830
+        Y: =16
         ZIndex: =67
 
     msTab8 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Waiting"
-        Width: =64
-        X: =752
-        Y: =19
+        Width: =86
+        X: =920
+        Y: =16
         ZIndex: =68
+
+    msLogo As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =32
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =11
+        Text: ="BS"
+        Tooltip: ="Business Support - Tijuana DC"
+        Width: =32
+        X: =24
+        Y: =16
+        ZIndex: =59
+
+    msTabLine As label:
+        Fill: =RGBA(59, 130, 246, 1)
+        Height: =3
+        Text: =""
+        Width: =56
+        X: =845
+        Y: =61
+        ZIndex: =69
 
     msLoading As label:
         Align: =Align.Center
@@ -236,14 +276,6 @@ MonthlySummaryScreen As screen:
         Y: =80
         ZIndex: =70
 
-    msBtnBack As modernButton:
-        Height: =36
-        OnSelect: =Navigate(WeeklyReportScreen, ScreenTransition.Fade)
-        Text: ="<  Back"
-        Width: =90
-        X: =1046
-        Y: =14
-        ZIndex: =7
 
     msBtnRefresh As modernButton:
         Height: =36
@@ -304,19 +336,12 @@ MonthlySummaryScreen As screen:
                 If(CountRows(colYearTickets) = 0, NotificationType.Warning, NotificationType.Success)
             )
         Text: ="Refresh"
+        Icon: ="ArrowClockwise"
         Width: =100
-        X: =1144
+        X: =1242
         Y: =14
         ZIndex: =8
 
-    msBtnNext As modernButton:
-        Height: =36
-        OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.Fade)
-        Text: ="Next  >"
-        Width: =90
-        X: =1252
-        Y: =14
-        ZIndex: =9
 
     msCards As image:
         Fill: =RGBA(0, 0, 0, 0)

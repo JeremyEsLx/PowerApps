@@ -21,138 +21,178 @@ WeeklyTrendsScreen As screen:
 
     wtTab1 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Overview"
-        Width: =64
-        X: =276
-        Y: =19
+        Width: =86
+        X: =290
+        Y: =16
         ZIndex: =61
 
     wtTab2 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Team"
-        Width: =64
-        X: =344
-        Y: =19
+        Width: =86
+        X: =380
+        Y: =16
         ZIndex: =62
 
     wtTab3 As label:
         Align: =Align.Center
         Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(37, 99, 235, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
-        Height: =26
+        Height: =32
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Trends"
-        Width: =64
-        X: =412
-        Y: =19
+        Width: =86
+        X: =470
+        Y: =16
         ZIndex: =63
 
     wtTab4 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(ImpactScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Impact"
-        Width: =64
-        X: =480
-        Y: =19
+        Width: =86
+        X: =560
+        Y: =16
         ZIndex: =64
 
     wtTab5 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(CategoriesScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Category"
-        Width: =64
-        X: =548
-        Y: =19
+        Width: =86
+        X: =650
+        Y: =16
         ZIndex: =65
 
     wtTab6 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(WeeklyReportScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Weekly"
-        Width: =64
-        X: =616
-        Y: =19
+        Width: =86
+        X: =740
+        Y: =16
         ZIndex: =66
 
     wtTab7 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(MonthlySummaryScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Monthly"
-        Width: =64
-        X: =684
-        Y: =19
+        Width: =86
+        X: =830
+        Y: =16
         ZIndex: =67
 
     wtTab8 As label:
         Align: =Align.Center
-        Color: =RGBA(203, 213, 225, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
         OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.None)
         PaddingLeft: =0
         PaddingRight: =0
-        Size: =9
+        Size: =10
         Text: ="Waiting"
-        Width: =64
-        X: =752
-        Y: =19
+        Width: =86
+        X: =920
+        Y: =16
         ZIndex: =68
+
+    wtLogo As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =32
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =11
+        Text: ="BS"
+        Tooltip: ="Business Support - Tijuana DC"
+        Width: =32
+        X: =24
+        Y: =16
+        ZIndex: =59
+
+    wtTabLine As label:
+        Fill: =RGBA(59, 130, 246, 1)
+        Height: =3
+        Text: =""
+        Width: =56
+        X: =485
+        Y: =61
+        ZIndex: =69
 
     wtLoading As label:
         Align: =Align.Center
@@ -245,12 +285,12 @@ WeeklyTrendsScreen As screen:
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =30
-        Size: =16
+        Height: =26
+        Size: =14
         Text: ="Weekly Trends"
-        Width: =244
-        X: =24
-        Y: =6
+        Width: =210
+        X: =66
+        Y: =9
         ZIndex: =8
 
     wtCutoffWarn As label:
@@ -275,9 +315,9 @@ WeeklyTrendsScreen As screen:
         Size: =9
         Text: ="Screen 3/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
         Tooltip: ="Last 4 weeks - tickets created vs resolved, and how fast they get closed"
-        Width: =244
-        X: =24
-        Y: =38
+        Width: =210
+        X: =66
+        Y: =35
         ZIndex: =9
 
     wtKpiTitle1 As label:
@@ -344,28 +384,13 @@ WeeklyTrendsScreen As screen:
             Set(varTicketsAt, Now());
             Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
         Text: ="Refresh"
+        Icon: ="ArrowClockwise"
         Width: =100
-        X: =1144
+        X: =1242
         Y: =14
         ZIndex: =18
 
-    wtBtnNext As modernButton:
-        Height: =36
-        OnSelect: =Navigate(ImpactScreen, ScreenTransition.Fade)
-        Text: ="Next  >"
-        Width: =90
-        X: =1252
-        Y: =14
-        ZIndex: =19
 
-    wtBtnBack As modernButton:
-        Height: =36
-        OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.Fade)
-        Text: ="<  Back"
-        Width: =90
-        X: =1046
-        Y: =14
-        ZIndex: =17
 
     wtKpiValue2 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -656,20 +681,20 @@ WeeklyTrendsScreen As screen:
                 },
                 "data:image/svg+xml;utf8," &
                 EncodeUrl(
-                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 360'>" &
-                    "<rect width='800' height='360' fill='rgb(255,255,255)' rx='8'/>" &
-                    "<text x='400' y='28' text-anchor='middle' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(31,41,55)'>Last " & N & " Weeks Trend - Aging and Resolution</text>" &
+                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 872 284'>" &
+                    "<rect width='872' height='284' fill='rgb(255,255,255)'/>" &
+                    "<text x='20' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Aging and resolution, last " & N & " weeks</text><text x='20' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Share of tickets created each week, by time to resolve</text>" &
             
-                    "<text x='42' y='70' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(107,114,128)'>100%</text>" &
-                    "<line x1='50' y1='66' x2='770' y2='66' stroke='rgb(229,231,235)'/>" &
-                    "<text x='42' y='121' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(107,114,128)'>75%</text>" &
-                    "<line x1='50' y1='117' x2='770' y2='117' stroke='rgb(243,244,246)'/>" &
-                    "<text x='42' y='171' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(107,114,128)'>50%</text>" &
-                    "<line x1='50' y1='167' x2='770' y2='167' stroke='rgb(243,244,246)'/>" &
-                    "<text x='42' y='222' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(107,114,128)'>25%</text>" &
-                    "<line x1='50' y1='218' x2='770' y2='218' stroke='rgb(243,244,246)'/>" &
-                    "<text x='42' y='273' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(107,114,128)'>0%</text>" &
-                    "<line x1='50' y1='268' x2='770' y2='268' stroke='rgb(180,185,195)'/>" &
+                    "<text x='48' y='82' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>100%</text>" &
+                    "<line x1='56' y1='78' x2='852' y2='78' stroke='rgb(226,232,240)'/>" &
+                    "<text x='48' y='125' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>75%</text>" &
+                    "<line x1='56' y1='121' x2='852' y2='121' stroke='rgb(241,245,249)'/>" &
+                    "<text x='48' y='167' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>50%</text>" &
+                    "<line x1='56' y1='163' x2='852' y2='163' stroke='rgb(241,245,249)'/>" &
+                    "<text x='48' y='210' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>25%</text>" &
+                    "<line x1='56' y1='206' x2='852' y2='206' stroke='rgb(241,245,249)'/>" &
+                    "<text x='48' y='252' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>0%</text>" &
+                    "<line x1='56' y1='248' x2='852' y2='248' stroke='rgb(203,213,225)'/>" &
             
                     Concat(
                         Sequence(N, 0),
@@ -677,61 +702,61 @@ WeeklyTrendsScreen As screen:
                             {i: Value, row: Index(Weeks, Value + 1)},
                             With(
                                 {
-                                    x: 95 + (i * 170),
-                                    w: 90,
-                                    h1: If(row.Total = 0, 0, (row.Under24 / row.Total) * 200),
-                                    h2: If(row.Total = 0, 0, (row.From24To48 / row.Total) * 200),
-                                    h3: If(row.Total = 0, 0, (row.Over48 / row.Total) * 200),
-                                    h4: If(row.Total = 0, 0, (row.StillOpen / row.Total) * 200)
+                                    x: 100 + (i * 199),
+                                    w: 110,
+                                    h1: If(row.Total = 0, 0, (row.Under24 / row.Total) * 170),
+                                    h2: If(row.Total = 0, 0, (row.From24To48 / row.Total) * 170),
+                                    h3: If(row.Total = 0, 0, (row.Over48 / row.Total) * 170),
+                                    h4: If(row.Total = 0, 0, (row.StillOpen / row.Total) * 170)
                                 },
-                                "<text x='" & (x + 45) & "' y='58' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(55,65,81)'>Total " & row.Total & "</text>" &
+                                "<text x='" & (x + 55) & "' y='70' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(51,65,85)'>Total " & row.Total & "</text>" &
             
-                                "<rect x='" & x & "' y='" & (268 - h1) & "' width='" & w & "' height='" & h1 & "' fill='rgb(68,114,196)'/>" &
+                                "<rect x='" & x & "' y='" & (248 - h1) & "' width='" & w & "' height='" & h1 & "' fill='rgb(22,163,74)'/>" &
                                 If(
                                     h1 >= 18,
-                                    "<text x='" & (x + 45) & "' y='" & (268 - h1 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
+                                    "<text x='" & (x + 55) & "' y='" & (248 - h1 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
                                     row.Under24 & " (" & If(row.Total = 0, 0, Round((row.Under24 / row.Total) * 100, 0)) & "%)</text>",
                                     ""
                                 ) &
             
-                                "<rect x='" & x & "' y='" & (268 - h1 - h2) & "' width='" & w & "' height='" & h2 & "' fill='rgb(237,125,49)'/>" &
+                                "<rect x='" & x & "' y='" & (248 - h1 - h2) & "' width='" & w & "' height='" & h2 & "' fill='rgb(217,119,6)'/>" &
                                 If(
                                     h2 >= 18,
-                                    "<text x='" & (x + 45) & "' y='" & (268 - h1 - h2 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
+                                    "<text x='" & (x + 55) & "' y='" & (248 - h1 - h2 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
                                     row.From24To48 & " (" & If(row.Total = 0, 0, Round((row.From24To48 / row.Total) * 100, 0)) & "%)</text>",
                                     ""
                                 ) &
             
-                                "<rect x='" & x & "' y='" & (268 - h1 - h2 - h3) & "' width='" & w & "' height='" & h3 & "' fill='rgb(255,192,0)'/>" &
+                                "<rect x='" & x & "' y='" & (248 - h1 - h2 - h3) & "' width='" & w & "' height='" & h3 & "' fill='rgb(220,38,38)'/>" &
                                 If(
                                     h3 >= 18,
-                                    "<text x='" & (x + 45) & "' y='" & (268 - h1 - h2 - h3 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(55,65,81)'>" &
+                                    "<text x='" & (x + 55) & "' y='" & (248 - h1 - h2 - h3 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
                                     row.Over48 & " (" & If(row.Total = 0, 0, Round((row.Over48 / row.Total) * 100, 0)) & "%)</text>",
                                     ""
                                 ) &
             
-                                "<rect x='" & x & "' y='" & (268 - h1 - h2 - h3 - h4) & "' width='" & w & "' height='" & h4 & "' fill='rgb(31,56,100)'/>" &
+                                "<rect x='" & x & "' y='" & (248 - h1 - h2 - h3 - h4) & "' width='" & w & "' height='" & h4 & "' fill='rgb(100,116,139)'/>" &
                                 If(
                                     h4 >= 18,
-                                    "<text x='" & (x + 45) & "' y='" & (268 - h1 - h2 - h3 - h4 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
+                                    "<text x='" & (x + 55) & "' y='" & (248 - h1 - h2 - h3 - h4 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
                                     row.StillOpen & " (" & If(row.Total = 0, 0, Round((row.StillOpen / row.Total) * 100, 0)) & "%)</text>",
                                     ""
                                 ) &
             
-                                "<text x='" & (x + 45) & "' y='288' text-anchor='middle' font-family='Segoe UI' font-size='12' fill='rgb(55,65,81)'>" & row.Label & "</text>"
+                                "<text x='" & (x + 55) & "' y='268' text-anchor='middle' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & row.Label & "</text>"
                             )
                         ),
                         ""
                     ) &
             
-                    "<rect x='150' y='318' width='12' height='12' rx='2' fill='rgb(68,114,196)'/>" &
-                    "<text x='168' y='328' font-family='Segoe UI' font-size='11' fill='rgb(55,65,81)'>Under 24h</text>" &
-                    "<rect x='265' y='318' width='12' height='12' rx='2' fill='rgb(237,125,49)'/>" &
-                    "<text x='283' y='328' font-family='Segoe UI' font-size='11' fill='rgb(55,65,81)'>24-48h</text>" &
-                    "<rect x='375' y='318' width='12' height='12' rx='2' fill='rgb(255,192,0)'/>" &
-                    "<text x='393' y='328' font-family='Segoe UI' font-size='11' fill='rgb(55,65,81)'>Over 48h</text>" &
-                    "<rect x='485' y='318' width='12' height='12' rx='2' fill='rgb(31,56,100)'/>" &
-                    "<text x='503' y='328' font-family='Segoe UI' font-size='11' fill='rgb(55,65,81)'>Still Working</text>" &
+                    "<rect x='512' y='18' width='12' height='12' rx='2' fill='rgb(22,163,74)'/>" &
+                    "<text x='530' y='28' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>Under 24h</text>" &
+                    "<rect x='598' y='18' width='12' height='12' rx='2' fill='rgb(217,119,6)'/>" &
+                    "<text x='616' y='28' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>24-48h</text>" &
+                    "<rect x='672' y='18' width='12' height='12' rx='2' fill='rgb(220,38,38)'/>" &
+                    "<text x='690' y='28' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>Over 48h</text>" &
+                    "<rect x='760' y='18' width='12' height='12' rx='2' fill='rgb(100,116,139)'/>" &
+                    "<text x='778' y='28' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>Still Working</text>" &
                     "</svg>"
                 )
             )
@@ -812,46 +837,46 @@ WeeklyTrendsScreen As screen:
                 },
                 "data:image/svg+xml;utf8," &
                 EncodeUrl(
-                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 360'>" &
-                    "<rect width='420' height='360' fill='rgb(255,255,255)' rx='8' stroke='rgb(229,231,235)'/>" &
-                    "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(31,41,55)'>Aging Breakdown (Last " & N & " Weeks)</text>" &
+                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 284'>" &
+                    "<rect width='428' height='284' fill='rgb(255,255,255)'/>" &
+                    "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Aging breakdown, last " & N & " weeks</text><text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets created per week, by time to resolve</text>" &
             
                     // Header row
-                    "<text x='14' y='56' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(107,114,128)'>Week</text>" &
-                    "<text x='115' y='56' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(55,65,81)'>Total</text>" &
-                    "<text x='185' y='56' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(68,114,196)'>&lt;24h</text>" &
-                    "<text x='265' y='56' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(237,125,49)'>24-48h</text>" &
-                    "<text x='335' y='56' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(217,119,6)'>&gt;48h</text>" &
-                    "<text x='406' y='56' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(31,56,100)'>Open</text>" &
-                    "<line x1='12' y1='64' x2='408' y2='64' stroke='rgb(229,231,235)' stroke-width='1'/>" &
+                    "<text x='16' y='74' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>Week</text>" &
+                    "<text x='140' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(51,65,85)'>Total</text>" &
+                    "<text x='210' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(21,128,61)'>&lt;24h</text>" &
+                    "<text x='280' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(180,83,9)'>24-48h</text>" &
+                    "<text x='346' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(185,28,28)'>&gt;48h</text>" &
+                    "<text x='412' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(71,85,105)'>Open</text>" &
+                    "<line x1='16' y1='82' x2='412' y2='82' stroke='rgb(226,232,240)' stroke-width='1'/>" &
             
                     // Rows
                     Concat(
                         Sequence(N, 0),
                         With(
-                            {row: Index(Weeks, Value + 1), y: 88 + (Value * 46)},
-                            "<text x='14' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(55,65,81)'>" & row.Label & "</text>" &
-                            "<text x='115' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(55,65,81)'>" & row.Total & "</text>" &
-                            "<text x='185' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(68,114,196)'>" & row.Under24 & "</text>" &
-                            "<text x='265' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(237,125,49)'>" & row.From24To48 & "</text>" &
-                            "<text x='335' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(217,119,6)'>" & row.Over48 & "</text>" &
-                            "<text x='406' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(31,56,100)'>" & row.StillOpen & "</text>" &
-                            "<line x1='12' y1='" & (y + 14) & "' x2='408' y2='" & (y + 14) & "' stroke='rgb(243,244,246)' stroke-width='1'/>"
+                            {row: Index(Weeks, Value + 1), y: 106 + (Value * 34)},
+                            "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & row.Label & "</text>" &
+                            "<text x='140' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(51,65,85)'>" & row.Total & "</text>" &
+                            "<text x='210' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(21,128,61)'>" & row.Under24 & "</text>" &
+                            "<text x='280' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(180,83,9)'>" & row.From24To48 & "</text>" &
+                            "<text x='346' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(185,28,28)'>" & row.Over48 & "</text>" &
+                            "<text x='412' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(71,85,105)'>" & row.StillOpen & "</text>" &
+                            "<line x1='16' y1='" & (y + 12) & "' x2='412' y2='" & (y + 12) & "' stroke='rgb(241,245,249)' stroke-width='1'/>"
                         ),
                         ""
                     ) &
             
                     // Bottom totals row
-                    "<line x1='12' y1='272' x2='408' y2='272' stroke='rgb(180,185,195)' stroke-width='1'/>" &
-                    "<text x='14' y='296' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(31,41,55)'>Total</text>" &
-                    "<text x='115' y='296' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(31,41,55)'>" & Sum(Weeks, Total) & "</text>" &
-                    "<text x='185' y='296' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(68,114,196)'>" & Sum(Weeks, Under24) & "</text>" &
-                    "<text x='265' y='296' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(237,125,49)'>" & Sum(Weeks, From24To48) & "</text>" &
-                    "<text x='335' y='296' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(217,119,6)'>" & Sum(Weeks, Over48) & "</text>" &
-                    "<text x='406' y='296' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(31,56,100)'>" & Sum(Weeks, StillOpen) & "</text>" &
+                    "<line x1='16' y1='232' x2='412' y2='232' stroke='rgb(203,213,225)' stroke-width='1'/>" &
+                    "<text x='16' y='254' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(30,41,59)'>Total</text>" &
+                    "<text x='140' y='254' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(30,41,59)'>" & Sum(Weeks, Total) & "</text>" &
+                    "<text x='210' y='254' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(21,128,61)'>" & Sum(Weeks, Under24) & "</text>" &
+                    "<text x='280' y='254' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(180,83,9)'>" & Sum(Weeks, From24To48) & "</text>" &
+                    "<text x='346' y='254' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(185,28,28)'>" & Sum(Weeks, Over48) & "</text>" &
+                    "<text x='412' y='254' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(71,85,105)'>" & Sum(Weeks, StillOpen) & "</text>" &
             
                     // Resolution rate footer note
-                    "<text x='14' y='336' font-family='Segoe UI' font-size='10' fill='rgb(107,114,128)'>Resolved within 24h: " &
+                    "<text x='16' y='274' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>Resolved within 24h: " &
                     If(
                         Sum(Weeks, Total) = 0,
                         "0%",
