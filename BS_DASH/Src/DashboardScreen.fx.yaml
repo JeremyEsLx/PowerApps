@@ -512,7 +512,7 @@ DashboardScreen As screen:
         Text: ="TICKETS (LAST " & gblDays & " DAYS)"
         Width: =280
         X: =44
-        Y: =88
+        Y: =96
         ZIndex: =19
 
     dbKpiTitle2 As label:
@@ -526,7 +526,7 @@ DashboardScreen As screen:
         Text: ="ACTIVE TICKETS"
         Width: =280
         X: =377
-        Y: =88
+        Y: =96
         ZIndex: =20
 
     dbKpiTitle3 As label:
@@ -540,7 +540,7 @@ DashboardScreen As screen:
         Text: ="ACTIVE CRITICAL / HIGH"
         Width: =280
         X: =710
-        Y: =88
+        Y: =96
         ZIndex: =21
 
     dbKpiTitle4 As label:
@@ -554,7 +554,7 @@ DashboardScreen As screen:
         Text: ="ACTIVE OVER 7 DAYS"
         Width: =280
         X: =1043
-        Y: =88
+        Y: =96
         ZIndex: =22
 
     dbKpiValue1 As label:
@@ -569,7 +569,7 @@ DashboardScreen As screen:
             =CountRows(colTickets)
         Width: =280
         X: =44
-        Y: =104
+        Y: =118
         ZIndex: =23
 
     dbKpiValue2 As label:
@@ -584,7 +584,7 @@ DashboardScreen As screen:
             =CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved"))
         Width: =280
         X: =377
-        Y: =104
+        Y: =118
         ZIndex: =24
 
     dbKpiValue3 As label:
@@ -606,7 +606,7 @@ DashboardScreen As screen:
             )
         Width: =280
         X: =710
-        Y: =104
+        Y: =118
         ZIndex: =25
 
     dbKpiValue4 As label:
@@ -628,7 +628,7 @@ DashboardScreen As screen:
             )
         Width: =280
         X: =1043
-        Y: =104
+        Y: =118
         ZIndex: =26
 
     dbSystem As image:
@@ -857,126 +857,6 @@ DashboardScreen As screen:
         X: =920
         Y: =16
         ZIndex: =68
-
-    dbKpiDelta1 As label:
-        Color: |
-            =With(
-                {
-                    a: CountRows(Filter(colTickets, Created >= DateAdd(Now(), -7, TimeUnit.Days))),
-                    b: CountRows(Filter(colTickets, Created >= DateAdd(Now(), -14, TimeUnit.Days) && Created < DateAdd(Now(), -7, TimeUnit.Days)))
-                },
-                If(a > b, RGBA(220, 38, 38, 1), a < b, RGBA(22, 163, 74, 1), RGBA(100, 116, 139, 1))
-            )
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =20
-        Size: =10
-        Text: |
-            =With(
-                {
-                    a: CountRows(Filter(colTickets, Created >= DateAdd(Now(), -7, TimeUnit.Days))),
-                    b: CountRows(Filter(colTickets, Created >= DateAdd(Now(), -14, TimeUnit.Days) && Created < DateAdd(Now(), -7, TimeUnit.Days)))
-                },
-                If(a > b, "▲ ", a < b, "▼ ", "= ") & a & " new in last 7 days  (prior week " & b & ")"
-            )
-        Width: =280
-        X: =44
-        Y: =150
-        ZIndex: =43
-
-    dbKpiDelta2 As label:
-        Color: |
-            =With(
-                {
-                    a: CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")),
-                    b: CountRows(
-                        Filter(
-                            colTickets,
-                            Created < DateAdd(Now(), -7, TimeUnit.Days) &&
-                            (!(Status.Value = "Resolved" || Status.Value = "Closed") || Coalesce('Closure Date & Time', Created) >= DateAdd(Now(), -7, TimeUnit.Days))
-                        )
-                    )
-                },
-                If(a > b, RGBA(220, 38, 38, 1), a < b, RGBA(22, 163, 74, 1), RGBA(100, 116, 139, 1))
-            )
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =20
-        Size: =10
-        Text: |
-            =With(
-                {
-                    a: CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved")),
-                    b: CountRows(
-                        Filter(
-                            colTickets,
-                            Created < DateAdd(Now(), -7, TimeUnit.Days) &&
-                            (!(Status.Value = "Resolved" || Status.Value = "Closed") || Coalesce('Closure Date & Time', Created) >= DateAdd(Now(), -7, TimeUnit.Days))
-                        )
-                    )
-                },
-                If(a > b, "▲ +", a < b, "▼ ", "= ") & (a - b) & " vs 7 days ago  (was " & b & ")"
-            )
-        Width: =280
-        X: =377
-        Y: =150
-        ZIndex: =44
-
-    dbKpiDelta3 As label:
-        Color: |
-            =With(
-                {
-                    a: CountRows(Filter(colTickets, (Priority.Value = "Critical" || Priority.Value = "High") && Status.Value <> "Closed" && Status.Value <> "Resolved")),
-                    b: CountRows(
-                        Filter(
-                            colTickets,
-                            (Priority.Value = "Critical" || Priority.Value = "High") &&
-                            Created < DateAdd(Now(), -7, TimeUnit.Days) &&
-                            (!(Status.Value = "Resolved" || Status.Value = "Closed") || Coalesce('Closure Date & Time', Created) >= DateAdd(Now(), -7, TimeUnit.Days))
-                        )
-                    )
-                },
-                If(a > b, RGBA(220, 38, 38, 1), a < b, RGBA(22, 163, 74, 1), RGBA(100, 116, 139, 1))
-            )
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =20
-        Size: =10
-        Text: |
-            =With(
-                {
-                    a: CountRows(Filter(colTickets, (Priority.Value = "Critical" || Priority.Value = "High") && Status.Value <> "Closed" && Status.Value <> "Resolved")),
-                    b: CountRows(
-                        Filter(
-                            colTickets,
-                            (Priority.Value = "Critical" || Priority.Value = "High") &&
-                            Created < DateAdd(Now(), -7, TimeUnit.Days) &&
-                            (!(Status.Value = "Resolved" || Status.Value = "Closed") || Coalesce('Closure Date & Time', Created) >= DateAdd(Now(), -7, TimeUnit.Days))
-                        )
-                    )
-                },
-                If(a > b, "▲ +", a < b, "▼ ", "= ") & (a - b) & " vs 7 days ago  (was " & b & ")"
-            )
-        Width: =280
-        X: =710
-        Y: =150
-        ZIndex: =45
-
-    dbKpiDelta4 As label:
-        Color: =RGBA(180, 83, 9, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =20
-        Size: =10
-        Text: |
-            =With(
-                {o: Max(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved"), DateDiff(Created, Today(), TimeUnit.Days))},
-                If(IsBlank(o), "No active tickets", "Oldest active ticket: " & o & " days")
-            )
-        Width: =280
-        X: =1043
-        Y: =150
-        ZIndex: =46
 
     dbKpiHit1 As label:
         Fill: =RGBA(0, 0, 0, 0)
