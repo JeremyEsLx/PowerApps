@@ -1,6 +1,7 @@
 WaitingOnScreen As screen:
     Fill: =RGBA(241, 245, 249, 1)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
+    OnHidden: =Set(varWoDrill, 0)
     OnVisible: =If(IsEmpty(colOpenTickets), Select(woBtnRefresh))
 
     woHeaderBar As label:
@@ -507,4 +508,178 @@ WaitingOnScreen As screen:
         X: =600
         Y: =226
         ZIndex: =9
+
+    woCardHit1 As label:
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =130
+        HoverFill: =RGBA(0, 0, 0, 0)
+        OnSelect: =Set(varWoDrill, 1)
+        Text: =""
+        Tooltip: ="Click to see these tickets"
+        Width: =210
+        X: =24
+        Y: =80
+        ZIndex: =71
+
+    woCardHit2 As label:
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =130
+        HoverFill: =RGBA(0, 0, 0, 0)
+        OnSelect: =Set(varWoDrill, 2)
+        Text: =""
+        Tooltip: ="Click to see these tickets"
+        Width: =210
+        X: =243
+        Y: =80
+        ZIndex: =72
+
+    woCardHit3 As label:
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =130
+        HoverFill: =RGBA(0, 0, 0, 0)
+        OnSelect: =Set(varWoDrill, 3)
+        Text: =""
+        Tooltip: ="Click to see these tickets"
+        Width: =210
+        X: =462
+        Y: =80
+        ZIndex: =73
+
+    woCardHit4 As label:
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =130
+        HoverFill: =RGBA(0, 0, 0, 0)
+        OnSelect: =Set(varWoDrill, 4)
+        Text: =""
+        Tooltip: ="Click to see these tickets"
+        Width: =210
+        X: =681
+        Y: =80
+        ZIndex: =74
+
+    woCardHit5 As label:
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =130
+        HoverFill: =RGBA(0, 0, 0, 0)
+        OnSelect: =Set(varWoDrill, 5)
+        Text: =""
+        Tooltip: ="Click to see these tickets"
+        Width: =210
+        X: =900
+        Y: =80
+        ZIndex: =75
+
+    woCardHit6 As label:
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =130
+        HoverFill: =RGBA(0, 0, 0, 0)
+        OnSelect: =Set(varWoDrill, 6)
+        Text: =""
+        Tooltip: ="Click to see these tickets"
+        Width: =210
+        X: =1119
+        Y: =80
+        ZIndex: =76
+
+    woDrillShade As label:
+        Fill: =RGBA(15, 23, 42, 0.35)
+        Height: =704
+        OnSelect: =Set(varWoDrill, 0)
+        Text: =""
+        Visible: =varWoDrill > 0
+        Width: =826
+        X: =0
+        Y: =64
+        ZIndex: =77
+
+    woDrillPanel As image:
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =704
+        Image: |
+            =With(
+                {
+                    K: Switch(varWoDrill, 1, "IT", 2, "Business Support", 3, "3rd Party", 4, "Ops", 5, "Requester", "Enhancement"),
+                    C: Switch(varWoDrill, 1, "rgb(37,99,235)", 2, "rgb(13,148,136)", 3, "rgb(124,58,237)", 4, "rgb(217,119,6)", 5, "rgb(220,38,38)", "rgb(100,116,139)")
+                },
+                With(
+                    {D: Filter(colOpenTickets, Grp = K)},
+                    With(
+                        {Rows: FirstN(SortByColumns(D, "Days", SortOrder.Descending), 18), Tot: CountRows(D)},
+                        "data:image/svg+xml;utf8," &
+                        EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 704'>" &
+                            "<rect width='540' height='704' fill='rgb(255,255,255)'/>" &
+                            "<rect width='4' height='704' fill='" & C & "'/>" &
+                            "<text x='24' y='36' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Waiting on " & K & "</text>" &
+                            "<text x='24' y='56' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>" & Tot & " open tickets  |  oldest first</text>" &
+                            "<text x='42' y='88' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>ID</text>" &
+                            "<text x='96' y='88' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>TICKET</text>" &
+                            "<text x='300' y='88' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>ASSIGNED TO</text>" &
+                            "<text x='410' y='88' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>STATUS</text>" &
+                            "<text x='520' y='88' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>AGE</text>" &
+                            "<line x1='12' y1='98' x2='528' y2='98' stroke='rgb(226,232,240)' stroke-width='1'/>" &
+                            Concat(
+                                Sequence(CountRows(Rows)),
+                                With(
+                                    {r: Index(Rows, Value), y: 92 + (Value * 32)},
+                                    With(
+                                        {
+                                            pc: Switch(r.Priority.Value, "Critical", "rgb(220,38,38)", "High", "rgb(249,115,22)", "Medium", "rgb(234,179,8)", "rgb(148,163,184)"),
+                                            tt: Substitute(Substitute(Substitute(Coalesce(r.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                                            wh: Substitute(Substitute(Left(Coalesce(r.'Assigned to'.DisplayName, "Unassigned"), 16), "&", "&amp;"), "<", "&lt;"),
+                                            st: Switch(
+                                                r.Status.Value,
+                                                "Under Review by Business Support", "Review BS",
+                                                "Under Validation by Business", "Validation",
+                                                "Under Review by IT", "Review IT",
+                                                "WIP by IT", "WIP IT",
+                                                "WIP by Business Support", "WIP BS",
+                                                "WIP by 3rd Party", "WIP 3rd P.",
+                                                "WIP by Ops", "WIP Ops",
+                                                "Additional Info Needed", "Info needed",
+                                                "Enhancement Requested", "Enh. request",
+                                                "Requirements Provided", "Req. provided",
+                                                Left(r.Status.Value, 12)
+                                            )
+                                        },
+                                        If(Mod(Value, 2) = 0, "<rect x='12' y='" & (y - 20) & "' width='516' height='32' fill='rgb(248,250,252)'/>", "") &
+                                        "<circle cx='28' cy='" & (y - 4) & "' r='4' fill='" & pc & "'/>" &
+                                        "<text x='42' y='" & y & "' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(15,23,42)'>#" & r.ID & "</text>" &
+                                        "<text x='96' y='" & y & "' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>" & Left(tt, 28) & If(Len(tt) > 28, "...", "") & "</text>" &
+                                        "<text x='300' y='" & y & "' font-family='Segoe UI' font-size='10' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(220,38,38)", "rgb(71,85,105)") & "'>" & wh & "</text>" &
+                                        "<text x='410' y='" & y & "' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & st & "</text>" &
+                                        "<text x='520' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='11' font-weight='bold' fill='" &
+                                        If(r.Days >= 15, "rgb(220,38,38)", r.Days >= 8, "rgb(249,115,22)", "rgb(71,85,105)") & "'>" & r.Days & "d</text>"
+                                    )
+                                )
+                            ) &
+                            If(Tot > 18, "<text x='24' y='690' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>Showing the 18 oldest of " & Tot & " tickets</text>", "") &
+                            If(Tot = 0, "<text x='270' y='200' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No open tickets waiting on this group</text>", "") &
+                            "</svg>"
+                        )
+                    )
+                )
+            )
+        Visible: =varWoDrill > 0
+        Width: =540
+        X: =826
+        Y: =64
+        ZIndex: =78
+
+    woDrillClose As label:
+        Align: =Align.Center
+        Color: =RGBA(51, 65, 85, 1)
+        Fill: =RGBA(241, 245, 249, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =28
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varWoDrill, 0)
+        Size: =10
+        Text: ="Close"
+        Visible: =varWoDrill > 0
+        Width: =72
+        X: =1278
+        Y: =80
+        ZIndex: =79
 
