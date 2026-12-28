@@ -223,6 +223,7 @@ WeeklyTrendsScreen As screen:
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =72
+        Image: ="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E"
         RadiusBottomLeft: =10
         RadiusBottomRight: =10
         RadiusTopLeft: =10
@@ -237,6 +238,7 @@ WeeklyTrendsScreen As screen:
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =72
+        Image: ="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E"
         RadiusBottomLeft: =10
         RadiusBottomRight: =10
         RadiusTopLeft: =10
@@ -251,6 +253,7 @@ WeeklyTrendsScreen As screen:
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =72
+        Image: ="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E"
         RadiusBottomLeft: =10
         RadiusBottomRight: =10
         RadiusTopLeft: =10
