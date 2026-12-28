@@ -471,7 +471,7 @@ WaitingOnScreen As screen:
                             {r: Index(People, Value), y: 82 + (Value * 42)},
                             With(
                                 {nm: Substitute(Substitute(Left(r.Who, 24), "&", "&amp;"), "<", "&lt;")},
-                                "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='" &
+                                If(Mod(Value, 2) = 0, "<rect x='8' y='" & (y - 26) & "' width='724' height='42' fill='rgb(248,250,252)'/>", "") & "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='" &
                                 If(r.Who = "Unassigned", "rgb(220,38,38)", "rgb(15,23,42)") & "'>" & nm & "</text>" &
                                 Concat(
                                     Sequence(6),
