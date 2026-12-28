@@ -218,34 +218,43 @@ WeeklyTrendsScreen As screen:
         Y: =0
         ZIndex: =1
 
-    wtKpiCard1 As label:
+    wtKpiCard1 As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =72
-        Text: =""
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         Width: =428
         X: =24
         Y: =80
         ZIndex: =2
 
-    wtKpiCard2 As label:
+    wtKpiCard2 As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =72
-        Text: =""
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         Width: =428
         X: =468
         Y: =80
         ZIndex: =3
 
-    wtKpiCard3 As label:
+    wtKpiCard3 As image:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
         Height: =72
-        Text: =""
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         Width: =428
         X: =912
         Y: =80
@@ -253,29 +262,29 @@ WeeklyTrendsScreen As screen:
 
     wtKpiAccent1 As label:
         Fill: =RGBA(37, 99, 235, 1)
-        Height: =72
+        Height: =40
         Text: =""
-        Width: =5
+        Width: =4
         X: =24
-        Y: =80
+        Y: =96
         ZIndex: =5
 
     wtKpiAccent2 As label:
         Fill: =RGBA(22, 163, 74, 1)
-        Height: =72
+        Height: =40
         Text: =""
-        Width: =5
+        Width: =4
         X: =468
-        Y: =80
+        Y: =96
         ZIndex: =6
 
     wtKpiAccent3 As label:
         Fill: =RGBA(220, 38, 38, 1)
-        Height: =72
+        Height: =40
         Text: =""
-        Width: =5
+        Width: =4
         X: =912
-        Y: =80
+        Y: =96
         ZIndex: =7
 
     wtTitle As label:
@@ -428,6 +437,10 @@ WeeklyTrendsScreen As screen:
         ZIndex: =15
 
     wtCreatedResolved As image:
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
@@ -480,7 +493,7 @@ WeeklyTrendsScreen As screen:
                         "data:image/svg+xml;utf8," &
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 872 284'>" &
-                            "<text x='16' y='26' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Last 8 weeks</text>" &
+                            "<text x='16' y='26' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Last 8 weeks</text>" &
                             "<text x='16' y='44' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Opened and resolved per week. The dark line is how many tickets were still open at the end of each week.</text>" &
                             "<rect x='620' y='17' width='10' height='10' rx='2' fill='rgb(217,119,6)'/>" &
                             "<text x='636' y='26' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Opened</text>" &
@@ -527,6 +540,10 @@ WeeklyTrendsScreen As screen:
         ZIndex: =21
 
     wtDayByDay As image:
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
@@ -565,7 +582,7 @@ WeeklyTrendsScreen As screen:
                         "data:image/svg+xml;utf8," &
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 284'>" &
-                            "<text x='16' y='26' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Day by day</text>" &
+                            "<text x='16' y='26' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Day by day</text>" &
                             "<text x='16' y='44' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Opened and resolved each day this week</text>" &
                             "<rect x='300' y='17' width='10' height='10' rx='2' fill='rgb(217,119,6)'/>" &
                             "<text x='316' y='26' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Opened</text>" &
@@ -610,6 +627,10 @@ WeeklyTrendsScreen As screen:
         ZIndex: =20
 
     wtAgingTrend As image:
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
@@ -683,7 +704,7 @@ WeeklyTrendsScreen As screen:
                 EncodeUrl(
                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 872 284'>" &
                     "<rect width='872' height='284' fill='rgb(255,255,255)'/>" &
-                    "<text x='20' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Aging and resolution, last " & N & " weeks</text><text x='20' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Share of tickets created each week, by time to resolve</text>" &
+                    "<text x='20' y='28' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Aging and resolution, last " & N & " weeks</text><text x='20' y='46' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>Share of tickets created each week, by time to resolve</text>" &
             
                     "<text x='48' y='82' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>100%</text>" &
                     "<line x1='56' y1='78' x2='852' y2='78' stroke='rgb(226,232,240)'/>" &
@@ -766,6 +787,10 @@ WeeklyTrendsScreen As screen:
         ZIndex: =23
 
     wtAgingTable As image:
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
@@ -839,7 +864,7 @@ WeeklyTrendsScreen As screen:
                 EncodeUrl(
                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 284'>" &
                     "<rect width='428' height='284' fill='rgb(255,255,255)'/>" &
-                    "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Aging breakdown, last " & N & " weeks</text><text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets created per week, by time to resolve</text>" &
+                    "<text x='16' y='28' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Aging breakdown, last " & N & " weeks</text><text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>Tickets created per week, by time to resolve</text>" &
             
                     // Header row
                     "<text x='16' y='74' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>Week</text>" &
@@ -855,7 +880,7 @@ WeeklyTrendsScreen As screen:
                         Sequence(N, 0),
                         With(
                             {row: Index(Weeks, Value + 1), y: 106 + (Value * 34)},
-                            "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & row.Label & "</text>" &
+                            If(Mod(Value, 2) = 1, "<rect x='12' y='" & (y - 22) & "' width='404' height='34' fill='rgb(248,250,252)'/>", "") & "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & row.Label & "</text>" &
                             "<text x='140' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(51,65,85)'>" & row.Total & "</text>" &
                             "<text x='210' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(21,128,61)'>" & row.Under24 & "</text>" &
                             "<text x='280' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(180,83,9)'>" & row.From24To48 & "</text>" &

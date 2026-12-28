@@ -456,6 +456,10 @@ MonthlySummaryScreen As screen:
         ZIndex: =10
 
     msMonthChart As image:
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -504,8 +508,8 @@ MonthlySummaryScreen As screen:
                         "data:image/svg+xml;utf8," &
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 860 526'>" &
-                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Tickets created per month: " & (Y - 1) & " vs " & Y & "</text>" &
-                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Bars = tickets created. Dark line = tickets still open at the end of each month (" & Y & "). Selected month is highlighted.</text>" &
+                            "<text x='16' y='28' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Tickets created per month: " & (Y - 1) & " vs " & Y & "</text>" &
+                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>Bars = tickets created. Dark line = tickets still open at the end of each month (" & Y & "). Selected month is highlighted.</text>" &
                             "<rect x='" & (50 + ((Coalesce(varMsMonth, Month(Today())) - 1) * 65)) & "' y='60' width='65' height='410' fill='rgb(239,246,255)'/>" &
                             Concat(
                                 Sequence(5, 0),
@@ -568,6 +572,10 @@ MonthlySummaryScreen As screen:
         ZIndex: =11
 
     msBreakdown As image:
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -624,8 +632,8 @@ MonthlySummaryScreen As screen:
                         "data:image/svg+xml;utf8," &
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 526'>" &
-                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Breakdown - " & Lbl & "</text>" &
-                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets created in the selected month</text>" &
+                            "<text x='16' y='28' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Breakdown - " & Lbl & "</text>" &
+                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>Tickets created in the selected month</text>" &
                             "<rect x='8' y='58' width='424' height='24' rx='4' fill='rgb(241,245,249)'/>" &
                             "<text x='16' y='74' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>PRIORITY</text>" &
                             "<text x='250' y='74' text-anchor='end' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>CREATED</text>" &
@@ -635,7 +643,7 @@ MonthlySummaryScreen As screen:
                                 Sequence(CountRows(Pr)),
                                 With(
                                     {r: Index(Pr, Value), y: 80 + (Value * 28)},
-                                    "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" &
+                                    If(Mod(Value, 2) = 0, "<rect x='8' y='" & (y - 18) & "' width='424' height='28' fill='rgb(248,250,252)'/>", "") & "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" &
                                     Substitute(Substitute(Left(r.Nm, 24), "&", "&amp;"), "<", "&lt;") & "</text>" &
                                     "<text x='250' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.Cnt & "</text>" &
                                     "<text x='340' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='" & If(r.Opn > 0, "rgb(217,119,6)", "rgb(15,23,42)") & "'>" & r.Opn & "</text>" &
@@ -653,7 +661,7 @@ MonthlySummaryScreen As screen:
                                 Sequence(CountRows(Ca)),
                                 With(
                                     {r: Index(Ca, Value), y: 294 + (Value * 28)},
-                                    "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" &
+                                    If(Mod(Value, 2) = 0, "<rect x='8' y='" & (y - 18) & "' width='424' height='28' fill='rgb(248,250,252)'/>", "") & "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" &
                                     Substitute(Substitute(Left(r.Nm, 26), "&", "&amp;"), "<", "&lt;") & "</text>" &
                                     "<text x='250' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.Cnt & "</text>" &
                                     "<text x='340' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='12' fill='" & If(r.Opn > 0, "rgb(217,119,6)", "rgb(15,23,42)") & "'>" & r.Opn & "</text>" &

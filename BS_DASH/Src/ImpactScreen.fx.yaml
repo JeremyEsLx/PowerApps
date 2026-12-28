@@ -276,6 +276,10 @@ ImpactScreen As screen:
         ZIndex: =70
 
     imUrgentTable As image:
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -298,7 +302,7 @@ ImpactScreen As screen:
                 "data:image/svg+xml;utf8," &
                 EncodeUrl(
                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 352'>" &
-                    "<text x='16' y='30' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Urgent: most pieces affected</text>" &
+                    "<text x='16' y='30' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Urgent: most pieces affected</text>" &
                     "<text x='16' y='48' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Top 5 open tickets ranked by Qty affected pieces. Work these first.</text>" &
                     "<rect x='8' y='60' width='744' height='28' rx='4' fill='rgb(241,245,249)'/>" &
                     "<text x='18' y='79' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>#</text>" &
@@ -348,6 +352,10 @@ ImpactScreen As screen:
         ZIndex: =7
 
     imCategories As image:
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -381,7 +389,7 @@ ImpactScreen As screen:
                     "data:image/svg+xml;utf8," &
                     EncodeUrl(
                         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 352'>" &
-                        "<text x='16' y='30' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Tickets per support category</text>" &
+                        "<text x='16' y='30' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Tickets per support category</text>" &
                         "<text x='16' y='48' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Top 6 categories, last " & gblDays & " days</text>" &
                         "<rect x='380' y='21' width='10' height='10' rx='2' fill='rgb(13,148,136)'/>" &
                         "<text x='396' y='30' font-family='Segoe UI' font-size='11' fill='rgb(71,85,105)'>Resolved</text>" &
@@ -426,6 +434,10 @@ ImpactScreen As screen:
         ZIndex: =8
 
     imRepeatOffenders As image:
+        RadiusBottomLeft: =10
+        RadiusBottomRight: =10
+        RadiusTopLeft: =10
+        RadiusTopRight: =10
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Fill: =RGBA(255, 255, 255, 1)
@@ -492,8 +504,8 @@ ImpactScreen As screen:
                     "data:image/svg+xml;utf8," &
                     EncodeUrl(
                         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1316 304'>" &
-                        "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Repeat offenders</text>" &
-                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Issues that keep coming back (support category / system): last 28 days vs the 28 days before. Use this to pick Kaizens.</text>" &
+                        "<text x='16' y='28' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Repeat offenders</text>" &
+                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>Issues that keep coming back (support category / system): last 28 days vs the 28 days before. Use this to pick Kaizens.</text>" &
                         "<text x='1300' y='28' text-anchor='end' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>" & TotalCur & " tickets in the last 28 days</text>" &
                         "<rect x='8' y='56' width='1300' height='26' rx='4' fill='rgb(241,245,249)'/>" &
                         "<text x='18' y='73' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>#</text>" &
@@ -515,7 +527,7 @@ ImpactScreen As screen:
                                         ar: Substitute(Substitute(Left(Coalesce(r.TopArea, "-"), 24), "&", "&amp;"), "<", "&lt;"),
                                         ch: r.Cnt - r.PrevCnt
                                     },
-                                    "<circle cx='22' cy='" & (y - 4) & "' r='10' fill='" & If(n <= 3, "rgb(220,38,38)", "rgb(217,119,6)") & "'/>" &
+                                    If(Mod(n, 2) = 0, "<rect x='8' y='" & (y - 23) & "' width='1300' height='35' fill='rgb(248,250,252)'/>", "") & "<circle cx='22' cy='" & (y - 4) & "' r='10' fill='" & If(n <= 3, "rgb(220,38,38)", "rgb(217,119,6)") & "'/>" &
                                     "<text x='22' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(255,255,255)'>" & n & "</text>" &
                                     "<text x='44' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & nm & "</text>" &
                                     "<text x='600' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & r.Cnt & "</text>" &
