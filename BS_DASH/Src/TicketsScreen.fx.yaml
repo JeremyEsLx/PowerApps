@@ -308,21 +308,38 @@ TicketsScreen As screen:
         Y: =14
         ZIndex: =10
 
-    tkSearchSlot As label:
-        BorderColor: =If(IsBlank(varTkSearch), RGBA(71, 85, 105, 1), RGBA(59, 130, 246, 1))
-        BorderThickness: =1
-        Color: =RGBA(148, 163, 184, 1)
-        Fill: =RGBA(51, 65, 85, 1)
-        Font: =App.Theme.Font
+    tkSearchBox As modernTextInput:
+        AccessibleLabel: ="Search tickets"
+        Appearance: =Appearance.FilledDarker
+        Default: =varTkSearch
         Height: =36
-        PaddingLeft: =14
-        Size: =10
-        Text: =If(IsBlank(varTkSearch), "Search tickets - number, title, person, area, status...", "Searching for " & Char(34) & varTkSearch & Char(34))
-        Tooltip: ="Put a Text input named tkSearchBox on top of this box (see the notes in the chat)"
-        Width: =560
+        OnChange: =Set(varTkSearch, Trim(Self.Text)); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        Placeholder: ="Search tickets - number, title, person, area, status..."
+        TriggerOutput: =TriggerOutput.Delayed
+        ValidationState: =ValidationState.None
+        Width: =520
         X: =640
         Y: =14
         ZIndex: =50
+
+    tkSearchClr As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Set(varTkSearch, ""); Reset(tkSearchBox); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        Size: =10
+        Text: ="Clear"
+        Tooltip: ="Clear the search"
+        Visible: =!IsBlank(varTkSearch)
+        Width: =56
+        X: =1166
+        Y: =14
+        ZIndex: =51
 
     tkStages As image:
         Height: =92
@@ -639,10 +656,10 @@ TicketsScreen As screen:
         FontWeight: =FontWeight.Semibold
         Height: =36
         HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =Set(varTkWho, Blank()); Set(varTkArea, Blank()); Set(varTkPri, Blank()); Set(varTkStage, "Active"); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        OnSelect: =Set(varTkWho, Blank()); Set(varTkArea, Blank()); Set(varTkPri, Blank()); Set(varTkStage, "Active"); Set(varTkSearch, ""); Reset(tkSearchBox); Set(varTkViewOnly, true); Select(tkBtnRefresh)
         Size: =10
         Text: ="Clear filters"
-        Visible: =!IsBlank(varTkWho) || !IsBlank(varTkArea) || !IsBlank(varTkPri) || varTkStage <> "Active"
+        Visible: =!IsBlank(varTkWho) || !IsBlank(varTkArea) || !IsBlank(varTkPri) || varTkStage <> "Active" || !IsBlank(varTkSearch)
         Width: =110
         X: =992
         Y: =194
