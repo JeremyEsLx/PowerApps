@@ -1,0 +1,813 @@
+FiltersScreen As screen:
+    Fill: =RGBA(241, 245, 249, 1)
+    OnVisible: |-
+        =ClearCollect(colFoPerson, Sort(Distinct(colTicketsAll, Coalesce('Assigned to'.DisplayName, "Unassigned")), Value));
+        ClearCollect(colFoArea, Sort(Distinct(colTicketsAll, Coalesce(Area.Value, "No area")), Value));
+        ClearCollect(colFoCat, Sort(Distinct(colTicketsAll, Coalesce('Support Category'.Value, "No category")), Value));
+        ClearCollect(colFoSys, Sort(Distinct(colTicketsAll, Coalesce(System.Value, "No system")), Value));
+        ClearCollect(colFoPri, Sort(Distinct(colTicketsAll, Coalesce(Priority.Value, "No priority")), Value));
+        // Point each selector at the filter that is currently applied (0 = All)
+        Set(varFsIx1, Coalesce(LookUp(ForAll(Sequence(CountRows(colFoPerson)) As s, {I: s.Value, V: Index(colFoPerson, s.Value).Value}), V = varFPerson).I, 0));
+        Set(varFsIx2, Coalesce(LookUp(ForAll(Sequence(CountRows(colFoArea)) As s, {I: s.Value, V: Index(colFoArea, s.Value).Value}), V = varFArea).I, 0));
+        Set(varFsIx3, Coalesce(LookUp(ForAll(Sequence(CountRows(colFoCat)) As s, {I: s.Value, V: Index(colFoCat, s.Value).Value}), V = varFCat).I, 0));
+        Set(varFsIx4, Coalesce(LookUp(ForAll(Sequence(CountRows(colFoSys)) As s, {I: s.Value, V: Index(colFoSys, s.Value).Value}), V = varFSys).I, 0));
+        Set(varFsIx5, Coalesce(LookUp(ForAll(Sequence(CountRows(colFoPri)) As s, {I: s.Value, V: Index(colFoPri, s.Value).Value}), V = varFPri).I, 0));
+        Set(varDFrom, Coalesce(varFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)));
+        Set(varDTo, Coalesce(varTo, Today()))
+
+    fsHeaderBar As label:
+        Fill: =RGBA(30, 41, 59, 1)
+        Height: =64
+        Text: =""
+        Width: =1366
+        X: =0
+        Y: =0
+        ZIndex: =1
+
+    fsLogo As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =32
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =11
+        Text: ="BS"
+        Tooltip: ="Business Support - Tijuana DC"
+        Width: =32
+        X: =24
+        Y: =16
+        ZIndex: =2
+
+    fsTitle As label:
+        Color: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        Size: =14
+        Text: ="Filters"
+        Width: =400
+        X: =66
+        Y: =9
+        ZIndex: =3
+
+    fsSub As label:
+        Color: =RGBA(148, 163, 184, 1)
+        Font: =App.Theme.Font
+        Height: =20
+        Size: =9
+        Text: ="Applies to Overview, Workload, Trends, Impact, Categories and Waiting On"
+        Width: =700
+        X: =66
+        Y: =35
+        ZIndex: =4
+
+    fsBtnBack As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(71, 85, 105, 1)
+        BorderThickness: =1
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Back()
+        Size: =10
+        Text: ="Back"
+        Width: =100
+        X: =1242
+        Y: =14
+        ZIndex: =5
+
+    fsDateCard As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =190
+        Text: =""
+        Width: =1318
+        X: =24
+        Y: =80
+        ZIndex: =6
+
+    fsDateTitle As label:
+        Color: =RGBA(15, 23, 42, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =24
+        Size: =13
+        Text: ="Date range (tickets created)"
+        Width: =500
+        X: =44
+        Y: =92
+        ZIndex: =7
+
+    fsDateInfo As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        Height: =22
+        Size: =10
+        Text: =Text(varDFrom, "mm/dd/yyyy") & "  to  " & Text(varDTo, "mm/dd/yyyy") & "   |   " & DateDiff(varDFrom, varDTo, TimeUnit.Days) & " days  (can go back up to " & gblDays & " days)"
+        Width: =900
+        X: =44
+        Y: =116
+        ZIndex: =8
+
+    fsPreset1 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =If(varDTo = Today() && DateDiff(varDFrom, varDTo, TimeUnit.Days) = 7, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(varDTo = Today() && DateDiff(varDFrom, varDTo, TimeUnit.Days) = 7, RGBA(37, 99, 235, 1), RGBA(248, 250, 252, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        OnSelect: =Set(varDFrom, DateAdd(Today(), -7, TimeUnit.Days)); Set(varDTo, Today())
+        Size: =10
+        Text: ="Last 7 days"
+        Width: =120
+        X: =44
+        Y: =146
+        ZIndex: =9
+
+    fsPreset2 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =If(varDTo = Today() && DateDiff(varDFrom, varDTo, TimeUnit.Days) = 30, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(varDTo = Today() && DateDiff(varDFrom, varDTo, TimeUnit.Days) = 30, RGBA(37, 99, 235, 1), RGBA(248, 250, 252, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        OnSelect: =Set(varDFrom, DateAdd(Today(), -30, TimeUnit.Days)); Set(varDTo, Today())
+        Size: =10
+        Text: ="Last 30 days"
+        Width: =120
+        X: =172
+        Y: =146
+        ZIndex: =10
+
+    fsPreset3 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =If(varDTo = Today() && DateDiff(varDFrom, varDTo, TimeUnit.Days) = 90, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(varDTo = Today() && DateDiff(varDFrom, varDTo, TimeUnit.Days) = 90, RGBA(37, 99, 235, 1), RGBA(248, 250, 252, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        OnSelect: =Set(varDFrom, DateAdd(Today(), -90, TimeUnit.Days)); Set(varDTo, Today())
+        Size: =10
+        Text: ="Last 90 days"
+        Width: =120
+        X: =300
+        Y: =146
+        ZIndex: =11
+
+    fsPreset4 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =If(varDTo = Today() && DateDiff(varDFrom, varDTo, TimeUnit.Days) = gblDays, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(varDTo = Today() && DateDiff(varDFrom, varDTo, TimeUnit.Days) = gblDays, RGBA(37, 99, 235, 1), RGBA(248, 250, 252, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        OnSelect: =Set(varDFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)); Set(varDTo, Today())
+        Size: =10
+        Text: ="Last " & gblDays & " days"
+        Width: =120
+        X: =428
+        Y: =146
+        ZIndex: =12
+
+    fsPreset5 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =If(varDTo = Today() && varDFrom = Date(Year(Today()), Month(Today()), 1), RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(varDTo = Today() && varDFrom = Date(Year(Today()), Month(Today()), 1), RGBA(37, 99, 235, 1), RGBA(248, 250, 252, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        OnSelect: =Set(varDFrom, Date(Year(Today()), Month(Today()), 1)); Set(varDTo, Today())
+        Size: =10
+        Text: ="This month"
+        Width: =120
+        X: =556
+        Y: =146
+        ZIndex: =13
+
+    fsFromLbl As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        Size: =10
+        Text: ="From"
+        Width: =60
+        X: =44
+        Y: =206
+        ZIndex: =14
+
+    fsFromM7 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =With({n:DateAdd(varDFrom, -7, TimeUnit.Days), lim:DateAdd(Today(), -gblDays, TimeUnit.Days)}, Set(varDFrom, If(n < lim, lim, n)))
+        Size: =10
+        Text: ="-7"
+        Width: =44
+        X: =110
+        Y: =206
+        ZIndex: =15
+
+    fsFromM1 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =With({n:DateAdd(varDFrom, -1, TimeUnit.Days), lim:DateAdd(Today(), -gblDays, TimeUnit.Days)}, Set(varDFrom, If(n < lim, lim, n)))
+        Size: =10
+        Text: ="-1"
+        Width: =44
+        X: =158
+        Y: =206
+        ZIndex: =16
+
+    fsFromVal As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(37, 99, 235, 1)
+        BorderThickness: =1
+        Color: =RGBA(15, 23, 42, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =36
+        Size: =11
+        Text: =Text(varDFrom, "ddd mm/dd/yyyy")
+        Width: =150
+        X: =206
+        Y: =206
+        ZIndex: =17
+
+    fsFromP1 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =With({n:DateAdd(varDFrom, 1, TimeUnit.Days)}, Set(varDFrom, If(n > varDTo, varDTo, n)))
+        Size: =10
+        Text: ="+1"
+        Width: =44
+        X: =360
+        Y: =206
+        ZIndex: =18
+
+    fsFromP7 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =With({n:DateAdd(varDFrom, 7, TimeUnit.Days)}, Set(varDFrom, If(n > varDTo, varDTo, n)))
+        Size: =10
+        Text: ="+7"
+        Width: =44
+        X: =408
+        Y: =206
+        ZIndex: =19
+
+    fsToLbl As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        Size: =10
+        Text: ="To"
+        Width: =40
+        X: =520
+        Y: =206
+        ZIndex: =20
+
+    fsToM7 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =With({n:DateAdd(varDTo, -7, TimeUnit.Days)}, Set(varDTo, If(n < varDFrom, varDFrom, n)))
+        Size: =10
+        Text: ="-7"
+        Width: =44
+        X: =566
+        Y: =206
+        ZIndex: =21
+
+    fsToM1 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =With({n:DateAdd(varDTo, -1, TimeUnit.Days)}, Set(varDTo, If(n < varDFrom, varDFrom, n)))
+        Size: =10
+        Text: ="-1"
+        Width: =44
+        X: =614
+        Y: =206
+        ZIndex: =22
+
+    fsToVal As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(37, 99, 235, 1)
+        BorderThickness: =1
+        Color: =RGBA(15, 23, 42, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =36
+        Size: =11
+        Text: =Text(varDTo, "ddd mm/dd/yyyy")
+        Width: =150
+        X: =662
+        Y: =206
+        ZIndex: =23
+
+    fsToP1 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =With({n:DateAdd(varDTo, 1, TimeUnit.Days)}, Set(varDTo, If(n > Today(), Today(), n)))
+        Size: =10
+        Text: ="+1"
+        Width: =44
+        X: =816
+        Y: =206
+        ZIndex: =24
+
+    fsToP7 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =With({n:DateAdd(varDTo, 7, TimeUnit.Days)}, Set(varDTo, If(n > Today(), Today(), n)))
+        Size: =10
+        Text: ="+7"
+        Width: =44
+        X: =864
+        Y: =206
+        ZIndex: =25
+
+    fsDimCard As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =350
+        Text: =""
+        Width: =1318
+        X: =24
+        Y: =286
+        ZIndex: =26
+
+    fsDimTitle As label:
+        Color: =RGBA(15, 23, 42, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =24
+        Size: =13
+        Text: ="Filter by  (use the arrows to pick a value - options come from the tickets in the date range)"
+        Width: =1200
+        X: =44
+        Y: =298
+        ZIndex: =27
+
+    fsName1 As label:
+        Color: =RGBA(71, 85, 105, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        Size: =11
+        Text: ="Person (assigned to)"
+        Width: =210
+        X: =44
+        Y: =336
+        ZIndex: =28
+
+    fsPrev1 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varFsIx1, If(varFsIx1 <= 0, CountRows(colFoPerson), varFsIx1 - 1))
+        Size: =12
+        Text: ="<"
+        Width: =40
+        X: =260
+        Y: =336
+        ZIndex: =29
+
+    fsVal1 As label:
+        Align: =Align.Center
+        BorderColor: =If(varFsIx1 > 0, RGBA(37, 99, 235, 1), RGBA(226, 232, 240, 1))
+        BorderThickness: =1
+        Color: =If(varFsIx1 > 0, RGBA(37, 99, 235, 1), RGBA(100, 116, 139, 1))
+        Fill: =If(varFsIx1 > 0, RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        OnSelect: =Set(varFsIx1, 0)
+        Size: =11
+        Text: =If(varFsIx1 = 0, "All  (" & CountRows(colFoPerson) & " options)", Index(colFoPerson, varFsIx1).Value & "   (" & varFsIx1 & " of " & CountRows(colFoPerson) & ")")
+        Tooltip: ="Click to reset to All"
+        Width: =520
+        X: =304
+        Y: =336
+        ZIndex: =30
+
+    fsNext1 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varFsIx1, If(varFsIx1 >= CountRows(colFoPerson), 0, varFsIx1 + 1))
+        Size: =12
+        Text: =">"
+        Width: =40
+        X: =828
+        Y: =336
+        ZIndex: =31
+
+    fsName2 As label:
+        Color: =RGBA(71, 85, 105, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        Size: =11
+        Text: ="Area"
+        Width: =210
+        X: =44
+        Y: =396
+        ZIndex: =32
+
+    fsPrev2 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varFsIx2, If(varFsIx2 <= 0, CountRows(colFoArea), varFsIx2 - 1))
+        Size: =12
+        Text: ="<"
+        Width: =40
+        X: =260
+        Y: =396
+        ZIndex: =33
+
+    fsVal2 As label:
+        Align: =Align.Center
+        BorderColor: =If(varFsIx2 > 0, RGBA(37, 99, 235, 1), RGBA(226, 232, 240, 1))
+        BorderThickness: =1
+        Color: =If(varFsIx2 > 0, RGBA(37, 99, 235, 1), RGBA(100, 116, 139, 1))
+        Fill: =If(varFsIx2 > 0, RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        OnSelect: =Set(varFsIx2, 0)
+        Size: =11
+        Text: =If(varFsIx2 = 0, "All  (" & CountRows(colFoArea) & " options)", Index(colFoArea, varFsIx2).Value & "   (" & varFsIx2 & " of " & CountRows(colFoArea) & ")")
+        Tooltip: ="Click to reset to All"
+        Width: =520
+        X: =304
+        Y: =396
+        ZIndex: =34
+
+    fsNext2 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varFsIx2, If(varFsIx2 >= CountRows(colFoArea), 0, varFsIx2 + 1))
+        Size: =12
+        Text: =">"
+        Width: =40
+        X: =828
+        Y: =396
+        ZIndex: =35
+
+    fsName3 As label:
+        Color: =RGBA(71, 85, 105, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        Size: =11
+        Text: ="Support category"
+        Width: =210
+        X: =44
+        Y: =456
+        ZIndex: =36
+
+    fsPrev3 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varFsIx3, If(varFsIx3 <= 0, CountRows(colFoCat), varFsIx3 - 1))
+        Size: =12
+        Text: ="<"
+        Width: =40
+        X: =260
+        Y: =456
+        ZIndex: =37
+
+    fsVal3 As label:
+        Align: =Align.Center
+        BorderColor: =If(varFsIx3 > 0, RGBA(37, 99, 235, 1), RGBA(226, 232, 240, 1))
+        BorderThickness: =1
+        Color: =If(varFsIx3 > 0, RGBA(37, 99, 235, 1), RGBA(100, 116, 139, 1))
+        Fill: =If(varFsIx3 > 0, RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        OnSelect: =Set(varFsIx3, 0)
+        Size: =11
+        Text: =If(varFsIx3 = 0, "All  (" & CountRows(colFoCat) & " options)", Index(colFoCat, varFsIx3).Value & "   (" & varFsIx3 & " of " & CountRows(colFoCat) & ")")
+        Tooltip: ="Click to reset to All"
+        Width: =520
+        X: =304
+        Y: =456
+        ZIndex: =38
+
+    fsNext3 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varFsIx3, If(varFsIx3 >= CountRows(colFoCat), 0, varFsIx3 + 1))
+        Size: =12
+        Text: =">"
+        Width: =40
+        X: =828
+        Y: =456
+        ZIndex: =39
+
+    fsName4 As label:
+        Color: =RGBA(71, 85, 105, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        Size: =11
+        Text: ="System (LUP / DWP)"
+        Width: =210
+        X: =44
+        Y: =516
+        ZIndex: =40
+
+    fsPrev4 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varFsIx4, If(varFsIx4 <= 0, CountRows(colFoSys), varFsIx4 - 1))
+        Size: =12
+        Text: ="<"
+        Width: =40
+        X: =260
+        Y: =516
+        ZIndex: =41
+
+    fsVal4 As label:
+        Align: =Align.Center
+        BorderColor: =If(varFsIx4 > 0, RGBA(37, 99, 235, 1), RGBA(226, 232, 240, 1))
+        BorderThickness: =1
+        Color: =If(varFsIx4 > 0, RGBA(37, 99, 235, 1), RGBA(100, 116, 139, 1))
+        Fill: =If(varFsIx4 > 0, RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        OnSelect: =Set(varFsIx4, 0)
+        Size: =11
+        Text: =If(varFsIx4 = 0, "All  (" & CountRows(colFoSys) & " options)", Index(colFoSys, varFsIx4).Value & "   (" & varFsIx4 & " of " & CountRows(colFoSys) & ")")
+        Tooltip: ="Click to reset to All"
+        Width: =520
+        X: =304
+        Y: =516
+        ZIndex: =42
+
+    fsNext4 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varFsIx4, If(varFsIx4 >= CountRows(colFoSys), 0, varFsIx4 + 1))
+        Size: =12
+        Text: =">"
+        Width: =40
+        X: =828
+        Y: =516
+        ZIndex: =43
+
+    fsName5 As label:
+        Color: =RGBA(71, 85, 105, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        Size: =11
+        Text: ="Priority"
+        Width: =210
+        X: =44
+        Y: =576
+        ZIndex: =44
+
+    fsPrev5 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varFsIx5, If(varFsIx5 <= 0, CountRows(colFoPri), varFsIx5 - 1))
+        Size: =12
+        Text: ="<"
+        Width: =40
+        X: =260
+        Y: =576
+        ZIndex: =45
+
+    fsVal5 As label:
+        Align: =Align.Center
+        BorderColor: =If(varFsIx5 > 0, RGBA(37, 99, 235, 1), RGBA(226, 232, 240, 1))
+        BorderThickness: =1
+        Color: =If(varFsIx5 > 0, RGBA(37, 99, 235, 1), RGBA(100, 116, 139, 1))
+        Fill: =If(varFsIx5 > 0, RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =40
+        OnSelect: =Set(varFsIx5, 0)
+        Size: =11
+        Text: =If(varFsIx5 = 0, "All  (" & CountRows(colFoPri) & " options)", Index(colFoPri, varFsIx5).Value & "   (" & varFsIx5 & " of " & CountRows(colFoPri) & ")")
+        Tooltip: ="Click to reset to All"
+        Width: =520
+        X: =304
+        Y: =576
+        ZIndex: =46
+
+    fsNext5 As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =40
+        HoverFill: =RGBA(226, 232, 240, 1)
+        OnSelect: =Set(varFsIx5, If(varFsIx5 >= CountRows(colFoPri), 0, varFsIx5 + 1))
+        Size: =12
+        Text: =">"
+        Width: =40
+        X: =828
+        Y: =576
+        ZIndex: =47
+
+    fsHint As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        Height: =60
+        Size: =10
+        Text: ="Tip - click a value box to reset it to All. Weekly Report and Monthly Summary keep their own week / month pickers. Team & Queues always show the whole team."
+        Width: =400
+        X: =910
+        Y: =336
+        ZIndex: =48
+
+    fsBtnClear As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(203, 213, 225, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =44
+        HoverFill: =RGBA(241, 245, 249, 1)
+        OnSelect: =Set(varFsIx1, 0); Set(varFsIx2, 0); Set(varFsIx3, 0); Set(varFsIx4, 0); Set(varFsIx5, 0); Set(varDFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)); Set(varDTo, Today())
+        Size: =11
+        Text: ="Clear all"
+        Width: =160
+        X: =24
+        Y: =656
+        ZIndex: =49
+
+    fsBtnApply As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =44
+        HoverFill: =RGBA(29, 78, 216, 1)
+        OnSelect: |-
+            =Set(varFrom, varDFrom);
+            Set(varTo, varDTo);
+            Set(varRangeDays, DateDiff(varDFrom, varDTo, TimeUnit.Days));
+            Set(varFPerson, If(varFsIx1 = 0, Blank(), Index(colFoPerson, varFsIx1).Value));
+            Set(varFArea, If(varFsIx2 = 0, Blank(), Index(colFoArea, varFsIx2).Value));
+            Set(varFCat, If(varFsIx3 = 0, Blank(), Index(colFoCat, varFsIx3).Value));
+            Set(varFSys, If(varFsIx4 = 0, Blank(), Index(colFoSys, varFsIx4).Value));
+            Set(varFPri, If(varFsIx5 = 0, Blank(), Index(colFoPri, varFsIx5).Value));
+            Set(varFCount, If(varFsIx1 > 0, 1, 0) + If(varFsIx2 > 0, 1, 0) + If(varFsIx3 > 0, 1, 0) + If(varFsIx4 > 0, 1, 0) + If(varFsIx5 > 0, 1, 0) + If(varDTo <> Today() || DateDiff(varDFrom, varDTo, TimeUnit.Days) <> gblDays, 1, 0));
+            ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter('Tijuana DC Requests', Created >= varFrom && Created < DateAdd(varTo, 1, TimeUnit.Days)),
+                    "Created",
+                    SortOrder.Descending
+                )
+            );
+            ClearCollect(colTicketsAll, colTickets); RemoveIf(colTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varTicketsAt, Now());
+            If(!IsEmpty(colOpenAll), ClearCollect(colOpenTickets, colOpenAll); RemoveIf(colOpenTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)));
+            Notify("Filters applied - " & CountRows(colTickets) & " of " & CountRows(colTicketsAll) & " tickets match", NotificationType.Success);
+            Back()
+        Size: =12
+        Text: ="Apply filters"
+        Width: =200
+        X: =1142
+        Y: =656
+        ZIndex: =50
