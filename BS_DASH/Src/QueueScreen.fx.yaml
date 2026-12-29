@@ -773,7 +773,7 @@ QueueScreen As screen:
         FontWeight: =FontWeight.Bold
         Height: =40
         Size: =15
-        Text: ="#" & varQTicket.ID & "   " & varQTicket.Title
+        Text: =Char(35) & varQTicket.ID & "   " & varQTicket.Title
         Visible: =!IsBlank(varQTicket)
         Width: =800
         X: =257
