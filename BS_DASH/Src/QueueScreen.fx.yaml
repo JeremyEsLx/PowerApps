@@ -454,6 +454,9 @@ QueueScreen As screen:
             ZIndex: =1
 
         quRowHit As label:
+            DisabledColor: =RGBA(0, 0, 0, 0)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(37, 99, 235, 0.06)
             BorderThickness: =0
             Fill: =RGBA(0, 0, 0, 0)
             Height: =30

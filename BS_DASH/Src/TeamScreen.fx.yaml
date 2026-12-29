@@ -308,6 +308,8 @@ TeamScreen As screen:
         ZIndex: =13
 
         tmTile As image:
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(0, 0, 0, 0)
             Height: =160
             Image: |-
                 =With(
