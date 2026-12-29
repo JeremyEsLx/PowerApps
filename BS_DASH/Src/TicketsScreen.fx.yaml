@@ -3,6 +3,8 @@ TicketsScreen As screen:
     OnHidden: =Set(varTkSel, Blank()); Set(varTkDd, 0)
     OnVisible: |-
         =If(IsBlank(varTkStage) || varTkStage = "Done", Set(varTkStage, "Active"));
+        // varTkSearch must always exist (the search Text input sets it); empty text = no search
+        If(IsBlank(varTkSearch), Set(varTkSearch, ""));
         If(IsBlank(varTkSort), Set(varTkSort, "new"));
         Set(varTkDd, 0);
         Set(varTkQuick, !IsEmpty(colOpenAll) && !IsEmpty(colTicketsAll) && !IsEmpty(colTeam));
@@ -285,8 +287,18 @@ TicketsScreen As screen:
             );
             // A ticket number that is not loaded (older than the date range) is fetched straight from SharePoint and opened
             If(
-                !IsBlank(varTkSearch) && IsEmpty(colTkView) && IsNumeric(Substitute(varTkSearch, Char(35), "")),
-                Set(varTkSel, LookUp('Tijuana DC Requests', ID = Value(Substitute(varTkSearch, Char(35), ""))))
+                !IsBlank(varTkSearch) && IsEmpty(colTkView) && !IsError(Value(Substitute(varTkSearch, Char(35), ""))),
+                Collect(
+                    colTkView,
+                    AddColumns(
+                        Filter('Tijuana DC Requests', ID = Value(Substitute(varTkSearch, Char(35), ""))),
+                        Grp, "Done",
+                        Days, DateDiff(Created, Coalesce('Closure Date & Time', Now()), TimeUnit.Days),
+                        Stg, "Done",
+                        PR, Switch(Priority.Value, "Critical", 1, "High", 2, "Medium", 3, 4)
+                    )
+                );
+                If(!IsEmpty(colTkView), Set(varTkSel, First(colTkView)))
             );
             Set(varTkPage, 1)
         Text: ="Refresh"
