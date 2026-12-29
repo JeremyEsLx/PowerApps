@@ -667,153 +667,14 @@ QueueScreen As screen:
         Y: =660
         ZIndex: =40
 
-    quShade As label:
-        Fill: =RGBA(15, 23, 42, 0.45)
-        Height: =768
-        OnSelect: =Set(varQTicket, Blank())
-        Text: =""
-        Visible: =!IsBlank(varQTicket)
-        Width: =1366
-        X: =0
-        Y: =0
-        ZIndex: =161
 
-    quPanel As label:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =620
-        Text: =""
-        Visible: =!IsBlank(varQTicket)
-        Width: =900
-        X: =233
-        Y: =80
-        ZIndex: =162
 
-    quPanelTitle As label:
-        Color: =RGBA(15, 23, 42, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =40
-        Size: =15
-        Text: =Char(35) & varQTicket.ID & "   " & varQTicket.Title
-        Visible: =!IsBlank(varQTicket)
-        Width: =800
-        X: =257
-        Y: =96
-        ZIndex: =163
 
-    quPanelX As label:
-        Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
-        Fill: =RGBA(0, 0, 0, 0)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =40
-        HoverFill: =RGBA(241, 245, 249, 1)
-        OnSelect: =Set(varQTicket, Blank())
-        Size: =14
-        Text: ="X"
-        Visible: =!IsBlank(varQTicket)
-        Width: =40
-        X: =1081
-        Y: =92
-        ZIndex: =164
 
-    quPanelFields As label:
-        Color: =RGBA(30, 41, 59, 1)
-        Font: =App.Theme.Font
-        Height: =470
-        LineHeight: =1.6
-        Size: =11
-        Text: |-
-            ="Status:  " & varQTicket.Status.Value & Char(10) &
-            "Priority:  " & Coalesce(varQTicket.Priority.Value, "-") & Char(10) &
-            "Area:  " & Coalesce(varQTicket.Area.Value, "-") & Char(10) &
-            "Support category:  " & Coalesce(varQTicket.'Support Category'.Value, "-") & Char(10) &
-            "System:  " & Coalesce(varQTicket.System.Value, "-") & Char(10) &
-            "Assigned to:  " & Coalesce(varQTicket.'Assigned to'.DisplayName, "Unassigned") & Char(10) &
-            "Created:  " & Text(varQTicket.Created, "mm/dd/yyyy hh:mm AM/PM") & Char(10) &
-            "Closed:  " & If(IsBlank(varQTicket.'Closure Date & Time'), "Still open", Text(varQTicket.'Closure Date & Time', "mm/dd/yyyy hh:mm AM/PM")) & Char(10) &
-            "Age:  " & DateDiff(varQTicket.Created, Coalesce(varQTicket.'Closure Date & Time', Now()), TimeUnit.Days) & " days" & Char(10) &
-            "Qty affected pieces:  " & Coalesce(Text(varQTicket.'Qty affected pieces'), "-") & Char(10) &
-            "Last modified:  " & Text(varQTicket.Modified, "mm/dd/yyyy hh:mm AM/PM")
-        VerticalAlign: =VerticalAlign.Top
-        Visible: =!IsBlank(varQTicket)
-        Width: =400
-        X: =257
-        Y: =148
-        ZIndex: =165
 
-    quPanelDescHdr As label:
-        Color: =RGBA(100, 116, 139, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =24
-        Size: =10
-        Text: ="DESCRIPTION AND COMMENTS"
-        Visible: =!IsBlank(varQTicket)
-        Width: =440
-        X: =677
-        Y: =148
-        ZIndex: =166
 
-    quPanelDesc As label:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
-        Fill: =RGBA(248, 250, 252, 1)
-        Font: =App.Theme.Font
-        Height: =440
-        Overflow: =Overflow.Scroll
-        Size: =10
-        Text: |-
-            ="DESCRIPTION" & Char(10) & Coalesce(PlainText(varQTicket.'Description of Issue'), "-") &
-            If(IsBlank(varQTicket.'Other Error description'), "", Char(10) & Char(10) & "OTHER ERROR DESCRIPTION" & Char(10) & varQTicket.'Other Error description') &
-            Char(10) & Char(10) & "COMMENTS" & Char(10) & Coalesce(PlainText(varQTicket.Comments), "No comments yet") &
-            If(IsBlank(varQTicket.'Closure Notes'), "", Char(10) & Char(10) & "CLOSURE NOTES" & Char(10) & varQTicket.'Closure Notes')
-        VerticalAlign: =VerticalAlign.Top
-        Visible: =!IsBlank(varQTicket)
-        Width: =440
-        X: =677
-        Y: =176
-        ZIndex: =167
 
-    quPanelOpen As label:
-        Align: =Align.Center
-        Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(37, 99, 235, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =44
-        HoverFill: =RGBA(29, 78, 216, 1)
-        OnSelect: =Launch(varQTicket.'Link to item')
-        Size: =11
-        Text: ="Open in SharePoint"
-        Visible: =!IsBlank(varQTicket)
-        Width: =220
-        X: =257
-        Y: =636
-        ZIndex: =168
 
-    quPanelClose As label:
-        Align: =Align.Center
-        BorderColor: =RGBA(203, 213, 225, 1)
-        BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
-        Fill: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =44
-        HoverFill: =RGBA(241, 245, 249, 1)
-        OnSelect: =Set(varQTicket, Blank())
-        Size: =11
-        Text: ="Close"
-        Visible: =!IsBlank(varQTicket)
-        Width: =140
-        X: =489
-        Y: =636
-        ZIndex: =169
 
     quSkel As image:
         Height: =480
@@ -824,3 +685,192 @@ QueueScreen As screen:
         X: =24
         Y: =224
         ZIndex: =95
+
+    quShade As label:
+        Fill: =RGBA(15, 23, 42, 0.5)
+        Height: =768
+        OnSelect: =Set(varQTicket, Blank())
+        Text: =""
+        Visible: =!IsBlank(varQTicket)
+        Width: =1366
+        X: =0
+        Y: =0
+        ZIndex: =161
+
+    quPanel As image:
+        Height: =720
+        Image: |-
+            =If(IsBlank(varQTicket), "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E", "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 920 720'><defs><filter id='m' x='-5%' y='-5%' width='110%' height='112%'><feDropShadow dx='0' dy='10' stdDeviation='14' flood-color='rgb(15,23,42)' flood-opacity='0.22'/></filter><clipPath id='c'><rect x='10' y='6' width='900' height='700' rx='18'/></clipPath></defs><rect x='10' y='6' width='900' height='700' rx='18' fill='white' filter='url(#m)'/><g clip-path='url(#c)'><rect x='10' y='6' width='900' height='6' fill='rgb(" & With({sv: varQTicket.Status.Value}, Switch(sv, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105")) & ")'/><rect x='10' y='648' width='900' height='58' fill='rgb(248,250,252)'/><rect x='10' y='648' width='900' height='1' fill='rgb(226,232,240)'/></g></svg>"))
+        Visible: =!IsBlank(varQTicket)
+        Width: =920
+        X: =223
+        Y: =18
+        ZIndex: =162
+
+    quPnlHead As htmlViewer:
+        Height: =120
+        HtmlText: |-
+            =If(IsBlank(varQTicket), "", With({s: varQTicket, sc: With({sv: varQTicket.Status.Value}, Switch(sv, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105")), pc: Switch(varQTicket.Priority.Value, "Critical", "220,38,38", "High", "217,119,6", "Medium", "37,99,235", "100,116,139"), od: DateDiff(varQTicket.Created, Coalesce(varQTicket.'Closure Date & Time', Now()), TimeUnit.Days)},
+            "<div style='font-family:Segoe UI,sans-serif'>" &
+            "<div>" &
+            "<span style='font-size:12px;font-weight:700;color:rgb(51,65,85);background:rgb(241,245,249);padding:3px 10px;border-radius:12px;margin-right:6px'>" & Char(35) & s.ID & "</span>" &
+            "<span style='font-size:12px;font-weight:600;color:rgb(" & sc & ");background:rgba(" & sc & ",0.12);padding:3px 10px;border-radius:12px;margin-right:6px'>" & UniChar(9679) & " " & Substitute(Substitute(Substitute(Coalesce(s.Status.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</span>" &
+            "<span style='font-size:12px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.12);padding:3px 10px;border-radius:12px;margin-right:6px'>" & Coalesce(s.Priority.Value, "No priority") & " priority</span>" &
+            "<span style='font-size:12px;font-weight:600;color:rgb(" & If(IsBlank(s.'Closure Date & Time'), If(od > 14, "185,28,28", od > 7, "180,83,9", "71,85,105"), "21,128,61") & ");background:rgb(" & If(IsBlank(s.'Closure Date & Time'), If(od > 14, "254,226,226", od > 7, "254,243,199", "241,245,249"), "220,252,231") & ");padding:3px 10px;border-radius:12px'>" & od & If(IsBlank(s.'Closure Date & Time'), " days open", " days to close") & "</span>" &
+            "</div>" &
+            "<div style='font-size:19px;font-weight:700;color:rgb(15,23,42);line-height:25px;margin-top:10px;max-height:50px;overflow:hidden'>" & Substitute(Substitute(Substitute(Coalesce(s.Title, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</div>" &
+            "<div style='font-size:11.5px;color:rgb(100,116,139);margin-top:6px'>Opened " & Text(s.Created, "mm/dd/yyyy hh:mm AM/PM") & " by <b style='color:rgb(51,65,85)'>" & Substitute(Substitute(Substitute(Coalesce(s.'Created By'.DisplayName, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</b>   " & UniChar(183) & "   Last modified " & Text(s.Modified, "mm/dd/yyyy hh:mm AM/PM") & " by <b style='color:rgb(51,65,85)'>" & Substitute(Substitute(Substitute(Coalesce(s.'Modified By'.DisplayName, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</b></div>" &
+            "</div>"))
+        PaddingBottom: =0
+        PaddingLeft: =0
+        PaddingRight: =0
+        PaddingTop: =0
+        Visible: =!IsBlank(varQTicket)
+        Width: =790
+        X: =257
+        Y: =44
+        ZIndex: =163
+
+    quPnlX As modernIcon:
+        Height: =28
+        Icon: ="Dismiss"
+        IconColor: =RGBA(100, 116, 139, 1)
+        OnSelect: =Set(varQTicket, Blank())
+        Visible: =!IsBlank(varQTicket)
+        Width: =28
+        X: =1089
+        Y: =40
+        ZIndex: =164
+
+    quPnlTrack As htmlViewer:
+        Height: =56
+        HtmlText: |-
+            =If(IsBlank(varQTicket), "", With({s: varQTicket, sc: With({sv: varQTicket.Status.Value}, Switch(sv, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"))},
+            With({dn: s.Status.Value = "Resolved" || s.Status.Value = "Closed", asg: !IsBlank(s.'Assigned to'.DisplayName)},
+            With({wk: dn || (asg && s.Status.Value <> "Open")},
+            With({cur: If(!asg && !dn, 2, !wk, 3, !dn, 3, 5)},
+            "<table style='width:100%;border-collapse:separate;border-spacing:8px 0;font-family:Segoe UI,sans-serif;table-layout:fixed'><tr>" &
+            Concat(
+                Table(
+                    {n: 1, t: "Opened", d: Text(s.Created, "mm/dd/yyyy")},
+                    {n: 2, t: "Assigned", d: If(asg, Substitute(Substitute(Substitute(Coalesce(s.'Assigned to'.DisplayName, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "Waiting for someone")},
+                    {n: 3, t: If(dn, "Worked on", "In progress"), d: If(dn || wk, Substitute(Substitute(Substitute(Coalesce(s.Status.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "Not started")},
+                    {n: 4, t: If(dn, "Resolved", "Resolution"), d: If(dn, Coalesce(Text(s.'Closure Date & Time', "mm/dd/yyyy"), s.Status.Value), "Still open")}
+                ),
+                With({c: If(n < cur, "22,163,74", n = cur, sc, "203,213,225")},
+                "<td style='border-top:4px solid rgb(" & c & ");padding-top:8px;vertical-align:top'>" &
+                "<div style='font-size:11px;font-weight:700;color:rgb(" & If(n <= cur, c, "148,163,184") & ")'>" & If(n < cur, UniChar(10003) & " ", "") & t & "</div>" &
+                "<div style='font-size:11.5px;color:rgb(51,65,85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & d & "</div></td>")
+            ) &
+            "</tr></table>")))))
+        PaddingBottom: =0
+        PaddingLeft: =0
+        PaddingRight: =0
+        PaddingTop: =0
+        Visible: =!IsBlank(varQTicket)
+        Width: =868
+        X: =249
+        Y: =172
+        ZIndex: =165
+
+    quPnlFacts As htmlViewer:
+        Height: =164
+        HtmlText: |-
+            =If(IsBlank(varQTicket), "", With({s: varQTicket},
+            "<table style='width:100%;border-collapse:separate;border-spacing:8px 8px;table-layout:fixed;font-family:Segoe UI,sans-serif'>" &
+            "<tr>" & "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>AREA</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(s.Area.Value) || s.Area.Value = "", "-", Substitute(Substitute(Substitute(Coalesce(s.Area.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>SUPPORT CATEGORY</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(s.'Support Category'.Value) || s.'Support Category'.Value = "", "-", Substitute(Substitute(Substitute(Coalesce(s.'Support Category'.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>SYSTEM</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(s.System.Value) || s.System.Value = "", "-", Substitute(Substitute(Substitute(Coalesce(s.System.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>ASSIGNED TO</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Coalesce(s.'Assigned to'.DisplayName, "Unassigned")) || Coalesce(s.'Assigned to'.DisplayName, "Unassigned") = "", "-", Substitute(Substitute(Substitute(Coalesce(Coalesce(s.'Assigned to'.DisplayName, "Unassigned"), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" & "</tr>" &
+            "<tr>" & "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>WORKED BY</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Concat(s.'Worked by (TIJ Support only)', DisplayName, ", ")) || Concat(s.'Worked by (TIJ Support only)', DisplayName, ", ") = "", "-", Substitute(Substitute(Substitute(Coalesce(Concat(s.'Worked by (TIJ Support only)', DisplayName, ", "), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>SUPPORT TEAM</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Concat(s.'Support Team Involved', Value, ", ")) || Concat(s.'Support Team Involved', Value, ", ") = "", "-", Substitute(Substitute(Substitute(Coalesce(Concat(s.'Support Team Involved', Value, ", "), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>RESOLUTION TYPE</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(s.'Resolution Type'.Value) || s.'Resolution Type'.Value = "", "-", Substitute(Substitute(Substitute(Coalesce(s.'Resolution Type'.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>CLOSED</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(If(IsBlank(s.'Closure Date & Time'), "Still open", Text(s.'Closure Date & Time', "mm/dd/yyyy hh:mm AM/PM"))) || If(IsBlank(s.'Closure Date & Time'), "Still open", Text(s.'Closure Date & Time', "mm/dd/yyyy hh:mm AM/PM")) = "", "-", Substitute(Substitute(Substitute(Coalesce(If(IsBlank(s.'Closure Date & Time'), "Still open", Text(s.'Closure Date & Time', "mm/dd/yyyy hh:mm AM/PM")), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" & "</tr>" &
+            "<tr>" & "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>QTY AFFECTED PIECES</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Text(s.'Qty affected pieces')) || Text(s.'Qty affected pieces') = "", "-", Substitute(Substitute(Substitute(Coalesce(Text(s.'Qty affected pieces'), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>TIME LOST (HOURS)</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Text(s.'Time Lost in Hours (For Critical Tickets)')) || Text(s.'Time Lost in Hours (For Critical Tickets)') = "", "-", Substitute(Substitute(Substitute(Coalesce(Text(s.'Time Lost in Hours (For Critical Tickets)'), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>CREATED</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Text(s.Created, "mm/dd/yyyy hh:mm AM/PM")) || Text(s.Created, "mm/dd/yyyy hh:mm AM/PM") = "", "-", Substitute(Substitute(Substitute(Coalesce(Text(s.Created, "mm/dd/yyyy hh:mm AM/PM"), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>CREATED BY</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(s.'Created By'.DisplayName) || s.'Created By'.DisplayName = "", "-", Substitute(Substitute(Substitute(Coalesce(s.'Created By'.DisplayName, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" & "</tr>" &
+            "</table>"))
+        PaddingBottom: =0
+        PaddingLeft: =0
+        PaddingRight: =0
+        PaddingTop: =0
+        Visible: =!IsBlank(varQTicket)
+        Width: =868
+        X: =249
+        Y: =236
+        ZIndex: =166
+
+    quPnlDescHdr As label:
+        Color: =RGBA(100, 116, 139, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =22
+        Size: =9
+        Text: ="DESCRIPTION AND COMMENTS"
+        Visible: =!IsBlank(varQTicket)
+        Width: =600
+        X: =257
+        Y: =404
+        ZIndex: =167
+
+    quPnlBody As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Height: =220
+        LineHeight: =1.45
+        Overflow: =Overflow.Scroll
+        PaddingBottom: =12
+        PaddingLeft: =16
+        PaddingRight: =16
+        PaddingTop: =12
+        Size: =10.5
+        Text: |-
+            =If(IsBlank(varQTicket), "", "DESCRIPTION" & Char(10) & Coalesce(PlainText(varQTicket.'Description of Issue'), "-") &
+            If(IsBlank(varQTicket.'Other Error description'), "", Char(10) & Char(10) & "OTHER ERROR DESCRIPTION" & Char(10) & varQTicket.'Other Error description') &
+            Char(10) & Char(10) & "COMMENTS" & Char(10) & Coalesce(PlainText(varQTicket.Comments), "No comments yet") &
+            If(IsBlank(varQTicket.'Closure Notes'), "", Char(10) & Char(10) & "CLOSURE NOTES" & Char(10) & varQTicket.'Closure Notes'))
+        VerticalAlign: =VerticalAlign.Top
+        Visible: =!IsBlank(varQTicket)
+        Width: =852
+        X: =257
+        Y: =428
+        ZIndex: =168
+
+    quPnlOpen As modernButton:
+        Appearance: =ButtonAppearance.Primary
+        Height: =38
+        Icon: ="Open"
+        OnSelect: =Launch(varQTicket.'Link to item')
+        Radius: =10
+        Text: ="Open in SharePoint"
+        Visible: =!IsBlank(varQTicket)
+        Width: =190
+        X: =257
+        Y: =676
+        ZIndex: =169
+
+    quPnlClose As modernButton:
+        Appearance: =ButtonAppearance.Secondary
+        Height: =38
+        OnSelect: =Set(varQTicket, Blank())
+        Radius: =10
+        Text: ="Close"
+        Visible: =!IsBlank(varQTicket)
+        Width: =110
+        X: =457
+        Y: =676
+        ZIndex: =170
+
+    quPnlNote As label:
+        Align: =Align.Right
+        Color: =RGBA(148, 163, 184, 1)
+        Height: =38
+        Size: =9
+        Text: ="Shown exactly as saved in SharePoint. To reply or change it, open the ticket in SharePoint."
+        Visible: =!IsBlank(varQTicket)
+        Width: =529
+        X: =580
+        Y: =676
+        ZIndex: =171

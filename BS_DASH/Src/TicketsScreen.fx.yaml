@@ -1289,7 +1289,7 @@ TicketsScreen As screen:
         ZIndex: =82
 
     tkShade As label:
-        Fill: =RGBA(15, 23, 42, 0.45)
+        Fill: =RGBA(15, 23, 42, 0.5)
         Height: =768
         OnSelect: =Set(varTkSel, Blank())
         Text: =""
@@ -1299,176 +1299,180 @@ TicketsScreen As screen:
         Y: =0
         ZIndex: =106
 
-    tkPanel As label:
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =688
-        Text: =""
+    tkPanel As image:
+        Height: =720
+        Image: |-
+            =If(IsBlank(varTkSel), "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E", "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 920 720'><defs><filter id='m' x='-5%' y='-5%' width='110%' height='112%'><feDropShadow dx='0' dy='10' stdDeviation='14' flood-color='rgb(15,23,42)' flood-opacity='0.22'/></filter><clipPath id='c'><rect x='10' y='6' width='900' height='700' rx='18'/></clipPath></defs><rect x='10' y='6' width='900' height='700' rx='18' fill='white' filter='url(#m)'/><g clip-path='url(#c)'><rect x='10' y='6' width='900' height='6' fill='rgb(" & With({sv: varTkSel.Status.Value}, Switch(sv, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105")) & ")'/><rect x='10' y='648' width='900' height='58' fill='rgb(248,250,252)'/><rect x='10' y='648' width='900' height='1' fill='rgb(226,232,240)'/></g></svg>"))
         Visible: =!IsBlank(varTkSel)
-        Width: =1000
-        X: =183
-        Y: =40
+        Width: =920
+        X: =223
+        Y: =18
         ZIndex: =107
 
-    tkPnlHead As label:
-        Color: =RGBA(100, 116, 139, 1)
-        Font: =App.Theme.Font
-        Height: =22
-        Size: =10
-        Text: ="Ticket " & Char(35) & varTkSel.ID & "   |   opened " & Text(varTkSel.Created, "mm/dd/yyyy hh:mm AM/PM") & " by " & Coalesce(varTkSel.'Created By'.DisplayName, "-")
+    tkPnlHead As htmlViewer:
+        Height: =120
+        HtmlText: |-
+            =If(IsBlank(varTkSel), "", With({s: varTkSel, sc: With({sv: varTkSel.Status.Value}, Switch(sv, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105")), pc: Switch(varTkSel.Priority.Value, "Critical", "220,38,38", "High", "217,119,6", "Medium", "37,99,235", "100,116,139"), od: DateDiff(varTkSel.Created, Coalesce(varTkSel.'Closure Date & Time', Now()), TimeUnit.Days)},
+            "<div style='font-family:Segoe UI,sans-serif'>" &
+            "<div>" &
+            "<span style='font-size:12px;font-weight:700;color:rgb(51,65,85);background:rgb(241,245,249);padding:3px 10px;border-radius:12px;margin-right:6px'>" & Char(35) & s.ID & "</span>" &
+            "<span style='font-size:12px;font-weight:600;color:rgb(" & sc & ");background:rgba(" & sc & ",0.12);padding:3px 10px;border-radius:12px;margin-right:6px'>" & UniChar(9679) & " " & Substitute(Substitute(Substitute(Coalesce(s.Status.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</span>" &
+            "<span style='font-size:12px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.12);padding:3px 10px;border-radius:12px;margin-right:6px'>" & Coalesce(s.Priority.Value, "No priority") & " priority</span>" &
+            "<span style='font-size:12px;font-weight:600;color:rgb(" & If(IsBlank(s.'Closure Date & Time'), If(od > 14, "185,28,28", od > 7, "180,83,9", "71,85,105"), "21,128,61") & ");background:rgb(" & If(IsBlank(s.'Closure Date & Time'), If(od > 14, "254,226,226", od > 7, "254,243,199", "241,245,249"), "220,252,231") & ");padding:3px 10px;border-radius:12px'>" & od & If(IsBlank(s.'Closure Date & Time'), " days open", " days to close") & "</span>" &
+            "</div>" &
+            "<div style='font-size:19px;font-weight:700;color:rgb(15,23,42);line-height:25px;margin-top:10px;max-height:50px;overflow:hidden'>" & Substitute(Substitute(Substitute(Coalesce(s.Title, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</div>" &
+            "<div style='font-size:11.5px;color:rgb(100,116,139);margin-top:6px'>Opened " & Text(s.Created, "mm/dd/yyyy hh:mm AM/PM") & " by <b style='color:rgb(51,65,85)'>" & Substitute(Substitute(Substitute(Coalesce(s.'Created By'.DisplayName, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</b>   " & UniChar(183) & "   Last modified " & Text(s.Modified, "mm/dd/yyyy hh:mm AM/PM") & " by <b style='color:rgb(51,65,85)'>" & Substitute(Substitute(Substitute(Coalesce(s.'Modified By'.DisplayName, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</b></div>" &
+            "</div>"))
+        PaddingBottom: =0
+        PaddingLeft: =0
+        PaddingRight: =0
+        PaddingTop: =0
         Visible: =!IsBlank(varTkSel)
-        Width: =880
-        X: =207
-        Y: =56
+        Width: =790
+        X: =257
+        Y: =44
         ZIndex: =108
 
-    tkPnlTitle As label:
-        Color: =RGBA(15, 23, 42, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =52
-        Size: =15
-        Text: =varTkSel.Title
-        VerticalAlign: =VerticalAlign.Top
+    tkPnlX As modernIcon:
+        Height: =28
+        Icon: ="Dismiss"
+        IconColor: =RGBA(100, 116, 139, 1)
+        OnSelect: =Set(varTkSel, Blank())
         Visible: =!IsBlank(varTkSel)
-        Width: =900
-        X: =207
-        Y: =78
+        Width: =28
+        X: =1089
+        Y: =40
         ZIndex: =109
 
-    tkPnlX As label:
-        Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
-        Fill: =RGBA(0, 0, 0, 0)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =40
-        HoverFill: =RGBA(241, 245, 249, 1)
-        OnSelect: =Set(varTkSel, Blank())
-        Size: =14
-        Text: ="X"
-        Tooltip: ="Close"
+    tkPnlTrack As htmlViewer:
+        Height: =56
+        HtmlText: |-
+            =If(IsBlank(varTkSel), "", With({s: varTkSel, sc: With({sv: varTkSel.Status.Value}, Switch(sv, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"))},
+            With({dn: s.Status.Value = "Resolved" || s.Status.Value = "Closed", asg: !IsBlank(s.'Assigned to'.DisplayName)},
+            With({wk: dn || (asg && s.Status.Value <> "Open")},
+            With({cur: If(!asg && !dn, 2, !wk, 3, !dn, 3, 5)},
+            "<table style='width:100%;border-collapse:separate;border-spacing:8px 0;font-family:Segoe UI,sans-serif;table-layout:fixed'><tr>" &
+            Concat(
+                Table(
+                    {n: 1, t: "Opened", d: Text(s.Created, "mm/dd/yyyy")},
+                    {n: 2, t: "Assigned", d: If(asg, Substitute(Substitute(Substitute(Coalesce(s.'Assigned to'.DisplayName, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "Waiting for someone")},
+                    {n: 3, t: If(dn, "Worked on", "In progress"), d: If(dn || wk, Substitute(Substitute(Substitute(Coalesce(s.Status.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "Not started")},
+                    {n: 4, t: If(dn, "Resolved", "Resolution"), d: If(dn, Coalesce(Text(s.'Closure Date & Time', "mm/dd/yyyy"), s.Status.Value), "Still open")}
+                ),
+                With({c: If(n < cur, "22,163,74", n = cur, sc, "203,213,225")},
+                "<td style='border-top:4px solid rgb(" & c & ");padding-top:8px;vertical-align:top'>" &
+                "<div style='font-size:11px;font-weight:700;color:rgb(" & If(n <= cur, c, "148,163,184") & ")'>" & If(n < cur, UniChar(10003) & " ", "") & t & "</div>" &
+                "<div style='font-size:11.5px;color:rgb(51,65,85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & d & "</div></td>")
+            ) &
+            "</tr></table>")))))
+        PaddingBottom: =0
+        PaddingLeft: =0
+        PaddingRight: =0
+        PaddingTop: =0
         Visible: =!IsBlank(varTkSel)
-        Width: =40
-        X: =1131
-        Y: =52
+        Width: =868
+        X: =249
+        Y: =172
         ZIndex: =110
 
-    tkPnlFields As image:
-        Height: =456
-        Image: |-
-            =If(
-                IsBlank(varTkSel),
-                "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E",
-                With(
-                    {s: varTkSel},
-                    "data:image/svg+xml;utf8," &
-                    EncodeUrl(
-                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 456'><g font-family='Segoe UI'>" &
-                        Concat(
-                            Table(
-                                {i: 1, k: "Status", v: s.Status.Value},
-                                {i: 2, k: "Priority", v: s.Priority.Value},
-                                {i: 3, k: "Area", v: s.Area.Value},
-                                {i: 4, k: "Support category", v: s.'Support Category'.Value},
-                                {i: 5, k: "System", v: s.System.Value},
-                                {i: 6, k: "Assigned to", v: Coalesce(s.'Assigned to'.DisplayName, "Unassigned")},
-                                {i: 7, k: "Worked by", v: Concat(s.'Worked by (TIJ Support only)', DisplayName, ", ")},
-                                {i: 8, k: "Support team involved", v: Concat(s.'Support Team Involved', Value, ", ")},
-                                {i: 9, k: "Created by", v: s.'Created By'.DisplayName},
-                                {i: 10, k: "Created", v: Text(s.Created, "mm/dd/yyyy hh:mm AM/PM")},
-                                {i: 11, k: "Last modified", v: Text(s.Modified, "mm/dd/yyyy hh:mm AM/PM") & " by " & s.'Modified By'.DisplayName},
-                                {i: 12, k: "Closed", v: If(IsBlank(s.'Closure Date & Time'), "Still open", Text(s.'Closure Date & Time', "mm/dd/yyyy hh:mm AM/PM"))},
-                                {i: 13, k: "Age", v: DateDiff(s.Created, Coalesce(s.'Closure Date & Time', Now()), TimeUnit.Days) & If(IsBlank(s.'Closure Date & Time'), " days open", " days to close")},
-                                {i: 14, k: "Resolution type", v: s.'Resolution Type'.Value},
-                                {i: 15, k: "Qty affected pieces", v: Text(s.'Qty affected pieces')},
-                                {i: 16, k: "Time lost (hours)", v: Text(s.'Time Lost in Hours (For Critical Tickets)')}
-                            ),
-                            "<rect x='0' y='" & ((i - 1) * 28) & "' width='440' height='28' fill='" & If(Mod(i, 2) = 1, "rgb(248,250,252)", "white") & "'/>" &
-                            "<text x='10' y='" & (i * 28 - 9) & "' font-size='11' fill='rgb(100,116,139)'>" & k & "</text>" &
-                            "<text x='160' y='" & (i * 28 - 9) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & Left(Substitute(Substitute(Substitute(Coalesce(v, "-"), "&", "and"), "<", " "), ">", " "), 40) & "</text>"
-                        ) &
-                        "</g></svg>"
-                    )
-                )
-            )
+    tkPnlFacts As htmlViewer:
+        Height: =164
+        HtmlText: |-
+            =If(IsBlank(varTkSel), "", With({s: varTkSel},
+            "<table style='width:100%;border-collapse:separate;border-spacing:8px 8px;table-layout:fixed;font-family:Segoe UI,sans-serif'>" &
+            "<tr>" & "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>AREA</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(s.Area.Value) || s.Area.Value = "", "-", Substitute(Substitute(Substitute(Coalesce(s.Area.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>SUPPORT CATEGORY</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(s.'Support Category'.Value) || s.'Support Category'.Value = "", "-", Substitute(Substitute(Substitute(Coalesce(s.'Support Category'.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>SYSTEM</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(s.System.Value) || s.System.Value = "", "-", Substitute(Substitute(Substitute(Coalesce(s.System.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>ASSIGNED TO</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Coalesce(s.'Assigned to'.DisplayName, "Unassigned")) || Coalesce(s.'Assigned to'.DisplayName, "Unassigned") = "", "-", Substitute(Substitute(Substitute(Coalesce(Coalesce(s.'Assigned to'.DisplayName, "Unassigned"), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" & "</tr>" &
+            "<tr>" & "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>WORKED BY</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Concat(s.'Worked by (TIJ Support only)', DisplayName, ", ")) || Concat(s.'Worked by (TIJ Support only)', DisplayName, ", ") = "", "-", Substitute(Substitute(Substitute(Coalesce(Concat(s.'Worked by (TIJ Support only)', DisplayName, ", "), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>SUPPORT TEAM</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Concat(s.'Support Team Involved', Value, ", ")) || Concat(s.'Support Team Involved', Value, ", ") = "", "-", Substitute(Substitute(Substitute(Coalesce(Concat(s.'Support Team Involved', Value, ", "), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>RESOLUTION TYPE</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(s.'Resolution Type'.Value) || s.'Resolution Type'.Value = "", "-", Substitute(Substitute(Substitute(Coalesce(s.'Resolution Type'.Value, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>CLOSED</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(If(IsBlank(s.'Closure Date & Time'), "Still open", Text(s.'Closure Date & Time', "mm/dd/yyyy hh:mm AM/PM"))) || If(IsBlank(s.'Closure Date & Time'), "Still open", Text(s.'Closure Date & Time', "mm/dd/yyyy hh:mm AM/PM")) = "", "-", Substitute(Substitute(Substitute(Coalesce(If(IsBlank(s.'Closure Date & Time'), "Still open", Text(s.'Closure Date & Time', "mm/dd/yyyy hh:mm AM/PM")), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" & "</tr>" &
+            "<tr>" & "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>QTY AFFECTED PIECES</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Text(s.'Qty affected pieces')) || Text(s.'Qty affected pieces') = "", "-", Substitute(Substitute(Substitute(Coalesce(Text(s.'Qty affected pieces'), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>TIME LOST (HOURS)</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Text(s.'Time Lost in Hours (For Critical Tickets)')) || Text(s.'Time Lost in Hours (For Critical Tickets)') = "", "-", Substitute(Substitute(Substitute(Coalesce(Text(s.'Time Lost in Hours (For Critical Tickets)'), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>CREATED</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(Text(s.Created, "mm/dd/yyyy hh:mm AM/PM")) || Text(s.Created, "mm/dd/yyyy hh:mm AM/PM") = "", "-", Substitute(Substitute(Substitute(Coalesce(Text(s.Created, "mm/dd/yyyy hh:mm AM/PM"), "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" &
+            "<td style='background:rgb(248,250,252);border:1px solid rgb(241,245,249);border-radius:10px;padding:7px 11px'><div style='font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:rgb(100,116,139)'>CREATED BY</div><div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(s.'Created By'.DisplayName) || s.'Created By'.DisplayName = "", "-", Substitute(Substitute(Substitute(Coalesce(s.'Created By'.DisplayName, "-"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></td>" & "</tr>" &
+            "</table>"))
+        PaddingBottom: =0
+        PaddingLeft: =0
+        PaddingRight: =0
+        PaddingTop: =0
         Visible: =!IsBlank(varTkSel)
-        Width: =440
-        X: =207
-        Y: =140
+        Width: =868
+        X: =249
+        Y: =236
         ZIndex: =111
+
+    tkPnlDescHdr As label:
+        Color: =RGBA(100, 116, 139, 1)
+        FontWeight: =FontWeight.Bold
+        Height: =22
+        Size: =9
+        Text: ="DESCRIPTION AND COMMENTS"
+        Visible: =!IsBlank(varTkSel)
+        Width: =600
+        X: =257
+        Y: =404
+        ZIndex: =112
 
     tkPnlBody As label:
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
         Color: =RGBA(30, 41, 59, 1)
         Fill: =RGBA(248, 250, 252, 1)
-        Font: =App.Theme.Font
-        Height: =508
-        LineHeight: =1.4
+        Height: =220
+        LineHeight: =1.45
         Overflow: =Overflow.Scroll
-        PaddingLeft: =14
-        PaddingRight: =14
+        PaddingBottom: =12
+        PaddingLeft: =16
+        PaddingRight: =16
         PaddingTop: =12
-        Size: =10
+        Size: =10.5
         Text: |-
-            ="DESCRIPTION" & Char(10) & Coalesce(PlainText(varTkSel.'Description of Issue'), "-") &
+            =If(IsBlank(varTkSel), "", "DESCRIPTION" & Char(10) & Coalesce(PlainText(varTkSel.'Description of Issue'), "-") &
             If(IsBlank(varTkSel.'Other Error description'), "", Char(10) & Char(10) & "OTHER ERROR DESCRIPTION" & Char(10) & varTkSel.'Other Error description') &
             Char(10) & Char(10) & "COMMENTS" & Char(10) & Coalesce(PlainText(varTkSel.Comments), "No comments yet") &
-            If(IsBlank(varTkSel.'Closure Notes'), "", Char(10) & Char(10) & "CLOSURE NOTES" & Char(10) & varTkSel.'Closure Notes')
+            If(IsBlank(varTkSel.'Closure Notes'), "", Char(10) & Char(10) & "CLOSURE NOTES" & Char(10) & varTkSel.'Closure Notes'))
         VerticalAlign: =VerticalAlign.Top
         Visible: =!IsBlank(varTkSel)
-        Width: =488
-        X: =671
-        Y: =140
-        ZIndex: =112
-
-    tkPnlOpen As label:
-        Align: =Align.Center
-        Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(37, 99, 235, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =40
-        HoverFill: =RGBA(29, 78, 216, 1)
-        OnSelect: =Launch(varTkSel.'Link to item')
-        Size: =11
-        Text: ="Open in SharePoint"
-        Visible: =!IsBlank(varTkSel)
-        Width: =200
-        X: =207
-        Y: =668
+        Width: =852
+        X: =257
+        Y: =428
         ZIndex: =113
 
-    tkPnlClose As label:
-        Align: =Align.Center
-        BorderColor: =RGBA(203, 213, 225, 1)
-        BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
-        Fill: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =40
-        HoverFill: =RGBA(241, 245, 249, 1)
+    tkPnlOpen As modernButton:
+        Appearance: =ButtonAppearance.Primary
+        Height: =38
+        Icon: ="Open"
+        OnSelect: =Launch(varTkSel.'Link to item')
+        Radius: =10
+        Text: ="Open in SharePoint"
+        Visible: =!IsBlank(varTkSel)
+        Width: =190
+        X: =257
+        Y: =676
+        ZIndex: =114
+
+    tkPnlClose As modernButton:
+        Appearance: =ButtonAppearance.Secondary
+        Height: =38
         OnSelect: =Set(varTkSel, Blank())
-        Size: =11
+        Radius: =10
         Text: ="Close"
         Visible: =!IsBlank(varTkSel)
-        Width: =120
-        X: =419
-        Y: =668
-        ZIndex: =114
+        Width: =110
+        X: =457
+        Y: =676
+        ZIndex: =115
 
     tkPnlNote As label:
         Align: =Align.Right
         Color: =RGBA(148, 163, 184, 1)
-        Font: =App.Theme.Font
-        Height: =40
+        Height: =38
         Size: =9
         Text: ="Shown exactly as saved in SharePoint. To reply or change it, open the ticket in SharePoint."
         Visible: =!IsBlank(varTkSel)
-        Width: =604
-        X: =555
-        Y: =668
-        ZIndex: =115
+        Width: =529
+        X: =580
+        Y: =676
+        ZIndex: =116
