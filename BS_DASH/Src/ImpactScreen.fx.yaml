@@ -337,6 +337,10 @@ ImpactScreen As screen:
                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 352'>" &
                     "<text x='16' y='30' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Urgent: most pieces affected</text>" &
                     "<text x='16' y='48' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Top 5 open tickets ranked by Qty affected pieces. Work these first.</text>" &
+                    With(
+                        {u: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Coalesce('Qty affected pieces', 0) > 0)},
+                        "<text x='744' y='52' text-anchor='end' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>" & CountRows(u) & " unresolved  |  <tspan font-weight='bold' fill='rgb(220,38,38)'>" & Text(Sum(u, 'Qty affected pieces'), "#,##0") & " pieces</tspan></text>"
+                    ) &
                     "<rect x='8' y='60' width='744' height='28' rx='4' fill='rgb(241,245,249)'/>" &
                     "<text x='18' y='79' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>#</text>" &
                     "<text x='44' y='79' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>ID</text>" &
@@ -383,6 +387,186 @@ ImpactScreen As screen:
         X: =24
         Y: =80
         ZIndex: =7
+
+    imUrgentAll As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(203, 213, 225, 1)
+        BorderThickness: =1
+        Color: =RGBA(37, 99, 235, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =26
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
+        OnSelect: =Set(varImAllPg, 1); Set(varImAll, true)
+        Size: =10
+        Text: ="View all unresolved  " & UniChar(8250)
+        Tooltip: ="Every unresolved ticket with affected pieces, most pieces first"
+        Width: =170
+        X: =602
+        Y: =92
+        ZIndex: =11
+
+    imAllShade As label:
+        Fill: =RGBA(15, 23, 42, 0.55)
+        Height: =768
+        OnSelect: =Set(varImAll, false)
+        Text: =""
+        Visible: =varImAll
+        Width: =1366
+        X: =0
+        Y: =0
+        ZIndex: =100
+
+    imAllPanel As image:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =640
+        Image: |-
+            =With(
+                {
+                    All: Sort(
+                        Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Coalesce('Qty affected pieces', 0) > 0),
+                        'Qty affected pieces',
+                        SortOrder.Descending
+                    )
+                },
+                With(
+                    {Pg: FirstN(LastN(All, CountRows(All) - (Coalesce(varImAllPg, 1) - 1) * 10), 10), Off: (Coalesce(varImAllPg, 1) - 1) * 10},
+                    "data:image/svg+xml;utf8," &
+                    EncodeUrl(
+                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 640'>" &
+                        "<text x='20' y='34' font-family='Segoe UI' font-size='17' font-weight='bold' fill='rgb(30,41,59)'>Unresolved tickets with affected pieces</text>" &
+                        "<text x='20' y='56' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>" & CountRows(All) & " tickets not resolved or closed, most pieces first  |  " & Text(Sum(All, 'Qty affected pieces'), "#,##0") & " pieces in total  |  created in the last " & Coalesce(varRangeDays, gblDays) & " days, current filters applied</text>" &
+                        "<rect x='10' y='70' width='980' height='28' rx='4' fill='rgb(241,245,249)'/>" &
+                        "<text x='22' y='89' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>#</text>" &
+                        "<text x='56' y='89' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>ID</text>" &
+                        "<text x='110' y='89' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>TICKET</text>" &
+                        "<text x='500' y='89' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>STATUS</text>" &
+                        "<text x='670' y='89' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>CATEGORY</text>" &
+                        "<text x='810' y='89' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>ASSIGNED TO</text>" &
+                        "<text x='984' y='89' text-anchor='end' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(100,116,139)'>PIECES</text>" &
+                        Concat(
+                            Sequence(CountRows(Pg)),
+                            With(
+                                {r: Index(Pg, Value), n: Off + Value, y: 92 + (Value * 50)},
+                                With(
+                                    {
+                                        t: Substitute(Substitute(Substitute(Left(Coalesce(r.Title, ""), 52), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                                        st: Substitute(Left(Coalesce(r.Status.Value, "-"), 26), "&", "&amp;"),
+                                        cat: Substitute(Substitute(Left(Coalesce(r.'Support Category'.Value, "-"), 20), "&", "&amp;"), "<", "&lt;"),
+                                        who: Substitute(Left(Coalesce(r.'Assigned to'.DisplayName, "(Unassigned)"), 22), "&", "&amp;"),
+                                        info: Substitute(Coalesce(r.Priority.Value, "No priority") & "  |  " & Coalesce(r.Area.Value, "No area") & "  |  " & DateDiff(r.Created, Today(), TimeUnit.Days) & " days open", "&", "&amp;")
+                                    },
+                                    "<circle cx='26' cy='" & (y - 4) & "' r='11' fill='" & If(n <= 3, "rgb(220,38,38)", n <= 10, "rgb(217,119,6)", "rgb(148,163,184)") & "'/>" &
+                                    "<text x='26' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" & n & "</text>" &
+                                    "<text x='56' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(100,116,139)'>" & r.ID & "</text>" &
+                                    "<text x='110' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & t & "</text>" &
+                                    "<text x='110' y='" & (y + 16) & "' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & info & "</text>" &
+                                    "<text x='500' y='" & y & "' font-family='Segoe UI' font-size='11' fill='rgb(124,58,237)'>" & st & "</text>" &
+                                    "<text x='670' y='" & y & "' font-family='Segoe UI' font-size='12' fill='rgb(51,65,85)'>" & cat & "</text>" &
+                                    "<text x='810' y='" & y & "' font-family='Segoe UI' font-size='12' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(217,119,6)", "rgb(51,65,85)") & "'>" & who & "</text>" &
+                                    "<text x='984' y='" & (y + 2) & "' text-anchor='end' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(220,38,38)'>" & Text(r.'Qty affected pieces', "#,##0") & "</text>" &
+                                    "<line x1='10' x2='990' y1='" & (y + 28) & "' y2='" & (y + 28) & "' stroke='rgb(226,232,240)' stroke-width='1'/>"
+                                )
+                            )
+                        ) &
+                        If(CountRows(All) = 0, "<text x='500' y='300' text-anchor='middle' font-family='Segoe UI' font-size='13' fill='rgb(100,116,139)'>No unresolved tickets have affected pieces recorded</text>", "") &
+                        "</svg>"
+                    )
+                )
+            )
+        Visible: =varImAll
+        Width: =1000
+        X: =183
+        Y: =64
+        ZIndex: =101
+
+    imAllClose As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(203, 213, 225, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        HoverFill: =RGBA(241, 245, 249, 1)
+        OnSelect: =Set(varImAll, false)
+        Size: =10
+        Text: ="Close"
+        Visible: =varImAll
+        Width: =84
+        X: =1083
+        Y: =80
+        ZIndex: =102
+
+    imAllPrev As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(203, 213, 225, 1)
+        BorderThickness: =1
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+        DisabledColor: =RGBA(148, 163, 184, 1)
+        DisabledFill: =RGBA(248, 250, 252, 1)
+        DisplayMode: =If(Coalesce(varImAllPg, 1) <= 1, DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =34
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
+        OnSelect: =Set(varImAllPg, Max(1, Coalesce(varImAllPg, 1) - 1))
+        Size: =10
+        Text: =UniChar(8249) & "   Prev"
+        Visible: =varImAll
+        Width: =92
+        X: =203
+        Y: =660
+        ZIndex: =103
+
+    imAllPgLbl As label:
+        Align: =Align.Center
+        Color: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =34
+        Size: =10
+        Text: |-
+            ="Page " & Coalesce(varImAllPg, 1) & " of " & Max(1, RoundUp(CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Coalesce('Qty affected pieces', 0) > 0)) / 10, 0))
+        Visible: =varImAll
+        Width: =140
+        X: =299
+        Y: =660
+        ZIndex: =104
+
+    imAllNext As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(203, 213, 225, 1)
+        BorderThickness: =1
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+        DisabledColor: =RGBA(148, 163, 184, 1)
+        DisabledFill: =RGBA(248, 250, 252, 1)
+        DisplayMode: |-
+            =If(Coalesce(varImAllPg, 1) >= RoundUp(CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Coalesce('Qty affected pieces', 0) > 0)) / 10, 0), DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =34
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
+        OnSelect: |-
+            =Set(varImAllPg, Min(Max(1, RoundUp(CountRows(Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Coalesce('Qty affected pieces', 0) > 0)) / 10, 0)), Coalesce(varImAllPg, 1) + 1))
+        Size: =10
+        Text: ="Next   " & UniChar(8250)
+        Visible: =varImAll
+        Width: =92
+        X: =443
+        Y: =660
+        ZIndex: =105
 
     imCategories As image:
         BorderColor: =RGBA(226, 232, 240, 1)
