@@ -83,11 +83,13 @@ TicketsScreen As screen:
         ZIndex: =5
 
     tkSub As label:
+        Tooltip: ="Refreshes automatically every 10 minutes"
         Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
         Height: =18
         Size: =9
-        Text: ="Ticket board  |  " & If(IsBlank(varOpenAt), "Loading...", "Updated " & Text(varOpenAt, "hh:mm AM/PM"))
+        Text: |-
+            ="Ticket board  |  " & If(IsBlank(varOpenAt), "Loading...", With({m: DateDiff(varOpenAt, Coalesce(varClock, Now()), TimeUnit.Minutes)}, If(m < 1, "Updated just now", "Updated " & m & " min ago")))
         Width: =210
         X: =70
         Y: =42
@@ -832,6 +834,7 @@ TicketsScreen As screen:
         ZIndex: =46
 
     tkPgPrev As label:
+        Visible: =!varTkBoard
         Align: =Align.Center
         BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
@@ -856,6 +859,7 @@ TicketsScreen As screen:
         ZIndex: =47
 
     tkPgLbl As label:
+        Visible: =!varTkBoard
         Align: =Align.Center
         Color: =RGBA(51, 65, 85, 1)
         Font: =App.Theme.Font
@@ -869,6 +873,7 @@ TicketsScreen As screen:
         ZIndex: =48
 
     tkPgNext As label:
+        Visible: =!varTkBoard
         Align: =Align.Center
         BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
@@ -898,7 +903,7 @@ TicketsScreen As screen:
         Font: =App.Theme.Font
         Height: =36
         Size: =9
-        Text: =If(varTkBoard, "Board view - one column per stage, 4 cards per column per page, in the sort order you picked. Click a card to see its details.", "Click a ticket to see all its details and comments. Stages list every open ticket (any age). Search also finds resolved tickets from the last " & Coalesce(varRangeDays, gblDays) & " days, and any ticket by its number.")
+        Text: =If(varTkBoard, "Board view - one column per stage, scroll inside a column to see every ticket. Click a card to see its details. Refreshes by itself every 10 minutes.", "Click a ticket to see all its details and comments. Stages list every open ticket (any age). Search also finds resolved tickets from the last " & Coalesce(varRangeDays, gblDays) & " days, and any ticket by its number.")
         Width: =970
         X: =372
         Y: =702
@@ -907,263 +912,90 @@ TicketsScreen As screen:
     tkBoard As image:
         Height: =448
         Image: |-
-            =With(
-                {Off: (Coalesce(varTkBPg, 1) - 1) * 4},
-                "data:image/svg+xml;utf8," &
-                EncodeUrl(
-                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 448'><g font-family='Segoe UI'>" &
-                    With(
-                    {L: Filter(colTkView, Stg = "New")},
+            ="data:image/svg+xml;utf8," &
+            EncodeUrl(
+                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 448'><g font-family='Segoe UI'>" &
+                With(
+                    {L: CountRows(Filter(colTkView, Stg = "New"))},
                     "<rect x='0.5' y='0.5' width='253' height='447' rx='14' fill='rgb(248,250,252)' stroke='rgb(226,232,240)'/>" &
                     "<circle cx='18' cy='22' r='5' fill='rgb(37,99,235)'/>" &
                     "<text x='30' y='27' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>New</text>" &
                     "<rect x='204' y='12' width='38' height='20' rx='10' fill='rgb(37,99,235)' fill-opacity='0.14'/>" &
-                    "<text x='223' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(37,99,235)'>" & CountRows(L) & "</text>" &
+                    "<text x='223' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(37,99,235)'>" & L & "</text>" &
                     "<rect x='12' y='38' width='230' height='3' rx='1.5' fill='rgb(37,99,235)' fill-opacity='0.55'/>" &
-                    Concat(
-                        Sequence(4),
-                        With(
-                            {n: Off + Value, y: 48 + (Value - 1) * 98},
-                            If(
-                                n > CountRows(L),
-                                "",
-                                With(
-                                    {r: Index(L, n)},
-                                    With(
-                                        {
-                                            t: Substitute(Substitute(Substitute(Coalesce(r.Title, ""), "&", "and"), "<", " "), ">", " "),
-                                            who: Coalesce(r.'Assigned to'.DisplayName, "Unassigned"),
-                                            sc: Switch(r.Status.Value, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"),
-                                            pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139")
-                                        },
-                                        "<rect x='8' y='" & y & "' width='238' height='90' rx='10' fill='white' stroke='rgb(226,232,240)'/>" &
-                                        "<rect x='8' y='" & (y + 12) & "' width='3' height='66' rx='1.5' fill='rgb(" & sc & ")'/>" &
-                                        "<text x='20' y='" & (y + 19) & "' font-size='10' fill='rgb(100,116,139)'>" & Char(35) & r.ID & "</text>" &
-                                        "<rect x='174' y='" & (y + 7) & "' width='62' height='17' rx='8.5' fill='rgb(" & pc & ")' fill-opacity='0.13'/>" &
-                                        "<circle cx='183' cy='" & (y + 15.5) & "' r='3' fill='rgb(" & pc & ")'/>" &
-                                        "<text x='190' y='" & (y + 19.5) & "' font-size='9.5' font-weight='600' fill='rgb(" & pc & ")'>" & Left(Coalesce(r.Priority.Value, "None"), 8) & "</text>" &
-                                        "<text x='20' y='" & (y + 39) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & Left(t, If(Len(t) <= 32, Len(t), With({w: 33 - Len(Last(Split(Left(t, 33), " ")).Value)}, If(w < 12, 32, w)))) & "</text>" &
-                                        "<text x='20' y='" & (y + 54) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & With({rest: Trim(Mid(t, If(Len(t) <= 32, Len(t), With({w: 33 - Len(Last(Split(Left(t, 33), " ")).Value)}, If(w < 12, 32, w))) + 1))}, If(Len(rest) > 31, Left(rest, 29) & "...", rest)) & "</text>" &
-                                        "<circle cx='29' cy='" & (y + 74) & "' r='9' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(254,243,199)", "rgb(219,234,254)") & "'/>" &
-                                        "<text x='29' y='" & (y + 77.5) & "' text-anchor='middle' font-size='8.5' font-weight='bold' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(180,83,9)", "rgb(29,78,216)") & "'>" & If(IsBlank(r.'Assigned to'.DisplayName), "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))) & "</text>" &
-                                        "<text x='44' y='" & (y + 78) & "' font-size='10.5' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & Left(Substitute(who, "&", "and"), 20) & "</text>" &
-                                        "<rect x='196' y='" & (y + 66) & "' width='40' height='17' rx='8.5' fill='" & If(r.Stg = "Done", "rgb(220,252,231)", r.Days > 14, "rgb(254,226,226)", r.Days > 7, "rgb(254,243,199)", "rgb(241,245,249)") & "'/>" &
-                                        "<text x='216' y='" & (y + 78) & "' text-anchor='middle' font-size='10' font-weight='bold' fill='" & If(r.Stg = "Done", "rgb(21,128,61)", r.Days > 14, "rgb(185,28,28)", r.Days > 7, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & r.Days & "d</text>"
-                                    )
-                                )
-                            )
-                        )
-                    ) &
                     If(
-                        CountRows(L) = 0,
+                        L = 0,
                         "<circle cx='127' cy='130' r='22' fill='white' stroke='rgb(226,232,240)'/>" &
                         "<path d='M117 130 l7 7 l13 -14' fill='none' stroke='rgb(37,99,235)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>" &
                         "<text x='127' y='176' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", "Nothing here") & "</text>",
-                        If(CountRows(L) > Off + 4, "<text x='127' y='440' text-anchor='middle' font-size='10' fill='rgb(100,116,139)'>+" & (CountRows(L) - Off - 4) & " more on the next page</text>", "")
+                        ""
                     )
                 ) &
-                    With(
-                    {L: Filter(colTkView, Stg = "In progress")},
+                With(
+                    {L: CountRows(Filter(colTkView, Stg = "In progress"))},
                     "<rect x='266.5' y='0.5' width='253' height='447' rx='14' fill='rgb(248,250,252)' stroke='rgb(226,232,240)'/>" &
                     "<circle cx='284' cy='22' r='5' fill='rgb(124,58,237)'/>" &
                     "<text x='296' y='27' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>In progress</text>" &
                     "<rect x='470' y='12' width='38' height='20' rx='10' fill='rgb(124,58,237)' fill-opacity='0.14'/>" &
-                    "<text x='489' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(124,58,237)'>" & CountRows(L) & "</text>" &
+                    "<text x='489' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(124,58,237)'>" & L & "</text>" &
                     "<rect x='278' y='38' width='230' height='3' rx='1.5' fill='rgb(124,58,237)' fill-opacity='0.55'/>" &
-                    Concat(
-                        Sequence(4),
-                        With(
-                            {n: Off + Value, y: 48 + (Value - 1) * 98},
-                            If(
-                                n > CountRows(L),
-                                "",
-                                With(
-                                    {r: Index(L, n)},
-                                    With(
-                                        {
-                                            t: Substitute(Substitute(Substitute(Coalesce(r.Title, ""), "&", "and"), "<", " "), ">", " "),
-                                            who: Coalesce(r.'Assigned to'.DisplayName, "Unassigned"),
-                                            sc: Switch(r.Status.Value, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"),
-                                            pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139")
-                                        },
-                                        "<rect x='274' y='" & y & "' width='238' height='90' rx='10' fill='white' stroke='rgb(226,232,240)'/>" &
-                                        "<rect x='274' y='" & (y + 12) & "' width='3' height='66' rx='1.5' fill='rgb(" & sc & ")'/>" &
-                                        "<text x='286' y='" & (y + 19) & "' font-size='10' fill='rgb(100,116,139)'>" & Char(35) & r.ID & "</text>" &
-                                        "<rect x='440' y='" & (y + 7) & "' width='62' height='17' rx='8.5' fill='rgb(" & pc & ")' fill-opacity='0.13'/>" &
-                                        "<circle cx='449' cy='" & (y + 15.5) & "' r='3' fill='rgb(" & pc & ")'/>" &
-                                        "<text x='456' y='" & (y + 19.5) & "' font-size='9.5' font-weight='600' fill='rgb(" & pc & ")'>" & Left(Coalesce(r.Priority.Value, "None"), 8) & "</text>" &
-                                        "<text x='286' y='" & (y + 39) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & Left(t, If(Len(t) <= 32, Len(t), With({w: 33 - Len(Last(Split(Left(t, 33), " ")).Value)}, If(w < 12, 32, w)))) & "</text>" &
-                                        "<text x='286' y='" & (y + 54) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & With({rest: Trim(Mid(t, If(Len(t) <= 32, Len(t), With({w: 33 - Len(Last(Split(Left(t, 33), " ")).Value)}, If(w < 12, 32, w))) + 1))}, If(Len(rest) > 31, Left(rest, 29) & "...", rest)) & "</text>" &
-                                        "<circle cx='295' cy='" & (y + 74) & "' r='9' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(254,243,199)", "rgb(219,234,254)") & "'/>" &
-                                        "<text x='295' y='" & (y + 77.5) & "' text-anchor='middle' font-size='8.5' font-weight='bold' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(180,83,9)", "rgb(29,78,216)") & "'>" & If(IsBlank(r.'Assigned to'.DisplayName), "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))) & "</text>" &
-                                        "<text x='310' y='" & (y + 78) & "' font-size='10.5' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & Left(Substitute(who, "&", "and"), 20) & "</text>" &
-                                        "<rect x='462' y='" & (y + 66) & "' width='40' height='17' rx='8.5' fill='" & If(r.Stg = "Done", "rgb(220,252,231)", r.Days > 14, "rgb(254,226,226)", r.Days > 7, "rgb(254,243,199)", "rgb(241,245,249)") & "'/>" &
-                                        "<text x='482' y='" & (y + 78) & "' text-anchor='middle' font-size='10' font-weight='bold' fill='" & If(r.Stg = "Done", "rgb(21,128,61)", r.Days > 14, "rgb(185,28,28)", r.Days > 7, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & r.Days & "d</text>"
-                                    )
-                                )
-                            )
-                        )
-                    ) &
                     If(
-                        CountRows(L) = 0,
+                        L = 0,
                         "<circle cx='393' cy='130' r='22' fill='white' stroke='rgb(226,232,240)'/>" &
                         "<path d='M383 130 l7 7 l13 -14' fill='none' stroke='rgb(124,58,237)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>" &
                         "<text x='393' y='176' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", "Nothing here") & "</text>",
-                        If(CountRows(L) > Off + 4, "<text x='393' y='440' text-anchor='middle' font-size='10' fill='rgb(100,116,139)'>+" & (CountRows(L) - Off - 4) & " more on the next page</text>", "")
+                        ""
                     )
                 ) &
-                    With(
-                    {L: Filter(colTkView, Stg = "Pending business")},
+                With(
+                    {L: CountRows(Filter(colTkView, Stg = "Pending business"))},
                     "<rect x='532.5' y='0.5' width='253' height='447' rx='14' fill='rgb(248,250,252)' stroke='rgb(226,232,240)'/>" &
                     "<circle cx='550' cy='22' r='5' fill='rgb(217,119,6)'/>" &
                     "<text x='562' y='27' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>Pending business</text>" &
                     "<rect x='736' y='12' width='38' height='20' rx='10' fill='rgb(217,119,6)' fill-opacity='0.14'/>" &
-                    "<text x='755' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(217,119,6)'>" & CountRows(L) & "</text>" &
+                    "<text x='755' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(217,119,6)'>" & L & "</text>" &
                     "<rect x='544' y='38' width='230' height='3' rx='1.5' fill='rgb(217,119,6)' fill-opacity='0.55'/>" &
-                    Concat(
-                        Sequence(4),
-                        With(
-                            {n: Off + Value, y: 48 + (Value - 1) * 98},
-                            If(
-                                n > CountRows(L),
-                                "",
-                                With(
-                                    {r: Index(L, n)},
-                                    With(
-                                        {
-                                            t: Substitute(Substitute(Substitute(Coalesce(r.Title, ""), "&", "and"), "<", " "), ">", " "),
-                                            who: Coalesce(r.'Assigned to'.DisplayName, "Unassigned"),
-                                            sc: Switch(r.Status.Value, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"),
-                                            pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139")
-                                        },
-                                        "<rect x='540' y='" & y & "' width='238' height='90' rx='10' fill='white' stroke='rgb(226,232,240)'/>" &
-                                        "<rect x='540' y='" & (y + 12) & "' width='3' height='66' rx='1.5' fill='rgb(" & sc & ")'/>" &
-                                        "<text x='552' y='" & (y + 19) & "' font-size='10' fill='rgb(100,116,139)'>" & Char(35) & r.ID & "</text>" &
-                                        "<rect x='706' y='" & (y + 7) & "' width='62' height='17' rx='8.5' fill='rgb(" & pc & ")' fill-opacity='0.13'/>" &
-                                        "<circle cx='715' cy='" & (y + 15.5) & "' r='3' fill='rgb(" & pc & ")'/>" &
-                                        "<text x='722' y='" & (y + 19.5) & "' font-size='9.5' font-weight='600' fill='rgb(" & pc & ")'>" & Left(Coalesce(r.Priority.Value, "None"), 8) & "</text>" &
-                                        "<text x='552' y='" & (y + 39) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & Left(t, If(Len(t) <= 32, Len(t), With({w: 33 - Len(Last(Split(Left(t, 33), " ")).Value)}, If(w < 12, 32, w)))) & "</text>" &
-                                        "<text x='552' y='" & (y + 54) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & With({rest: Trim(Mid(t, If(Len(t) <= 32, Len(t), With({w: 33 - Len(Last(Split(Left(t, 33), " ")).Value)}, If(w < 12, 32, w))) + 1))}, If(Len(rest) > 31, Left(rest, 29) & "...", rest)) & "</text>" &
-                                        "<circle cx='561' cy='" & (y + 74) & "' r='9' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(254,243,199)", "rgb(219,234,254)") & "'/>" &
-                                        "<text x='561' y='" & (y + 77.5) & "' text-anchor='middle' font-size='8.5' font-weight='bold' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(180,83,9)", "rgb(29,78,216)") & "'>" & If(IsBlank(r.'Assigned to'.DisplayName), "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))) & "</text>" &
-                                        "<text x='576' y='" & (y + 78) & "' font-size='10.5' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & Left(Substitute(who, "&", "and"), 20) & "</text>" &
-                                        "<rect x='728' y='" & (y + 66) & "' width='40' height='17' rx='8.5' fill='" & If(r.Stg = "Done", "rgb(220,252,231)", r.Days > 14, "rgb(254,226,226)", r.Days > 7, "rgb(254,243,199)", "rgb(241,245,249)") & "'/>" &
-                                        "<text x='748' y='" & (y + 78) & "' text-anchor='middle' font-size='10' font-weight='bold' fill='" & If(r.Stg = "Done", "rgb(21,128,61)", r.Days > 14, "rgb(185,28,28)", r.Days > 7, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & r.Days & "d</text>"
-                                    )
-                                )
-                            )
-                        )
-                    ) &
                     If(
-                        CountRows(L) = 0,
+                        L = 0,
                         "<circle cx='659' cy='130' r='22' fill='white' stroke='rgb(226,232,240)'/>" &
                         "<path d='M649 130 l7 7 l13 -14' fill='none' stroke='rgb(217,119,6)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>" &
                         "<text x='659' y='176' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", "Nothing here") & "</text>",
-                        If(CountRows(L) > Off + 4, "<text x='659' y='440' text-anchor='middle' font-size='10' fill='rgb(100,116,139)'>+" & (CountRows(L) - Off - 4) & " more on the next page</text>", "")
+                        ""
                     )
                 ) &
-                    With(
-                    {L: Filter(colTkView, Stg = "Enhancement")},
+                With(
+                    {L: CountRows(Filter(colTkView, Stg = "Enhancement"))},
                     "<rect x='798.5' y='0.5' width='253' height='447' rx='14' fill='rgb(248,250,252)' stroke='rgb(226,232,240)'/>" &
                     "<circle cx='816' cy='22' r='5' fill='rgb(13,148,136)'/>" &
                     "<text x='828' y='27' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>Enhancement</text>" &
                     "<rect x='1002' y='12' width='38' height='20' rx='10' fill='rgb(13,148,136)' fill-opacity='0.14'/>" &
-                    "<text x='1021' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(13,148,136)'>" & CountRows(L) & "</text>" &
+                    "<text x='1021' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(13,148,136)'>" & L & "</text>" &
                     "<rect x='810' y='38' width='230' height='3' rx='1.5' fill='rgb(13,148,136)' fill-opacity='0.55'/>" &
-                    Concat(
-                        Sequence(4),
-                        With(
-                            {n: Off + Value, y: 48 + (Value - 1) * 98},
-                            If(
-                                n > CountRows(L),
-                                "",
-                                With(
-                                    {r: Index(L, n)},
-                                    With(
-                                        {
-                                            t: Substitute(Substitute(Substitute(Coalesce(r.Title, ""), "&", "and"), "<", " "), ">", " "),
-                                            who: Coalesce(r.'Assigned to'.DisplayName, "Unassigned"),
-                                            sc: Switch(r.Status.Value, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"),
-                                            pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139")
-                                        },
-                                        "<rect x='806' y='" & y & "' width='238' height='90' rx='10' fill='white' stroke='rgb(226,232,240)'/>" &
-                                        "<rect x='806' y='" & (y + 12) & "' width='3' height='66' rx='1.5' fill='rgb(" & sc & ")'/>" &
-                                        "<text x='818' y='" & (y + 19) & "' font-size='10' fill='rgb(100,116,139)'>" & Char(35) & r.ID & "</text>" &
-                                        "<rect x='972' y='" & (y + 7) & "' width='62' height='17' rx='8.5' fill='rgb(" & pc & ")' fill-opacity='0.13'/>" &
-                                        "<circle cx='981' cy='" & (y + 15.5) & "' r='3' fill='rgb(" & pc & ")'/>" &
-                                        "<text x='988' y='" & (y + 19.5) & "' font-size='9.5' font-weight='600' fill='rgb(" & pc & ")'>" & Left(Coalesce(r.Priority.Value, "None"), 8) & "</text>" &
-                                        "<text x='818' y='" & (y + 39) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & Left(t, If(Len(t) <= 32, Len(t), With({w: 33 - Len(Last(Split(Left(t, 33), " ")).Value)}, If(w < 12, 32, w)))) & "</text>" &
-                                        "<text x='818' y='" & (y + 54) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & With({rest: Trim(Mid(t, If(Len(t) <= 32, Len(t), With({w: 33 - Len(Last(Split(Left(t, 33), " ")).Value)}, If(w < 12, 32, w))) + 1))}, If(Len(rest) > 31, Left(rest, 29) & "...", rest)) & "</text>" &
-                                        "<circle cx='827' cy='" & (y + 74) & "' r='9' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(254,243,199)", "rgb(219,234,254)") & "'/>" &
-                                        "<text x='827' y='" & (y + 77.5) & "' text-anchor='middle' font-size='8.5' font-weight='bold' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(180,83,9)", "rgb(29,78,216)") & "'>" & If(IsBlank(r.'Assigned to'.DisplayName), "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))) & "</text>" &
-                                        "<text x='842' y='" & (y + 78) & "' font-size='10.5' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & Left(Substitute(who, "&", "and"), 20) & "</text>" &
-                                        "<rect x='994' y='" & (y + 66) & "' width='40' height='17' rx='8.5' fill='" & If(r.Stg = "Done", "rgb(220,252,231)", r.Days > 14, "rgb(254,226,226)", r.Days > 7, "rgb(254,243,199)", "rgb(241,245,249)") & "'/>" &
-                                        "<text x='1014' y='" & (y + 78) & "' text-anchor='middle' font-size='10' font-weight='bold' fill='" & If(r.Stg = "Done", "rgb(21,128,61)", r.Days > 14, "rgb(185,28,28)", r.Days > 7, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & r.Days & "d</text>"
-                                    )
-                                )
-                            )
-                        )
-                    ) &
                     If(
-                        CountRows(L) = 0,
+                        L = 0,
                         "<circle cx='925' cy='130' r='22' fill='white' stroke='rgb(226,232,240)'/>" &
                         "<path d='M915 130 l7 7 l13 -14' fill='none' stroke='rgb(13,148,136)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>" &
                         "<text x='925' y='176' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", "Nothing here") & "</text>",
-                        If(CountRows(L) > Off + 4, "<text x='925' y='440' text-anchor='middle' font-size='10' fill='rgb(100,116,139)'>+" & (CountRows(L) - Off - 4) & " more on the next page</text>", "")
+                        ""
                     )
                 ) &
-                    With(
-                    {L: Filter(colTkView, Stg = "Done")},
+                With(
+                    {L: CountRows(Filter(colTkView, Stg = "Done"))},
                     "<rect x='1064.5' y='0.5' width='253' height='447' rx='14' fill='rgb(248,250,252)' stroke='rgb(226,232,240)'/>" &
                     "<circle cx='1082' cy='22' r='5' fill='rgb(22,163,74)'/>" &
                     "<text x='1094' y='27' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>Done</text>" &
                     "<rect x='1268' y='12' width='38' height='20' rx='10' fill='rgb(22,163,74)' fill-opacity='0.14'/>" &
-                    "<text x='1287' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(22,163,74)'>" & CountRows(L) & "</text>" &
+                    "<text x='1287' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(22,163,74)'>" & L & "</text>" &
                     "<rect x='1076' y='38' width='230' height='3' rx='1.5' fill='rgb(22,163,74)' fill-opacity='0.55'/>" &
-                    Concat(
-                        Sequence(4),
-                        With(
-                            {n: Off + Value, y: 48 + (Value - 1) * 98},
-                            If(
-                                n > CountRows(L),
-                                "",
-                                With(
-                                    {r: Index(L, n)},
-                                    With(
-                                        {
-                                            t: Substitute(Substitute(Substitute(Coalesce(r.Title, ""), "&", "and"), "<", " "), ">", " "),
-                                            who: Coalesce(r.'Assigned to'.DisplayName, "Unassigned"),
-                                            sc: Switch(r.Status.Value, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"),
-                                            pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139")
-                                        },
-                                        "<rect x='1072' y='" & y & "' width='238' height='90' rx='10' fill='white' stroke='rgb(226,232,240)'/>" &
-                                        "<rect x='1072' y='" & (y + 12) & "' width='3' height='66' rx='1.5' fill='rgb(" & sc & ")'/>" &
-                                        "<text x='1084' y='" & (y + 19) & "' font-size='10' fill='rgb(100,116,139)'>" & Char(35) & r.ID & "</text>" &
-                                        "<rect x='1238' y='" & (y + 7) & "' width='62' height='17' rx='8.5' fill='rgb(" & pc & ")' fill-opacity='0.13'/>" &
-                                        "<circle cx='1247' cy='" & (y + 15.5) & "' r='3' fill='rgb(" & pc & ")'/>" &
-                                        "<text x='1254' y='" & (y + 19.5) & "' font-size='9.5' font-weight='600' fill='rgb(" & pc & ")'>" & Left(Coalesce(r.Priority.Value, "None"), 8) & "</text>" &
-                                        "<text x='1084' y='" & (y + 39) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & Left(t, If(Len(t) <= 32, Len(t), With({w: 33 - Len(Last(Split(Left(t, 33), " ")).Value)}, If(w < 12, 32, w)))) & "</text>" &
-                                        "<text x='1084' y='" & (y + 54) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & With({rest: Trim(Mid(t, If(Len(t) <= 32, Len(t), With({w: 33 - Len(Last(Split(Left(t, 33), " ")).Value)}, If(w < 12, 32, w))) + 1))}, If(Len(rest) > 31, Left(rest, 29) & "...", rest)) & "</text>" &
-                                        "<circle cx='1093' cy='" & (y + 74) & "' r='9' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(254,243,199)", "rgb(219,234,254)") & "'/>" &
-                                        "<text x='1093' y='" & (y + 77.5) & "' text-anchor='middle' font-size='8.5' font-weight='bold' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(180,83,9)", "rgb(29,78,216)") & "'>" & If(IsBlank(r.'Assigned to'.DisplayName), "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))) & "</text>" &
-                                        "<text x='1108' y='" & (y + 78) & "' font-size='10.5' fill='" & If(IsBlank(r.'Assigned to'.DisplayName), "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & Left(Substitute(who, "&", "and"), 20) & "</text>" &
-                                        "<rect x='1260' y='" & (y + 66) & "' width='40' height='17' rx='8.5' fill='" & If(r.Stg = "Done", "rgb(220,252,231)", r.Days > 14, "rgb(254,226,226)", r.Days > 7, "rgb(254,243,199)", "rgb(241,245,249)") & "'/>" &
-                                        "<text x='1280' y='" & (y + 78) & "' text-anchor='middle' font-size='10' font-weight='bold' fill='" & If(r.Stg = "Done", "rgb(21,128,61)", r.Days > 14, "rgb(185,28,28)", r.Days > 7, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & r.Days & "d</text>"
-                                    )
-                                )
-                            )
-                        )
-                    ) &
                     If(
-                        CountRows(L) = 0,
+                        L = 0,
                         "<circle cx='1191' cy='130' r='22' fill='white' stroke='rgb(226,232,240)'/>" &
                         "<path d='M1181 130 l7 7 l13 -14' fill='none' stroke='rgb(22,163,74)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>" &
                         "<text x='1191' y='176' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", "Pick All to include resolved") & "</text>",
-                        If(CountRows(L) > Off + 4, "<text x='1191' y='440' text-anchor='middle' font-size='10' fill='rgb(100,116,139)'>+" & (CountRows(L) - Off - 4) & " more on the next page</text>", "")
+                        ""
                     )
                 ) &
-                    "</g></svg>"
-                )
+                "</g></svg>"
             )
         Visible: =varTkBoard
         Width: =1318
@@ -1171,297 +1003,344 @@ TicketsScreen As screen:
         Y: =240
         ZIndex: =53
 
-    tkBc11 As label:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    "tkCol1 As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
+        BorderThickness: =0
+        DelayItemLoading: =true
         Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "New"), (Coalesce(varTkBPg, 1) - 1) * 4 + 1).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "New")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 1
-        Width: =238
-        X: =32
-        Y: =288
+        Height: =398
+        Items: =Filter(colTkView, Stg = "New")
+        Layout: =Layout.Vertical
+        LoadingSpinner: =LoadingSpinner.None
+        ShowNavigation: =false
+        ShowScrollbar: =true
+        TemplateFill: =RGBA(0, 0, 0, 0)
+        TemplatePadding: =0
+        TemplateSize: =98
+        Visible: =varTkBoard
+        Width: =248
+        X: =28
+        Y: =286
         ZIndex: =54
 
-    tkBc12 As label:
+        tkCard1 As htmlViewer:
+            Height: =98
+            HtmlText: |-
+                =With(
+                    {
+                        r: ThisItem,
+                        un: IsBlank(ThisItem.'Assigned to'.DisplayName),
+                        who: Substitute(Substitute(Substitute(Coalesce(ThisItem.'Assigned to'.DisplayName, "Unassigned"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                    },
+                    With(
+                        {
+                            sc: Switch(r.Status.Value, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"),
+                            pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139"),
+                            ini: If(un, "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))),
+                            ab: If(r.Stg = "Done", "220,252,231", r.Days > 14, "254,226,226", r.Days > 7, "254,243,199", "241,245,249"),
+                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "51,65,85")
+                        },
+                        "<div style='margin:3px 6px 5px 2px;background:white;border:1px solid rgb(226,232,240);border-left:4px solid rgb(" & sc & ");border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,0.10);padding:7px 10px;height:72px;overflow:hidden;font-family:Segoe UI,sans-serif'>" &
+                        "<div style='display:flex;justify-content:space-between;align-items:center;height:18px'>" &
+                        "<span style='font-size:11px;color:rgb(100,116,139);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px'>" & Char(35) & r.ID & " <span style='color:rgb(" & sc & ");font-weight:600'>" & Coalesce(r.Status.Value, "") & "</span></span>" &
+                        "<span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.13);padding:1px 8px;border-radius:9px;white-space:nowrap'>" & UniChar(9679) & " " & Coalesce(r.Priority.Value, "None") & "</span></div>" &
+                        "<div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);line-height:16px;height:32px;overflow:hidden;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & t & "</div>" &
+                        "<div style='display:flex;align-items:center;margin-top:3px;height:20px'>" &
+                        "<span style='display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</span>" &
+                        "<span style='margin-left:6px;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & who & "</span>" &
+                        "<span style='font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></div></div>"
+                    )
+                )
+            OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Width: =Parent.TemplateWidth
+            X: =0
+            Y: =0
+            ZIndex: =1
+
+    "tkCol2 As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
+        BorderThickness: =0
+        DelayItemLoading: =true
         Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "New"), (Coalesce(varTkBPg, 1) - 1) * 4 + 2).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "New")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 2
-        Width: =238
-        X: =32
-        Y: =386
+        Height: =398
+        Items: =Filter(colTkView, Stg = "In progress")
+        Layout: =Layout.Vertical
+        LoadingSpinner: =LoadingSpinner.None
+        ShowNavigation: =false
+        ShowScrollbar: =true
+        TemplateFill: =RGBA(0, 0, 0, 0)
+        TemplatePadding: =0
+        TemplateSize: =98
+        Visible: =varTkBoard
+        Width: =248
+        X: =294
+        Y: =286
         ZIndex: =55
 
-    tkBc13 As label:
+        tkCard2 As htmlViewer:
+            Height: =98
+            HtmlText: |-
+                =With(
+                    {
+                        r: ThisItem,
+                        un: IsBlank(ThisItem.'Assigned to'.DisplayName),
+                        who: Substitute(Substitute(Substitute(Coalesce(ThisItem.'Assigned to'.DisplayName, "Unassigned"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                    },
+                    With(
+                        {
+                            sc: Switch(r.Status.Value, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"),
+                            pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139"),
+                            ini: If(un, "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))),
+                            ab: If(r.Stg = "Done", "220,252,231", r.Days > 14, "254,226,226", r.Days > 7, "254,243,199", "241,245,249"),
+                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "51,65,85")
+                        },
+                        "<div style='margin:3px 6px 5px 2px;background:white;border:1px solid rgb(226,232,240);border-left:4px solid rgb(" & sc & ");border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,0.10);padding:7px 10px;height:72px;overflow:hidden;font-family:Segoe UI,sans-serif'>" &
+                        "<div style='display:flex;justify-content:space-between;align-items:center;height:18px'>" &
+                        "<span style='font-size:11px;color:rgb(100,116,139);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px'>" & Char(35) & r.ID & " <span style='color:rgb(" & sc & ");font-weight:600'>" & Coalesce(r.Status.Value, "") & "</span></span>" &
+                        "<span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.13);padding:1px 8px;border-radius:9px;white-space:nowrap'>" & UniChar(9679) & " " & Coalesce(r.Priority.Value, "None") & "</span></div>" &
+                        "<div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);line-height:16px;height:32px;overflow:hidden;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & t & "</div>" &
+                        "<div style='display:flex;align-items:center;margin-top:3px;height:20px'>" &
+                        "<span style='display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</span>" &
+                        "<span style='margin-left:6px;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & who & "</span>" &
+                        "<span style='font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></div></div>"
+                    )
+                )
+            OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Width: =Parent.TemplateWidth
+            X: =0
+            Y: =0
+            ZIndex: =1
+
+    "tkCol3 As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
+        BorderThickness: =0
+        DelayItemLoading: =true
         Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "New"), (Coalesce(varTkBPg, 1) - 1) * 4 + 3).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "New")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 3
-        Width: =238
-        X: =32
-        Y: =484
+        Height: =398
+        Items: =Filter(colTkView, Stg = "Pending business")
+        Layout: =Layout.Vertical
+        LoadingSpinner: =LoadingSpinner.None
+        ShowNavigation: =false
+        ShowScrollbar: =true
+        TemplateFill: =RGBA(0, 0, 0, 0)
+        TemplatePadding: =0
+        TemplateSize: =98
+        Visible: =varTkBoard
+        Width: =248
+        X: =560
+        Y: =286
         ZIndex: =56
 
-    tkBc14 As label:
+        tkCard3 As htmlViewer:
+            Height: =98
+            HtmlText: |-
+                =With(
+                    {
+                        r: ThisItem,
+                        un: IsBlank(ThisItem.'Assigned to'.DisplayName),
+                        who: Substitute(Substitute(Substitute(Coalesce(ThisItem.'Assigned to'.DisplayName, "Unassigned"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                    },
+                    With(
+                        {
+                            sc: Switch(r.Status.Value, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"),
+                            pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139"),
+                            ini: If(un, "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))),
+                            ab: If(r.Stg = "Done", "220,252,231", r.Days > 14, "254,226,226", r.Days > 7, "254,243,199", "241,245,249"),
+                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "51,65,85")
+                        },
+                        "<div style='margin:3px 6px 5px 2px;background:white;border:1px solid rgb(226,232,240);border-left:4px solid rgb(" & sc & ");border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,0.10);padding:7px 10px;height:72px;overflow:hidden;font-family:Segoe UI,sans-serif'>" &
+                        "<div style='display:flex;justify-content:space-between;align-items:center;height:18px'>" &
+                        "<span style='font-size:11px;color:rgb(100,116,139);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px'>" & Char(35) & r.ID & " <span style='color:rgb(" & sc & ");font-weight:600'>" & Coalesce(r.Status.Value, "") & "</span></span>" &
+                        "<span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.13);padding:1px 8px;border-radius:9px;white-space:nowrap'>" & UniChar(9679) & " " & Coalesce(r.Priority.Value, "None") & "</span></div>" &
+                        "<div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);line-height:16px;height:32px;overflow:hidden;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & t & "</div>" &
+                        "<div style='display:flex;align-items:center;margin-top:3px;height:20px'>" &
+                        "<span style='display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</span>" &
+                        "<span style='margin-left:6px;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & who & "</span>" &
+                        "<span style='font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></div></div>"
+                    )
+                )
+            OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Width: =Parent.TemplateWidth
+            X: =0
+            Y: =0
+            ZIndex: =1
+
+    "tkCol4 As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
+        BorderThickness: =0
+        DelayItemLoading: =true
         Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "New"), (Coalesce(varTkBPg, 1) - 1) * 4 + 4).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "New")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 4
-        Width: =238
-        X: =32
-        Y: =582
+        Height: =398
+        Items: =Filter(colTkView, Stg = "Enhancement")
+        Layout: =Layout.Vertical
+        LoadingSpinner: =LoadingSpinner.None
+        ShowNavigation: =false
+        ShowScrollbar: =true
+        TemplateFill: =RGBA(0, 0, 0, 0)
+        TemplatePadding: =0
+        TemplateSize: =98
+        Visible: =varTkBoard
+        Width: =248
+        X: =826
+        Y: =286
         ZIndex: =57
 
-    tkBc21 As label:
+        tkCard4 As htmlViewer:
+            Height: =98
+            HtmlText: |-
+                =With(
+                    {
+                        r: ThisItem,
+                        un: IsBlank(ThisItem.'Assigned to'.DisplayName),
+                        who: Substitute(Substitute(Substitute(Coalesce(ThisItem.'Assigned to'.DisplayName, "Unassigned"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                    },
+                    With(
+                        {
+                            sc: Switch(r.Status.Value, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"),
+                            pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139"),
+                            ini: If(un, "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))),
+                            ab: If(r.Stg = "Done", "220,252,231", r.Days > 14, "254,226,226", r.Days > 7, "254,243,199", "241,245,249"),
+                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "51,65,85")
+                        },
+                        "<div style='margin:3px 6px 5px 2px;background:white;border:1px solid rgb(226,232,240);border-left:4px solid rgb(" & sc & ");border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,0.10);padding:7px 10px;height:72px;overflow:hidden;font-family:Segoe UI,sans-serif'>" &
+                        "<div style='display:flex;justify-content:space-between;align-items:center;height:18px'>" &
+                        "<span style='font-size:11px;color:rgb(100,116,139);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px'>" & Char(35) & r.ID & " <span style='color:rgb(" & sc & ");font-weight:600'>" & Coalesce(r.Status.Value, "") & "</span></span>" &
+                        "<span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.13);padding:1px 8px;border-radius:9px;white-space:nowrap'>" & UniChar(9679) & " " & Coalesce(r.Priority.Value, "None") & "</span></div>" &
+                        "<div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);line-height:16px;height:32px;overflow:hidden;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & t & "</div>" &
+                        "<div style='display:flex;align-items:center;margin-top:3px;height:20px'>" &
+                        "<span style='display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</span>" &
+                        "<span style='margin-left:6px;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & who & "</span>" &
+                        "<span style='font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></div></div>"
+                    )
+                )
+            OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Width: =Parent.TemplateWidth
+            X: =0
+            Y: =0
+            ZIndex: =1
+
+    "tkCol5 As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
+        BorderThickness: =0
+        DelayItemLoading: =true
         Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "In progress"), (Coalesce(varTkBPg, 1) - 1) * 4 + 1).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "In progress")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 1
-        Width: =238
-        X: =298
-        Y: =288
+        Height: =398
+        Items: =Filter(colTkView, Stg = "Done")
+        Layout: =Layout.Vertical
+        LoadingSpinner: =LoadingSpinner.None
+        ShowNavigation: =false
+        ShowScrollbar: =true
+        TemplateFill: =RGBA(0, 0, 0, 0)
+        TemplatePadding: =0
+        TemplateSize: =98
+        Visible: =varTkBoard
+        Width: =248
+        X: =1092
+        Y: =286
         ZIndex: =58
 
-    tkBc22 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "In progress"), (Coalesce(varTkBPg, 1) - 1) * 4 + 2).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "In progress")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 2
-        Width: =238
-        X: =298
-        Y: =386
-        ZIndex: =59
+        tkCard5 As htmlViewer:
+            Height: =98
+            HtmlText: |-
+                =With(
+                    {
+                        r: ThisItem,
+                        un: IsBlank(ThisItem.'Assigned to'.DisplayName),
+                        who: Substitute(Substitute(Substitute(Coalesce(ThisItem.'Assigned to'.DisplayName, "Unassigned"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                    },
+                    With(
+                        {
+                            sc: Switch(r.Status.Value, "Open", "37,99,235", "Under Review by IT", "79,70,229", "Under Review by Business Support", "79,70,229", "WIP by IT", "124,58,237", "WIP by Business Support", "124,58,237", "WIP by 3rd Party", "124,58,237", "WIP by Ops", "124,58,237", "Under Validation by Business", "217,119,6", "Additional Info Needed", "234,88,12", "Requirements Provided", "8,145,178", "Enhancement Requested", "13,148,136", "Resolved", "22,163,74", "Closed", "100,116,139", "71,85,105"),
+                            pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139"),
+                            ini: If(un, "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))),
+                            ab: If(r.Stg = "Done", "220,252,231", r.Days > 14, "254,226,226", r.Days > 7, "254,243,199", "241,245,249"),
+                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "51,65,85")
+                        },
+                        "<div style='margin:3px 6px 5px 2px;background:white;border:1px solid rgb(226,232,240);border-left:4px solid rgb(" & sc & ");border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,0.10);padding:7px 10px;height:72px;overflow:hidden;font-family:Segoe UI,sans-serif'>" &
+                        "<div style='display:flex;justify-content:space-between;align-items:center;height:18px'>" &
+                        "<span style='font-size:11px;color:rgb(100,116,139);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px'>" & Char(35) & r.ID & " <span style='color:rgb(" & sc & ");font-weight:600'>" & Coalesce(r.Status.Value, "") & "</span></span>" &
+                        "<span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.13);padding:1px 8px;border-radius:9px;white-space:nowrap'>" & UniChar(9679) & " " & Coalesce(r.Priority.Value, "None") & "</span></div>" &
+                        "<div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);line-height:16px;height:32px;overflow:hidden;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & t & "</div>" &
+                        "<div style='display:flex;align-items:center;margin-top:3px;height:20px'>" &
+                        "<span style='display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</span>" &
+                        "<span style='margin-left:6px;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & who & "</span>" &
+                        "<span style='font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></div></div>"
+                    )
+                )
+            OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Width: =Parent.TemplateWidth
+            X: =0
+            Y: =0
+            ZIndex: =1
 
-    tkBc23 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "In progress"), (Coalesce(varTkBPg, 1) - 1) * 4 + 3).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "In progress")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 3
-        Width: =238
-        X: =298
-        Y: =484
-        ZIndex: =60
-
-    tkBc24 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "In progress"), (Coalesce(varTkBPg, 1) - 1) * 4 + 4).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "In progress")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 4
-        Width: =238
-        X: =298
-        Y: =582
-        ZIndex: =61
-
-    tkBc31 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Pending business"), (Coalesce(varTkBPg, 1) - 1) * 4 + 1).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Pending business")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 1
-        Width: =238
-        X: =564
-        Y: =288
-        ZIndex: =62
-
-    tkBc32 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Pending business"), (Coalesce(varTkBPg, 1) - 1) * 4 + 2).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Pending business")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 2
-        Width: =238
-        X: =564
-        Y: =386
-        ZIndex: =63
-
-    tkBc33 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Pending business"), (Coalesce(varTkBPg, 1) - 1) * 4 + 3).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Pending business")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 3
-        Width: =238
-        X: =564
-        Y: =484
-        ZIndex: =64
-
-    tkBc34 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Pending business"), (Coalesce(varTkBPg, 1) - 1) * 4 + 4).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Pending business")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 4
-        Width: =238
-        X: =564
-        Y: =582
-        ZIndex: =65
-
-    tkBc41 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Enhancement"), (Coalesce(varTkBPg, 1) - 1) * 4 + 1).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Enhancement")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 1
-        Width: =238
-        X: =830
-        Y: =288
-        ZIndex: =66
-
-    tkBc42 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Enhancement"), (Coalesce(varTkBPg, 1) - 1) * 4 + 2).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Enhancement")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 2
-        Width: =238
-        X: =830
-        Y: =386
-        ZIndex: =67
-
-    tkBc43 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Enhancement"), (Coalesce(varTkBPg, 1) - 1) * 4 + 3).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Enhancement")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 3
-        Width: =238
-        X: =830
-        Y: =484
-        ZIndex: =68
-
-    tkBc44 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Enhancement"), (Coalesce(varTkBPg, 1) - 1) * 4 + 4).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Enhancement")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 4
-        Width: =238
-        X: =830
-        Y: =582
-        ZIndex: =69
-
-    tkBc51 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Done"), (Coalesce(varTkBPg, 1) - 1) * 4 + 1).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Done")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 1
-        Width: =238
-        X: =1096
-        Y: =288
-        ZIndex: =70
-
-    tkBc52 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Done"), (Coalesce(varTkBPg, 1) - 1) * 4 + 2).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Done")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 2
-        Width: =238
-        X: =1096
-        Y: =386
-        ZIndex: =71
-
-    tkBc53 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Done"), (Coalesce(varTkBPg, 1) - 1) * 4 + 3).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Done")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 3
-        Width: =238
-        X: =1096
-        Y: =484
-        ZIndex: =72
-
-    tkBc54 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =90
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(Filter(colTkView, Stg = "Done"), (Coalesce(varTkBPg, 1) - 1) * 4 + 4).ID))
-        Text: =""
-        Tooltip: ="Open ticket details"
-        Visible: =varTkBoard && CountRows(Filter(colTkView, Stg = "Done")) >= (Coalesce(varTkBPg, 1) - 1) * 4 + 4
-        Width: =238
-        X: =1096
-        Y: =582
-        ZIndex: =73
-
-    tkViewSw As image:
-        Height: =36
-        Image: ="data:image/svg+xml;utf8," & EncodeUrl(If(varTkBoard, "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 36'><rect x='0.5' y='0.5' width='159' height='35' rx='17.5' fill='white' stroke='rgb(203,213,225)'/><rect x='81' y='3' width='76' height='30' rx='15' fill='rgb(37,99,235)'/><g fill='rgb(100,116,139)'><rect x='17' y='12' width='12' height='2' rx='1'/><rect x='17' y='17' width='12' height='2' rx='1'/><rect x='17' y='22' width='12' height='2' rx='1'/></g><text x='35' y='22.5' font-family='Segoe UI' font-size='11.5' font-weight='600' fill='rgb(100,116,139)'>List</text><g fill='rgb(255,255,255)'><rect x='93' y='11' width='4' height='14' rx='1'/><rect x='99' y='11' width='4' height='10' rx='1'/><rect x='105' y='11' width='4' height='12' rx='1'/></g><text x='114' y='22.5' font-family='Segoe UI' font-size='11.5' font-weight='600' fill='rgb(255,255,255)'>Board</text></svg>", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 36'><rect x='0.5' y='0.5' width='159' height='35' rx='17.5' fill='white' stroke='rgb(203,213,225)'/><rect x='3' y='3' width='76' height='30' rx='15' fill='rgb(37,99,235)'/><g fill='rgb(255,255,255)'><rect x='17' y='12' width='12' height='2' rx='1'/><rect x='17' y='17' width='12' height='2' rx='1'/><rect x='17' y='22' width='12' height='2' rx='1'/></g><text x='35' y='22.5' font-family='Segoe UI' font-size='11.5' font-weight='600' fill='rgb(255,255,255)'>List</text><g fill='rgb(100,116,139)'><rect x='93' y='11' width='4' height='14' rx='1'/><rect x='99' y='11' width='4' height='10' rx='1'/><rect x='105' y='11' width='4' height='12' rx='1'/></g><text x='114' y='22.5' font-family='Segoe UI' font-size='11.5' font-weight='600' fill='rgb(100,116,139)'>Board</text></svg>"))
+    tkViewTabs As modernTabList:
+        Default: |-
+            =If(varTkBoard, {Value: "Board"}, {Value: "List"})
+        Height: =40
+        Items: |-
+            =Table({Value: "List"}, {Value: "Board"})
+        OnChange: =Set(varTkBoard, Self.Selected.Value = "Board")
         Width: =160
         X: =1182
-        Y: =194
-        ZIndex: =74
+        Y: =192
+        ZIndex: =59
 
-    tkViewList As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkBoard, false)
-        Text: =""
-        Tooltip: ="Show tickets as a list"
-        Width: =76
-        X: =1185
-        Y: =197
-        ZIndex: =75
-
-    tkViewBoard As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.06)
-        OnSelect: =Set(varTkBoard, true); Set(varTkBPg, 1)
-        Text: =""
-        Tooltip: ="Show tickets as a kanban board by stage"
-        Width: =76
-        X: =1263
-        Y: =197
-        ZIndex: =76
+    tkClock As timer:
+        AutoStart: =true
+        Duration: =30000
+        Height: =10
+        OnTimerEnd: |-
+            =Set(varClock, Now());
+            If(!IsBlank(varOpenAt) && DateDiff(varOpenAt, Now(), TimeUnit.Minutes) >= 10 && IsBlank(varTkSel), Select(tkBtnRefresh))
+        Repeat: =true
+        Visible: =false
+        Width: =10
+        X: =0
+        Y: =0
+        ZIndex: =60
 
     tkSkel As image:
         Height: =448
