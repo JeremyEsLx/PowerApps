@@ -481,48 +481,61 @@ TeamScreen As screen:
 
     tmPgPrev As label:
         Align: =Align.Center
-        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+        DisabledColor: =RGBA(148, 163, 184, 1)
+        DisabledFill: =RGBA(248, 250, 252, 1)
+        DisplayMode: =If(Coalesce(varTmPage, 1) <= 1, DisplayMode.Disabled, DisplayMode.Edit)
         Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
+        FontWeight: =FontWeight.Semibold
         Height: =36
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverColor: =RGBA(29, 78, 216, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varTmPage, Max(1, Coalesce(varTmPage, 1) - 1))
-        Size: =12
-        Text: ="<"
-        Width: =40
+        Size: =10
+        Text: =UniChar(8249) & "   Prev"
+        Width: =92
         X: =24
         Y: =712
         ZIndex: =25
 
     tmPgLbl As label:
         Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
+        Color: =RGBA(51, 65, 85, 1)
         Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
         Height: =36
         Size: =10
         Text: ="Page " & Coalesce(varTmPage, 1) & " of " & Max(1, RoundUp(CountRows(colTeam) / 12, 0)) & "   |   " & CountRows(colTeam) & " people, busiest first"
         Width: =320
-        X: =68
+        X: =120
         Y: =712
         ZIndex: =26
 
     tmPgNext As label:
         Align: =Align.Center
-        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+        DisabledColor: =RGBA(148, 163, 184, 1)
+        DisabledFill: =RGBA(248, 250, 252, 1)
+        DisplayMode: =If(Coalesce(varTmPage, 1) >= RoundUp(CountRows(colTeam) / 12, 0), DisplayMode.Disabled, DisplayMode.Edit)
         Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
+        FontWeight: =FontWeight.Semibold
         Height: =36
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverColor: =RGBA(29, 78, 216, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varTmPage, Min(Max(1, RoundUp(CountRows(colTeam) / 12, 0)), Coalesce(varTmPage, 1) + 1))
-        Size: =12
-        Text: =">"
-        Width: =40
-        X: =392
+        Size: =10
+        Text: ="Next   " & UniChar(8250)
+        Width: =92
+        X: =444
         Y: =712
         ZIndex: =27

@@ -478,8 +478,11 @@ CategoriesScreen As screen:
 
     ctBtnPrevPage As modernButton:
         Height: =34
+        DisplayMode: =If(Coalesce(varCtPage, 1) <= 1, DisplayMode.Disabled, DisplayMode.Edit)
+        Icon: ="ChevronLeft"
         OnSelect: =If(Coalesce(varCtPage, 1) > 1, Set(varCtPage, Coalesce(varCtPage, 1) - 1))
-        Text: ="<"
+        Text: =""
+        Tooltip: ="Previous page"
         Width: =44
         X: =1102
         Y: =720
@@ -506,7 +509,9 @@ CategoriesScreen As screen:
                 Coalesce(varCtPage, 1) < RoundUp(CountRows(Distinct(Filter(colTickets, !IsBlank('Support Category'.Value)), 'Support Category'.Value)) / 14, 0),
                 Set(varCtPage, Coalesce(varCtPage, 1) + 1)
             )
-        Text: =">"
+        Icon: ="ChevronRight"
+        Text: =""
+        Tooltip: ="Next page"
         Width: =44
         X: =1294
         Y: =720

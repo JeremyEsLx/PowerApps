@@ -44,7 +44,9 @@ WeeklyReportScreen As screen:
     wrBtnPrevWeek As modernButton:
         Height: =36
         OnSelect: =Set(varWeek, Max(1, varWeek - 1))
-        Text: ="<"
+        Icon: ="ChevronLeft"
+        Text: =""
+        Tooltip: ="Previous week"
         Width: =32
         X: =1028
         Y: =14
@@ -66,7 +68,9 @@ WeeklyReportScreen As screen:
     wrBtnNextWeek As modernButton:
         Height: =36
         OnSelect: =Set(varWeek, Min(53, varWeek + 1))
-        Text: =">"
+        Icon: ="ChevronRight"
+        Text: =""
+        Tooltip: ="Next week"
         Width: =32
         X: =1200
         Y: =14

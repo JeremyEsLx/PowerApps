@@ -40,7 +40,9 @@ MonthlySummaryScreen As screen:
                     Set(varMsMonth, varMsMonth - 1)
                 )
             )
-        Text: ="<"
+        Icon: ="ChevronLeft"
+        Text: =""
+        Tooltip: ="Previous month"
         Width: =32
         X: =1028
         Y: =14
@@ -70,7 +72,9 @@ MonthlySummaryScreen As screen:
                     Set(varMsMonth, varMsMonth + 1)
                 )
             )
-        Text: =">"
+        Icon: ="ChevronRight"
+        Text: =""
+        Tooltip: ="Next month"
         Width: =32
         X: =1200
         Y: =14

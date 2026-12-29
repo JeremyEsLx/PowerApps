@@ -1069,15 +1069,18 @@ FiltersScreen As screen:
         Align: =Align.Center
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
-        Fill: =RGBA(248, 250, 252, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledColor: =RGBA(203, 213, 225, 1)
+        DisabledFill: =RGBA(255, 255, 255, 1)
+        DisplayMode: =If(varFsDdPg <= 1, DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
         Height: =28
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varFsDdPg, Max(1, varFsDdPg - 1))
-        Size: =11
-        Text: ="<"
+        Size: =14
+        Text: =UniChar(8249)
         Visible: =varFsDd > 0 && CountRows(colFsDd) > 18
         Width: =36
         X: =fsDdPanel.X + 8
@@ -1101,15 +1104,18 @@ FiltersScreen As screen:
         Align: =Align.Center
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
-        Fill: =RGBA(248, 250, 252, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledColor: =RGBA(203, 213, 225, 1)
+        DisabledFill: =RGBA(255, 255, 255, 1)
+        DisplayMode: =If(varFsDdPg >= RoundUp(CountRows(colFsDd) / 18, 0), DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
         Height: =28
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varFsDdPg, Min(RoundUp(CountRows(colFsDd) / 18, 0), varFsDdPg + 1))
-        Size: =11
-        Text: =">"
+        Size: =14
+        Text: =UniChar(8250)
         Visible: =varFsDd > 0 && CountRows(colFsDd) > 18
         Width: =36
         X: =fsDdPanel.X + 172

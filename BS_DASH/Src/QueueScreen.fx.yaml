@@ -604,49 +604,62 @@ QueueScreen As screen:
 
     quPgPrev As label:
         Align: =Align.Center
-        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+        DisabledColor: =RGBA(148, 163, 184, 1)
+        DisabledFill: =RGBA(248, 250, 252, 1)
+        DisplayMode: =If(Coalesce(varQuPage, 1) <= 1, DisplayMode.Disabled, DisplayMode.Edit)
         Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
+        FontWeight: =FontWeight.Semibold
         Height: =36
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverColor: =RGBA(29, 78, 216, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varQuPage, Max(1, Coalesce(varQuPage, 1) - 1))
-        Size: =12
-        Text: ="<"
-        Width: =40
+        Size: =10
+        Text: =UniChar(8249) & "   Prev"
+        Width: =92
         X: =24
         Y: =716
         ZIndex: =29
 
     quPgLbl As label:
         Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
+        Color: =RGBA(51, 65, 85, 1)
         Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
         Height: =36
         Size: =10
         Text: ="Page " & Coalesce(varQuPage, 1) & " of " & Max(1, RoundUp(CountRows(colQView) / 13, 0))
-        Width: =200
-        X: =68
+        Width: =140
+        X: =120
         Y: =716
         ZIndex: =30
 
     quPgNext As label:
         Align: =Align.Center
-        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+        DisabledColor: =RGBA(148, 163, 184, 1)
+        DisabledFill: =RGBA(248, 250, 252, 1)
+        DisplayMode: =If(Coalesce(varQuPage, 1) >= RoundUp(CountRows(colQView) / 13, 0), DisplayMode.Disabled, DisplayMode.Edit)
         Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
+        FontWeight: =FontWeight.Semibold
         Height: =36
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverColor: =RGBA(29, 78, 216, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varQuPage, Min(Max(1, RoundUp(CountRows(colQView) / 13, 0)), Coalesce(varQuPage, 1) + 1))
-        Size: =12
-        Text: =">"
-        Width: =40
-        X: =272
+        Size: =10
+        Text: ="Next   " & UniChar(8250)
+        Width: =92
+        X: =264
         Y: =716
         ZIndex: =31
 
@@ -1149,15 +1162,18 @@ QueueScreen As screen:
         Align: =Align.Center
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
-        Fill: =RGBA(248, 250, 252, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledColor: =RGBA(203, 213, 225, 1)
+        DisabledFill: =RGBA(255, 255, 255, 1)
+        DisplayMode: =If(varQuDdPg <= 1, DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
         Height: =28
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varQuDdPg, Max(1, varQuDdPg - 1))
-        Size: =11
-        Text: ="<"
+        Size: =14
+        Text: =UniChar(8249)
         Visible: =varQuDd > 0 && CountRows(colQuDd) > 18
         Width: =36
         X: =quDdPanel.X + 8
@@ -1181,15 +1197,18 @@ QueueScreen As screen:
         Align: =Align.Center
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
-        Fill: =RGBA(248, 250, 252, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledColor: =RGBA(203, 213, 225, 1)
+        DisabledFill: =RGBA(255, 255, 255, 1)
+        DisplayMode: =If(varQuDdPg >= RoundUp(CountRows(colQuDd) / 18, 0), DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
         Height: =28
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varQuDdPg, Min(RoundUp(CountRows(colQuDd) / 18, 0), varQuDdPg + 1))
-        Size: =11
-        Text: =">"
+        Size: =14
+        Text: =UniChar(8250)
         Visible: =varQuDd > 0 && CountRows(colQuDd) > 18
         Width: =36
         X: =quDdPanel.X + 172

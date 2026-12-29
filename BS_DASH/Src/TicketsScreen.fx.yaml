@@ -2,7 +2,7 @@ TicketsScreen As screen:
     Fill: =RGBA(241, 245, 249, 1)
     OnHidden: =Set(varTkSel, Blank()); Set(varTkDd, 0)
     OnVisible: |-
-        =If(IsBlank(varTkStage), Set(varTkStage, "Active"));
+        =If(IsBlank(varTkStage) || varTkStage = "Done", Set(varTkStage, "Active"));
         If(IsBlank(varTkSort), Set(varTkSort, "new"));
         Set(varTkDd, 0);
         Set(varTkQuick, !IsEmpty(colOpenAll) && !IsEmpty(colTicketsAll) && !IsEmpty(colTeam));
@@ -262,7 +262,13 @@ TicketsScreen As screen:
                     {
                         F: Filter(
                             colTkBase,
-                            (varTkStage = "All" || (varTkStage = "Active" && Stg <> "Done") || Stg = varTkStage) &&
+                            If(
+                                IsBlank(varTkSearch),
+                                varTkStage = "All" || (varTkStage = "Active" && Stg <> "Done") || (varTkStage = "Unassigned" && Stg <> "Done" && IsBlank('Assigned to'.DisplayName)) || Stg = varTkStage,
+                                // Search ignores the stage cards and looks in every loaded ticket, resolved ones included
+                                Text(ID) = Substitute(varTkSearch, Char(35), "") || varTkSearch in Title || varTkSearch in Coalesce('Assigned to'.DisplayName, "Unassigned") ||
+                                varTkSearch in Area.Value || varTkSearch in Status.Value || varTkSearch in 'Support Category'.Value || varTkSearch in System.Value || varTkSearch in 'Description of Issue'
+                            ) &&
                             (IsBlank(varTkWho) || Coalesce('Assigned to'.DisplayName, "Unassigned") = varTkWho) &&
                             (IsBlank(varTkArea) || Coalesce(Area.Value, "No area") = varTkArea) &&
                             (IsBlank(varTkPri) || Coalesce(Priority.Value, "No priority") = varTkPri)
@@ -277,6 +283,11 @@ TicketsScreen As screen:
                     )
                 )
             );
+            // A ticket number that is not loaded (older than the date range) is fetched straight from SharePoint and opened
+            If(
+                !IsBlank(varTkSearch) && IsEmpty(colTkView) && IsNumeric(Substitute(varTkSearch, Char(35), "")),
+                Set(varTkSel, LookUp('Tijuana DC Requests', ID = Value(Substitute(varTkSearch, Char(35), ""))))
+            );
             Set(varTkPage, 1)
         Text: ="Refresh"
         Icon: ="ArrowClockwise"
@@ -284,6 +295,22 @@ TicketsScreen As screen:
         X: =1242
         Y: =14
         ZIndex: =10
+
+    tkSearchSlot As label:
+        BorderColor: =If(IsBlank(varTkSearch), RGBA(71, 85, 105, 1), RGBA(59, 130, 246, 1))
+        BorderThickness: =1
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        PaddingLeft: =14
+        Size: =10
+        Text: =If(IsBlank(varTkSearch), "Search tickets - number, title, person, area, status...", "Searching for " & Char(34) & varTkSearch & Char(34))
+        Tooltip: ="Put a Text input named tkSearchBox on top of this box (see the notes in the chat)"
+        Width: =560
+        X: =640
+        Y: =14
+        ZIndex: =50
 
     tkStages As image:
         Height: =92
@@ -309,10 +336,10 @@ TicketsScreen As screen:
                                 {i: 2, k: "In progress", t: "IN PROGRESS", v: Text(CountRows(Filter(B, Stg = "In progress"))), s: CountRows(Filter(B, Stg = "In progress" && PR <= 2)) & " critical or high", c: "124,58,237"},
                                 {i: 3, k: "Pending business", t: "PENDING BUSINESS", v: Text(CountRows(Filter(B, Stg = "Pending business"))), s: "waiting on the requester", c: "217,119,6"},
                                 {i: 4, k: "Enhancement", t: "ENHANCEMENT", v: Text(CountRows(Filter(B, Stg = "Enhancement"))), s: "enhancement requests", c: "13,148,136"},
-                                {i: 5, k: "Done", t: "DONE", v: Text(CountRows(Filter(B, Stg = "Done"))), s: "created in the date range", c: "22,163,74"}
+                                {i: 5, k: "Unassigned", t: "OPEN AND UNASSIGNED", v: Text(CountRows(Filter(B, Stg <> "Done" && IsBlank('Assigned to'.DisplayName)))), s: "nobody has picked these up", c: "220,38,38"}
                             ),
                             With(
-                                {on: varTkStage = k, x: i * 221.6},
+                                {on: IsBlank(varTkSearch) && varTkStage = k, x: i * 221.6},
                                 "<rect x='" & (x + 0.5) & "' y='0.5' width='209' height='91' fill='" & If(on, "rgb(239,246,255)", "white") & "' stroke='" & If(on, "rgb(37,99,235)", "rgb(226,232,240)") & "' stroke-width='" & If(on, 2, 1) & "'/>" &
                                 "<rect x='" & (x + 14) & "' y='16' width='4' height='14' rx='2' fill='rgb(" & c & ")'/>" &
                                 "<text x='" & (x + 24) & "' y='27' font-size='10' font-weight='600' fill='rgb(100,116,139)'>" & t & "</text>" &
@@ -393,9 +420,9 @@ TicketsScreen As screen:
         Fill: =RGBA(0, 0, 0, 0)
         Height: =92
         HoverFill: =RGBA(37, 99, 235, 0.05)
-        OnSelect: =Set(varTkStage, "Done"); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        OnSelect: =Set(varTkStage, "Unassigned"); Set(varTkViewOnly, true); Select(tkBtnRefresh)
         Text: =""
-        Tooltip: ="Resolved or closed tickets created in the date range"
+        Tooltip: ="Open tickets nobody is assigned to yet"
         Width: =210
         X: =1132
         Y: =76
@@ -616,7 +643,7 @@ TicketsScreen As screen:
         FontWeight: =FontWeight.Semibold
         Height: =36
         Size: =10
-        Text: ="Showing " & CountRows(colTkView) & If(CountRows(colTkView) = 1, " ticket", " tickets") & "  |  " & If(varTkStage = "Active", "All active", varTkStage)
+        Text: =If(IsBlank(varTkSearch), "Showing " & CountRows(colTkView) & If(CountRows(colTkView) = 1, " ticket", " tickets") & "  |  " & Switch(varTkStage, "Active", "All active", "Unassigned", "Open and unassigned", varTkStage), CountRows(colTkView) & If(CountRows(colTkView) = 1, " result", " results") & " for " & Char(34) & varTkSearch & Char(34))
         Width: =236
         X: =1106
         Y: =194
@@ -675,7 +702,7 @@ TicketsScreen As screen:
                                 )
                             )
                         ) &
-                        If(N = 0, "<text x='659' y='240' text-anchor='middle' font-size='14' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading tickets...", "No tickets match - pick another stage or clear the filters") & "</text>", "") &
+                        If(N = 0, "<text x='659' y='240' text-anchor='middle' font-size='14' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading tickets...", !IsBlank(varTkSearch), "No ticket matches that search - try a ticket number, a word from the title or a name", "No tickets match - pick another stage or clear the filters") & "</text>", "") &
                         "</g></svg>"
                     )
                 )
@@ -843,49 +870,62 @@ TicketsScreen As screen:
 
     tkPgPrev As label:
         Align: =Align.Center
-        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+        DisabledColor: =RGBA(148, 163, 184, 1)
+        DisabledFill: =RGBA(248, 250, 252, 1)
+        DisplayMode: =If(Coalesce(varTkPage, 1) <= 1, DisplayMode.Disabled, DisplayMode.Edit)
         Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
+        FontWeight: =FontWeight.Semibold
         Height: =36
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverColor: =RGBA(29, 78, 216, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varTkPage, Max(1, Coalesce(varTkPage, 1) - 1))
-        Size: =12
-        Text: ="<"
-        Width: =40
+        Size: =10
+        Text: =UniChar(8249) & "   Prev"
+        Width: =92
         X: =24
         Y: =702
         ZIndex: =46
 
     tkPgLbl As label:
         Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
+        Color: =RGBA(51, 65, 85, 1)
         Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
         Height: =36
         Size: =10
         Text: ="Page " & Coalesce(varTkPage, 1) & " of " & Max(1, RoundUp(CountRows(colTkView) / 13, 0))
-        Width: =200
-        X: =68
+        Width: =140
+        X: =120
         Y: =702
         ZIndex: =47
 
     tkPgNext As label:
         Align: =Align.Center
-        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+        DisabledColor: =RGBA(148, 163, 184, 1)
+        DisabledFill: =RGBA(248, 250, 252, 1)
+        DisplayMode: =If(Coalesce(varTkPage, 1) >= RoundUp(CountRows(colTkView) / 13, 0), DisplayMode.Disabled, DisplayMode.Edit)
         Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
+        FontWeight: =FontWeight.Semibold
         Height: =36
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverColor: =RGBA(29, 78, 216, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varTkPage, Min(Max(1, RoundUp(CountRows(colTkView) / 13, 0)), Coalesce(varTkPage, 1) + 1))
-        Size: =12
-        Text: =">"
-        Width: =40
-        X: =272
+        Size: =10
+        Text: ="Next   " & UniChar(8250)
+        Width: =92
+        X: =264
         Y: =702
         ZIndex: =48
 
@@ -895,9 +935,9 @@ TicketsScreen As screen:
         Font: =App.Theme.Font
         Height: =36
         Size: =9
-        Text: ="Click a ticket to see all its details and comments. Active stages list every open ticket (any age). Done lists tickets created in the last " & Coalesce(varRangeDays, gblDays) & " days."
-        Width: =1010
-        X: =332
+        Text: ="Click a ticket to see all its details and comments. Stages list every open ticket (any age). Search also finds resolved tickets from the last " & Coalesce(varRangeDays, gblDays) & " days, and any ticket by its number."
+        Width: =970
+        X: =372
         Y: =702
         ZIndex: =49
 
@@ -1247,15 +1287,18 @@ TicketsScreen As screen:
         Align: =Align.Center
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
-        Fill: =RGBA(248, 250, 252, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledColor: =RGBA(203, 213, 225, 1)
+        DisabledFill: =RGBA(255, 255, 255, 1)
+        DisplayMode: =If(varTkDdPg <= 1, DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
         Height: =28
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varTkDdPg, Max(1, varTkDdPg - 1))
-        Size: =11
-        Text: ="<"
+        Size: =14
+        Text: =UniChar(8249)
         Visible: =varTkDd > 0 && CountRows(colTkDd) > 18
         Width: =36
         X: =tkDdPanel.X + 8
@@ -1279,15 +1322,18 @@ TicketsScreen As screen:
         Align: =Align.Center
         BorderColor: =RGBA(226, 232, 240, 1)
         BorderThickness: =1
-        Color: =RGBA(30, 41, 59, 1)
-        Fill: =RGBA(248, 250, 252, 1)
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledColor: =RGBA(203, 213, 225, 1)
+        DisabledFill: =RGBA(255, 255, 255, 1)
+        DisplayMode: =If(varTkDdPg >= RoundUp(CountRows(colTkDd) / 18, 0), DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Bold
         Height: =28
-        HoverFill: =RGBA(226, 232, 240, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
         OnSelect: =Set(varTkDdPg, Min(RoundUp(CountRows(colTkDd) / 18, 0), varTkDdPg + 1))
-        Size: =11
-        Text: =">"
+        Size: =14
+        Text: =UniChar(8250)
         Visible: =varTkDd > 0 && CountRows(colTkDd) > 18
         Width: =36
         X: =tkDdPanel.X + 172
