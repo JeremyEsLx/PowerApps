@@ -1,0 +1,551 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  CategoriesScreen:
+    Properties:
+      Fill: =RGBA(241, 245, 249, 1)
+      OnVisible: |
+        =Set(varCtPage, 1);
+        If(
+            IsEmpty(colTickets),
+            ClearCollect(
+                colTickets,
+                SortByColumns(
+                    Filter('Tijuana DC Requests', Created >= Coalesce(varFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)) && Created < DateAdd(Coalesce(varTo, Today()), 1, TimeUnit.Days)),
+                    "Created",
+                    SortOrder.Descending
+                )
+            );
+            ClearCollect(colTicketsAll, colTickets); RemoveIf(colTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varTicketsAt, Now())
+        )
+    Children:
+      - ctHeaderBar:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(71, 69, 64, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(30, 41, 59, 1)
+            Font: =Font.'Open Sans'
+            Height: =64
+            Size: =14
+            Text: =""
+            Width: =1366
+      - ctTitle:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(51, 65, 85, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =10
+            Text: ="Dashboards"
+            Width: =96
+            X: =66
+            Y: =10
+      - ctSubtitle:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Height: =20
+            Size: =9
+            Text: ="Screen 5/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
+            Tooltip: ="Every support category, last " & Coalesce(varRangeDays, gblDays) & " days"
+            Width: =210
+            X: =66
+            Y: =35
+      - ctCutoffWarn:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(220, 38, 38, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =16
+            Size: =9
+            Text: ="Showing only the newest " & CountRows(colTickets) & " tickets (row limit) - lower gblDays in App.Formulas"
+            Visible: =CountRows(colTickets) >= 2000
+            Width: =1366
+            Y: =64
+      - ctBtnRefresh:
+          Control: ModernButton@1.0.0
+          Properties:
+            BorderStyle: =
+            Font: =
+            Height: =36
+            Icon: ="ArrowClockwise"
+            OnSelect: |
+              =ClearCollect(
+                  colTickets,
+                  SortByColumns(
+                      Filter('Tijuana DC Requests', Created >= Coalesce(varFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)) && Created < DateAdd(Coalesce(varTo, Today()), 1, TimeUnit.Days)),
+                      "Created",
+                      SortOrder.Descending
+                  )
+              );
+              Set(varCtPage, 1);
+              ClearCollect(colTicketsAll, colTickets); RemoveIf(colTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varTicketsAt, Now());
+              Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & Coalesce(varRangeDays, gblDays) & " days)", NotificationType.Success)
+            Size: =
+            Text: ="Refresh"
+            Width: =100
+            X: =1242
+            Y: =14
+      - ctTable:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            DisabledFill: =RGBA(119, 119, 119, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =630
+            Image: |-
+              =With(
+                  {
+                      // One row of numbers per support category (blank category = "No category")
+                      All: ForAll(
+                          GroupBy(
+                              AddColumns(colTickets, CatName, Coalesce('Support Category'.Value, "No category")),
+                              CatName,
+                              Grouped
+                          ) As g,
+                          With(
+                              {
+                                  Opn: Filter(g.Grouped, Status.Value <> "Resolved" && Status.Value <> "Closed"),
+                                  Dn: Filter(g.Grouped, (Status.Value = "Resolved" || Status.Value = "Closed") && !IsBlank('Closure Date & Time'))
+                              },
+                              {
+                                  CatName: g.CatName,
+                                  Total: CountRows(g.Grouped),
+                                  Open: CountRows(Opn),
+                                  ResT: CountRows(Dn),
+                                  In24: CountRows(Filter(Dn, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours) <= 24)),
+                                  AvgH: If(CountRows(Dn) = 0, Blank(), Round(Average(Dn, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), 1)),
+                                  Pieces: Sum(g.Grouped, Coalesce('Qty affected pieces', 0)),
+                                  L28: CountRows(Filter(g.Grouped, Created >= DateAdd(Today(), -28, TimeUnit.Days))),
+                                  P28: CountRows(Filter(g.Grouped, Created >= DateAdd(Today(), -56, TimeUnit.Days) && Created < DateAdd(Today(), -28, TimeUnit.Days))),
+                                  TopArea: First(
+                                      SortByColumns(
+                                          ForAll(
+                                              GroupBy(AddColumns(g.Grouped, AreaName, Coalesce(Area.Value, "-")), AreaName, AG),
+                                              {AreaName: AreaName, C: CountRows(AG)}
+                                          ),
+                                          "C",
+                                          SortOrder.Descending
+                                      )
+                                  ).AreaName,
+                                  Lup: CountRows(Filter(g.Grouped, System.Value = "AFS 1 LUP")),
+                                  Dwp: CountRows(Filter(g.Grouped, System.Value = "AFS 1 DWP")),
+                                  Oldest: If(CountRows(Opn) = 0, Blank(), Max(Opn, DateDiff(Created, Today(), TimeUnit.Days))),
+                                  LastT: Max(g.Grouped, Created)
+                              }
+                          )
+                      )
+                  },
+                  With(
+                      {
+                          Cats: SortByColumns(Filter(All, CatName <> "No category"), "Total", SortOrder.Descending),
+                          NoCat: LookUp(All, CatName = "No category")
+                      },
+                      With(
+                          {
+                              // 14 categories per page; "No category" is always pinned at the bottom
+                              Off: (Coalesce(varCtPage, 1) - 1) * 14,
+                              MaxT: Max(1, Max(Cats, Total)),
+                              AllN: Max(1, CountRows(colTickets))
+                          },
+                          With(
+                              {N: Max(0, Min(14, CountRows(Cats) - Off)), HasNo: If(IsBlank(NoCat), 0, 1)},
+                              "data:image/svg+xml;utf8," &
+                              EncodeUrl(
+                                  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 630'><g font-family='Segoe UI'>" &
+                                  "<text x='16' y='30' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>All support categories</text>" &
+                                  "<text x='16' y='50' font-size='11' fill='rgb(100,116,139)'>Tickets created in the last " & Coalesce(varRangeDays, gblDays) & " days - " & CountRows(colTickets) & " tickets in " & CountRows(Cats) &
+                                  " categories, sorted by number of tickets. Change = last 28 days vs the 28 days before.</text>" &
+                                  // Column headers
+                                  "<rect x='16' y='64' width='1286' height='28' rx='4' fill='rgb(241,245,249)'/>" &
+                                  "<g font-size='10' font-weight='bold' fill='rgb(71,85,105)'>" &
+                                  "<text x='28' y='82' text-anchor='middle'>#</text>" &
+                                  "<text x='44' y='82'>SUPPORT CATEGORY</text>" &
+                                  "<text x='330' y='82'>SHARE</text>" &
+                                  "<text x='520' y='82' text-anchor='end'>TICKETS</text>" &
+                                  "<text x='585' y='82' text-anchor='end'>OPEN</text>" &
+                                  "<text x='660' y='82' text-anchor='end'>IN 24H</text>" &
+                                  "<text x='740' y='82' text-anchor='end'>AVG HOURS</text>" &
+                                  "<text x='830' y='82' text-anchor='end'>PIECES</text>" &
+                                  "<text x='905' y='82' text-anchor='end'>LAST 28D</text>" &
+                                  "<text x='975' y='82' text-anchor='end'>PREV 28D</text>" &
+                                  "<text x='1045' y='82' text-anchor='end'>CHANGE</text>" &
+                                  "<text x='1070' y='82'>TOP AREA</text>" &
+                                  "<text x='1190' y='82'>SYSTEM</text>" &
+                                  "</g>" &
+                                  If(
+                                      N + HasNo = 0,
+                                      "<text x='659' y='320' text-anchor='middle' font-size='13' fill='rgb(100,116,139)'>No tickets loaded</text>",
+                                      Concat(
+                                          Sequence(N + HasNo),
+                                          With(
+                                              {pin: Value > N, rowNo: Value},
+                                              With(
+                                                  {
+                                                      r: If(pin, NoCat, Index(Cats, Off + rowNo)),
+                                                      y: If(pin, 588, 96 + ((rowNo - 1) * 34))
+                                                  },
+                                                  With(
+                                                      {
+                                                          nm: Substitute(Substitute(Left(r.CatName, 42), "&", "&amp;"), "<", "&lt;"),
+                                                          ar: Substitute(Substitute(Left(r.TopArea, 16), "&", "&amp;"), "<", "&lt;"),
+                                                          d: r.L28 - r.P28,
+                                                          sw: Min(80, Max(2, Round((r.Total / MaxT) * 80, 1)))
+                                                      },
+                                                      // Row background: amber for No category, light stripes for the rest
+                                                      If(
+                                                          pin,
+                                                          "<rect x='16' y='" & y & "' width='1286' height='34' rx='4' fill='rgb(254,243,199)'/>",
+                                                          If(Mod(rowNo, 2) = 0, "<rect x='16' y='" & y & "' width='1286' height='34' fill='rgb(248,250,252)'/>", "")
+                                                      ) &
+                                                      "<text x='28' y='" & (y + 21) & "' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(pin, "-", Off + rowNo) & "</text>" &
+                                                      "<text x='44' y='" & (y + 15) & "' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & nm & "</text>" &
+                                                      "<text x='44' y='" & (y + 28) & "' font-size='10' fill='rgb(100,116,139)'>" &
+                                                      If(
+                                                          pin,
+                                                          "Tickets with no support category (not ranked)",
+                                                          If(r.Open > 0, "Oldest open " & r.Oldest & " days", "Last ticket " & Text(r.LastT, "mm/dd/yyyy"))
+                                                      ) & "</text>" &
+                                                      // Share of all loaded tickets
+                                                      "<rect x='330' y='" & (y + 13) & "' width='80' height='8' rx='4' fill='rgb(226,232,240)'/>" &
+                                                      "<rect x='330' y='" & (y + 13) & "' width='" & sw & "' height='8' rx='4' fill='" & If(pin, "rgb(217,119,6)", "rgb(13,148,136)") & "'/>" &
+                                                      "<text x='416' y='" & (y + 21) & "' font-size='10' fill='rgb(100,116,139)'>" & Round((r.Total / AllN) * 100, 1) & "%</text>" &
+                                                      "<g font-size='12'>" &
+                                                      "<text x='520' y='" & (y + 21) & "' text-anchor='end' font-weight='bold' fill='rgb(15,23,42)'>" & r.Total & "</text>" &
+                                                      "<text x='585' y='" & (y + 21) & "' text-anchor='end' fill='" & If(r.Open > 0, "rgb(217,119,6)", "rgb(148,163,184)") & "'>" & r.Open & "</text>" &
+                                                      "<text x='660' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & If(r.ResT = 0, "-", Round((r.In24 / r.ResT) * 100, 0) & "%") & "</text>" &
+                                                      "<text x='740' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & If(IsBlank(r.AvgH), "-", r.AvgH & "h") & "</text>" &
+                                                      "<text x='830' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & Text(r.Pieces, "#,##0") & "</text>" &
+                                                      "<text x='905' y='" & (y + 21) & "' text-anchor='end' font-weight='bold' fill='rgb(15,23,42)'>" & r.L28 & "</text>" &
+                                                      "<text x='975' y='" & (y + 21) & "' text-anchor='end' fill='rgb(100,116,139)'>" & r.P28 & "</text>" &
+                                                      "<text x='1045' y='" & (y + 21) & "' text-anchor='end' font-weight='bold' fill='" &
+                                                      If(d > 0, "rgb(220,38,38)", d < 0, "rgb(22,163,74)", "rgb(148,163,184)") & "'>" & If(d > 0, "+" & d, Text(d)) & "</text>" &
+                                                      "<text x='1070' y='" & (y + 21) & "' fill='rgb(51,65,85)'>" & ar & "</text>" &
+                                                      "<text x='1190' y='" & (y + 21) & "' fill='rgb(51,65,85)'>LUP " & r.Lup & " / DWP " & r.Dwp & "</text>" &
+                                                      "</g>"
+                                                  )
+                                              )
+                                          )
+                                      )
+                                  ) &
+                                  "</g></svg>"
+                              )
+                          )
+                      )
+                  )
+              )
+            Width: =1318
+            X: =24
+            Y: =80
+      - ctNote:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(100, 116, 139, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Height: =34
+            Size: =10
+            Text: ="Share = % of all loaded tickets. In 24h = % of resolved tickets closed within 24 hours. Open = not Resolved or Closed yet."
+            Width: =900
+            X: =24
+            Y: =720
+      - ctBtnPrevPage:
+          Control: ModernButton@1.0.0
+          Properties:
+            BorderStyle: =
+            DisplayMode: =If(Coalesce(varCtPage, 1) <= 1, DisplayMode.Disabled, DisplayMode.Edit)
+            Font: =
+            Height: =34
+            Icon: ="ChevronLeft"
+            OnSelect: =If(Coalesce(varCtPage, 1) > 1, Set(varCtPage, Coalesce(varCtPage, 1) - 1))
+            Size: =
+            Text: =""
+            Tooltip: ="Previous page"
+            Width: =44
+            X: =1102
+            Y: =720
+      - ctPageLabel:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(51, 65, 85, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Height: =34
+            Size: =11
+            Text: |-
+              ="Page " & Coalesce(varCtPage, 1) & " of " &
+              Max(1, RoundUp(CountRows(Distinct(Filter(colTickets, !IsBlank('Support Category'.Value)), 'Support Category'.Value)) / 14, 0))
+            Width: =140
+            X: =1150
+            Y: =720
+      - ctBtnNextPage:
+          Control: ModernButton@1.0.0
+          Properties:
+            BorderStyle: =
+            Font: =
+            Height: =34
+            Icon: ="ChevronRight"
+            OnSelect: |-
+              =If(
+                  Coalesce(varCtPage, 1) < RoundUp(CountRows(Distinct(Filter(colTickets, !IsBlank('Support Category'.Value)), 'Support Category'.Value)) / 14, 0),
+                  Set(varCtPage, Coalesce(varCtPage, 1) + 1)
+              )
+            Size: =
+            Text: =""
+            Tooltip: ="Next page"
+            Width: =44
+            X: =1294
+            Y: =720
+      - ctLogo:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(37, 99, 235, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =11
+            Text: ="BS"
+            Tooltip: ="Business Support - Tijuana DC"
+            Width: =32
+            X: =24
+            Y: =16
+      - ctTab1:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Overview"
+            Width: =86
+            X: =290
+            Y: =16
+      - ctTab2:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Workload"
+            Width: =86
+            X: =380
+            Y: =16
+      - ctTab3:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(WeeklyTrendsScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Trends"
+            Width: =86
+            X: =470
+            Y: =16
+      - ctTab4:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(ImpactScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Impact"
+            Width: =86
+            X: =560
+            Y: =16
+      - ctTab5:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Category"
+            Width: =86
+            X: =650
+            Y: =16
+      - ctTab6:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(WeeklyReportScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Weekly"
+            Width: =86
+            X: =740
+            Y: =16
+      - ctTab7:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(MonthlySummaryScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Monthly"
+            Width: =86
+            X: =830
+            Y: =16
+      - ctTab8:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Waiting"
+            Width: =86
+            X: =920
+            Y: =16
+      - ctTabLine:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(71, 69, 64, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(59, 130, 246, 1)
+            Font: =Font.'Open Sans'
+            Height: =3
+            Size: =14
+            Text: =""
+            Width: =56
+            X: =665
+            Y: =61
+      - ctLoading:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(100, 116, 139, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(241, 245, 249, 0.92)
+            FontWeight: =FontWeight.Semibold
+            Height: =672
+            Size: =14
+            Text: ="Loading tickets..."
+            Visible: =IsEmpty(colTickets) && IsBlank(varTicketsAt)
+            Width: =1318
+            X: =24
+            Y: =80
+      - ctBtnFilters:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(71, 85, 105, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =If(Coalesce(varFCount, 0) > 0, RGBA(37, 99, 235, 1), RGBA(0, 0, 0, 0))
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(FiltersScreen, ScreenTransition.Cover)
+            Size: =10
+            Text: ="Filters" & If(Coalesce(varFCount, 0) > 0, " (" & varFCount & " on)", "")
+            Width: =110
+            X: =1120
+            Y: =14
+      - ctSecTeam:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
+            Size: =10
+            Text: ="Team & Queues"
+            Width: =110
+            X: =166
+            Y: =10

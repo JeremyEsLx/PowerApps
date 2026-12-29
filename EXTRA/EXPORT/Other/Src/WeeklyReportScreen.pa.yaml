@@ -1,0 +1,718 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  WeeklyReportScreen:
+    Properties:
+      Fill: =RGBA(241, 245, 249, 1)
+      OnVisible: |
+        =If(IsBlank(varWeek), Set(varWeek, WeekNum(Today())));
+        If(IsBlank(varRptYear), Set(varRptYear, Year(Today())));
+        If(IsEmpty(colYearTickets), Select(wrBtnRefresh))
+    Children:
+      - wrHeaderBar:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(71, 69, 64, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(30, 41, 59, 1)
+            Font: =Font.'Open Sans'
+            Height: =64
+            Size: =14
+            Text: =""
+            Width: =1366
+      - wrHeaderTitle:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(51, 65, 85, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =10
+            Text: ="Dashboards"
+            Width: =96
+            X: =66
+            Y: =10
+      - wrBtnPrevWeek:
+          Control: ModernButton@1.0.0
+          Properties:
+            BorderStyle: =
+            Font: =
+            Height: =36
+            Icon: ="ChevronLeft"
+            OnSelect: =Set(varWeek, Max(1, varWeek - 1))
+            Size: =
+            Text: =""
+            Tooltip: ="Previous week"
+            Width: =32
+            X: =1028
+            Y: =14
+      - wrWeekPicker:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =64
+            Size: =11
+            Text: ="Week " & varWeek & "  -  " & varRptYear
+            Width: =136
+            X: =1062
+      - wrBtnNextWeek:
+          Control: ModernButton@1.0.0
+          Properties:
+            BorderStyle: =
+            Font: =
+            Height: =36
+            Icon: ="ChevronRight"
+            OnSelect: =Set(varWeek, Min(53, varWeek + 1))
+            Size: =
+            Text: =""
+            Tooltip: ="Next week"
+            Width: =32
+            X: =1200
+            Y: =14
+      - wrBtnRefresh:
+          Control: ModernButton@1.0.0
+          Properties:
+            BorderStyle: =
+            Font: =
+            Height: =36
+            Icon: ="ArrowClockwise"
+            OnSelect: |
+              =Set(varRptStart, Date(Year(Today()) - 1, 1, 1));
+              Clear(colYearRaw);
+              // One month per request so each request stays under the row limit
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 0, TimeUnit.Months) && Created < DateAdd(varRptStart, 1, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 1, TimeUnit.Months) && Created < DateAdd(varRptStart, 2, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 2, TimeUnit.Months) && Created < DateAdd(varRptStart, 3, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 3, TimeUnit.Months) && Created < DateAdd(varRptStart, 4, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 4, TimeUnit.Months) && Created < DateAdd(varRptStart, 5, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 5, TimeUnit.Months) && Created < DateAdd(varRptStart, 6, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 6, TimeUnit.Months) && Created < DateAdd(varRptStart, 7, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 7, TimeUnit.Months) && Created < DateAdd(varRptStart, 8, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 8, TimeUnit.Months) && Created < DateAdd(varRptStart, 9, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 9, TimeUnit.Months) && Created < DateAdd(varRptStart, 10, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 10, TimeUnit.Months) && Created < DateAdd(varRptStart, 11, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 11, TimeUnit.Months) && Created < DateAdd(varRptStart, 12, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 12, TimeUnit.Months) && Created < DateAdd(varRptStart, 13, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 13, TimeUnit.Months) && Created < DateAdd(varRptStart, 14, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 14, TimeUnit.Months) && Created < DateAdd(varRptStart, 15, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 15, TimeUnit.Months) && Created < DateAdd(varRptStart, 16, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 16, TimeUnit.Months) && Created < DateAdd(varRptStart, 17, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 17, TimeUnit.Months) && Created < DateAdd(varRptStart, 18, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 18, TimeUnit.Months) && Created < DateAdd(varRptStart, 19, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 19, TimeUnit.Months) && Created < DateAdd(varRptStart, 20, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 20, TimeUnit.Months) && Created < DateAdd(varRptStart, 21, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 21, TimeUnit.Months) && Created < DateAdd(varRptStart, 22, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 22, TimeUnit.Months) && Created < DateAdd(varRptStart, 23, TimeUnit.Months)));
+              Collect(colYearRaw, Filter('Tijuana DC Requests', Created >= DateAdd(varRptStart, 23, TimeUnit.Months) && Created < DateAdd(varRptStart, 24, TimeUnit.Months)));
+              // Add the report columns on the device, after the data is downloaded
+              ClearCollect(
+                  colYearTickets,
+                  AddColumns(
+                      AddColumns(
+                          colYearRaw,
+                          Yr, Year(Created),
+                          Wk, WeekNum(Created),
+                          Hrs, If(
+                              Status.Value = "Resolved" || Status.Value = "Closed",
+                              DateDiff(Created, Coalesce('Closure Date & Time', Created), TimeUnit.Hours),
+                              Blank()
+                          )
+                      ),
+                      Bk, If(IsBlank(Hrs), "Still working", Hrs <= 24, "24 Hours", Hrs <= 48, "2 Days", Hrs <= 72, "3 Days", Hrs <= 96, "4 Days", "More than 4 Days"),
+                      Bo, If(IsBlank(Hrs), 5, Hrs <= 24, 0, Hrs <= 48, 1, Hrs <= 72, 2, Hrs <= 96, 3, 4)
+                  )
+              );
+              Clear(colYearRaw);
+              Set(varYearAt, Now());
+              Notify(
+                  If(
+                      CountRows(colYearTickets) = 0,
+                      "No tickets loaded since " & Text(varRptStart, "mm/dd/yyyy") & " - check the data connection",
+                      "Refreshed - " & CountRows(colYearTickets) & " tickets loaded since " & Text(varRptStart, "mm/dd/yyyy")
+                  ),
+                  If(CountRows(colYearTickets) = 0, NotificationType.Warning, NotificationType.Success)
+              )
+            Size: =
+            Text: ="Refresh"
+            Width: =100
+            X: =1242
+            Y: =14
+      - wrTitle:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            Color: =RGBA(30, 41, 59, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            FontWeight: =FontWeight.Bold
+            Size: =16
+            Text: ="TIJUANA - SUPPORT TICKETS - WEEK " & varWeek
+            Width: =660
+            X: =24
+            Y: =80
+      - wrChartYears:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            DisabledFill: =RGBA(119, 119, 119, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =320
+            Image: |-
+              =With(
+                  {Y1: varRptYear - 1, Y2: varRptYear, W: Max(1, varWeek)},
+                  With(
+                      {
+                          Weeks: ForAll(
+                              Sequence(W) As s,
+                              {
+                                  N: s.Value,
+                                  A: CountRows(Filter(colYearTickets, Yr = Y1 && Wk = s.Value)),
+                                  B: CountRows(Filter(colYearTickets, Yr = Y2 && Wk = s.Value)),
+                                  CA: CountRows(Filter(colYearTickets, Yr = Y1 && Wk <= s.Value)),
+                                  CB: CountRows(Filter(colYearTickets, Yr = Y2 && Wk <= s.Value))
+                              }
+                          )
+                      },
+                      With(
+                          {
+                              MaxB: Max(10, Max(Weeks, A), Max(Weeks, B)),
+                              MaxC: Max(10, Max(Weeks, CA), Max(Weeks, CB)),
+                              St: 580 / W
+                          },
+                          "data:image/svg+xml;utf8," &
+                          EncodeUrl(
+                              "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 660 330'>" &
+                              "<text x='330' y='22' text-anchor='middle' font-family='Segoe UI' font-size='14' font-weight='bold' fill='rgb(89,89,89)'>Tijuana - Tickets " & Y1 & " vs " & Y2 & "</text>" &
+                              Concat(
+                                  Sequence(5, 0),
+                                  "<line x1='40' x2='620' y1='" & (280 - (Value * 57.5)) & "' y2='" & (280 - (Value * 57.5)) & "' stroke='rgb(230,230,230)' stroke-width='1'/>" &
+                                  "<text x='34' y='" & (284 - (Value * 57.5)) & "' text-anchor='end' font-family='Segoe UI' font-size='9' fill='rgb(115,115,115)'>" & Round(MaxB * Value / 4, 0) & "</text>" &
+                                  "<text x='626' y='" & (284 - (Value * 57.5)) & "' font-family='Segoe UI' font-size='9' fill='rgb(115,115,115)'>" & Round(MaxC * Value / 4, 0) & "</text>"
+                              ) &
+                              Concat(
+                                  Weeks,
+                                  With(
+                                      {
+                                          bx: 40 + ((N - 1) * St) + (St * 0.1),
+                                          bw: Max(2, St * 0.38),
+                                          ha: Round((A / MaxB) * 230, 1),
+                                          hb: Round((B / MaxB) * 230, 1)
+                                      },
+                                      "<rect x='" & Round(bx, 1) & "' y='" & (280 - ha) & "' width='" & Round(bw, 1) & "' height='" & ha & "' fill='rgb(68,114,196)'/>" &
+                                      "<rect x='" & Round(bx + bw, 1) & "' y='" & (280 - hb) & "' width='" & Round(bw, 1) & "' height='" & hb & "' fill='rgb(237,125,49)'/>" &
+                                      If(
+                                          B > 0,
+                                          "<text x='" & Round(bx + (bw * 1.5), 1) & "' y='" & (276 - hb) & "' text-anchor='middle' font-family='Segoe UI' font-size='7' fill='rgb(89,89,89)'>" & B & "</text>",
+                                          ""
+                                      ) &
+                                      "<text x='" & Round(40 + ((N - 0.5) * St), 1) & "' y='294' text-anchor='middle' font-family='Segoe UI' font-size='7' fill='rgb(89,89,89)'>" & N & "</text>"
+                                  )
+                              ) &
+                              "<polyline fill='none' stroke='rgb(91,155,213)' stroke-width='2' points='" &
+                              Concat(Weeks, Round(40 + ((N - 0.5) * St), 1) & "," & Round(280 - ((CA / MaxC) * 230), 1) & " ") &
+                              "'/>" &
+                              "<polyline fill='none' stroke='rgb(255,0,0)' stroke-width='2' points='" &
+                              Concat(Weeks, Round(40 + ((N - 0.5) * St), 1) & "," & Round(280 - ((CB / MaxC) * 230), 1) & " ") &
+                              "'/>" &
+                              "<rect x='200' y='308' width='10' height='10' fill='rgb(68,114,196)'/>" &
+                              "<text x='214' y='317' font-family='Segoe UI' font-size='10' fill='rgb(89,89,89)'>" & Y1 & "</text>" &
+                              "<rect x='256' y='308' width='10' height='10' fill='rgb(237,125,49)'/>" &
+                              "<text x='270' y='317' font-family='Segoe UI' font-size='10' fill='rgb(89,89,89)'>" & Y2 & "</text>" &
+                              "<line x1='312' x2='332' y1='313' y2='313' stroke='rgb(91,155,213)' stroke-width='2'/>" &
+                              "<text x='336' y='317' font-family='Segoe UI' font-size='10' fill='rgb(89,89,89)'>Cum " & Y1 & "</text>" &
+                              "<line x1='390' x2='410' y1='313' y2='313' stroke='rgb(255,0,0)' stroke-width='2'/>" &
+                              "<text x='414' y='317' font-family='Segoe UI' font-size='10' fill='rgb(89,89,89)'>Cum " & Y2 & "</text>" &
+                              "</svg>"
+                          )
+                      )
+                  )
+              )
+            Width: =660
+            X: =24
+            Y: =136
+      - wrChartTrend:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            DisabledFill: =RGBA(119, 119, 119, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =280
+            Image: |-
+              =With(
+                  {Y2: varRptYear, W: Max(1, varWeek)},
+                  With(
+                      {
+                          Wks: Filter(Sequence(4, W - 3), Value >= 1),
+                          FirstWk: Max(1, W - 3),
+                          Buckets: Table(
+                              {K: "24 Hours", O: 0, C: "rgb(68,114,196)"},
+                              {K: "2 Days", O: 1, C: "rgb(237,125,49)"},
+                              {K: "3 Days", O: 2, C: "rgb(165,165,165)"},
+                              {K: "4 Days", O: 3, C: "rgb(255,192,0)"},
+                              {K: "More than 4 Days", O: 4, C: "rgb(112,173,71)"},
+                              {K: "Still working", O: 5, C: "rgb(38,68,120)"}
+                          )
+                      },
+                      "data:image/svg+xml;utf8," &
+                      EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 660 296'>" &
+                          "<text x='330' y='22' text-anchor='middle' font-family='Segoe UI' font-size='14' font-weight='bold' fill='rgb(89,89,89)'>Last 4 Weeks Trend</text>" &
+                          Concat(
+                              Sequence(11, 0),
+                              "<line x1='50' x2='620' y1='" & (250 - (Value * 20)) & "' y2='" & (250 - (Value * 20)) & "' stroke='rgb(235,235,235)' stroke-width='1'/>" &
+                              "<text x='44' y='" & (253 - (Value * 20)) & "' text-anchor='end' font-family='Segoe UI' font-size='8' fill='rgb(115,115,115)'>" & (Value * 10) & "%</text>"
+                          ) &
+                          Concat(
+                              Wks As w,
+                              With(
+                                  {R: Filter(colYearTickets, Yr = Y2 && Wk = w.Value), bx: 82 + ((w.Value - FirstWk) * 145)},
+                                  With(
+                                      {T: CountRows(R)},
+                                      If(
+                                          T = 0,
+                                          "<text x='" & (bx + 40) & "' y='240' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='rgb(115,115,115)'>No tickets</text>",
+                                          Concat(
+                                              Buckets As b,
+                                              With(
+                                                  {
+                                                      n: CountRows(Filter(R, Bk = b.K)),
+                                                      below: CountRows(Filter(R, Bo < b.O))
+                                                  },
+                                                  With(
+                                                      {
+                                                          h: Round((n / T) * 200, 1),
+                                                          y0: Round(250 - (((below + n) / T) * 200), 1)
+                                                      },
+                                                      If(
+                                                          n > 0,
+                                                          "<rect x='" & bx & "' y='" & y0 & "' width='80' height='" & h & "' fill='" & b.C & "'/>" &
+                                                          If(
+                                                              h >= 9,
+                                                              "<text x='" & (bx + 40) & "' y='" & Round(y0 + (h / 2) + 3.5, 1) & "' text-anchor='middle' font-family='Segoe UI' font-size='" & If(h >= 20, 10, 8) & "' font-weight='bold' fill='rgb(255,255,255)'>" & Round((n / T) * 100, 0) & "%</text>",
+                                                              ""
+                                                          ),
+                                                          ""
+                                                      )
+                                                  )
+                                              )
+                                          )
+                                      ) &
+                                      "<text x='" & (bx + 40) & "' y='266' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='rgb(89,89,89)'>Week " & w.Value & " (" & T & ")</text>"
+                                  )
+                              )
+                          ) &
+                          Concat(
+                              Buckets As b,
+                              "<rect x='" & (60 + (b.O * 95)) & "' y='280' width='9' height='9' fill='" & b.C & "'/>" &
+                              "<text x='" & (73 + (b.O * 95)) & "' y='288' font-family='Segoe UI' font-size='9' fill='rgb(89,89,89)'>" & If(b.O = 4, "4+ Days", b.K) & "</text>"
+                          ) &
+                          "</svg>"
+                      )
+                  )
+              )
+            Width: =660
+            X: =24
+            Y: =472
+      - wrMx03Table:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            DisabledFill: =RGBA(119, 119, 119, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =66
+            Image: |-
+              =With(
+                  {R: Filter(colYearTickets, Yr = varRptYear && Wk = varWeek)},
+                  With(
+                      {T: CountRows(R), Cr: Filter(R, Priority.Value = "Critical")},
+                      With(
+                          {
+                              Cols: Table(
+                                  {H: "Critical-24 Hours", X: 0, Wd: 116, N: CountRows(Filter(Cr, Bk = "24 Hours")), D: CountRows(Cr)},
+                                  {H: "24 Hours", X: 116, Wd: 92, N: CountRows(Filter(R, Bk = "24 Hours")), D: T},
+                                  {H: "2 Days", X: 208, Wd: 76, N: CountRows(Filter(R, Bk = "2 Days")), D: T},
+                                  {H: "3 Days", X: 284, Wd: 76, N: CountRows(Filter(R, Bk = "3 Days")), D: T},
+                                  {H: "4 Days", X: 360, Wd: 76, N: CountRows(Filter(R, Bk = "4 Days")), D: T},
+                                  {H: "More than 4 Days", X: 436, Wd: 104, N: CountRows(Filter(R, Bk = "More than 4 Days")), D: T},
+                                  {H: "Still working", X: 540, Wd: 86, N: CountRows(Filter(R, Bk = "Still working")), D: T}
+                              )
+                          },
+                          "data:image/svg+xml;utf8," &
+                          EncodeUrl(
+                              "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 626 64'>" &
+                              "<rect x='0' y='0' width='626' height='20' fill='rgb(0,112,192)' stroke='rgb(0,0,0)' stroke-width='1'/>" &
+                              "<text x='313' y='15' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(255,255,255)'>Tijuana - MX03</text>" &
+                              Concat(
+                                  Cols,
+                                  "<rect x='" & X & "' y='20' width='" & Wd & "' height='22' fill='rgb(0,112,192)' stroke='rgb(0,0,0)' stroke-width='1'/>" &
+                                  "<text x='" & (X + (Wd / 2)) & "' y='35' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(255,255,255)'>" & H & "</text>" &
+                                  "<rect x='" & X & "' y='42' width='" & Wd & "' height='21' fill='rgb(255,255,255)' stroke='rgb(0,0,0)' stroke-width='1'/>" &
+                                  "<text x='" & (X + (Wd / 2)) & "' y='57' text-anchor='middle' font-family='Segoe UI' font-size='11' fill='rgb(0,0,0)'>" &
+                                  If(D = 0 || N = 0, "N/A", Round((N / D) * 100, 0) & "% (" & N & ")") & "</text>"
+                              ) &
+                              "</svg>"
+                          )
+                      )
+                  )
+              )
+            Width: =642
+            X: =700
+            Y: =80
+      - wrWeekBox:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(37, 99, 235, 1)
+            FontWeight: =FontWeight.Semibold
+            Size: =14
+            Text: ="Week " & varWeek & " tickets = " & CountRows(Filter(colYearTickets, Yr = varRptYear && Wk = varWeek))
+            Width: =642
+            X: =700
+            Y: =162
+      - wrProjectsHead:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(30, 41, 59, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            PaddingLeft: =12
+            Size: =12
+            Text: ="Projects"
+            Width: =642
+            X: =700
+            Y: =218
+      - wrProjectsBody:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            Color: =RGBA(15, 23, 42, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =136
+            PaddingLeft: =16
+            PaddingTop: =10
+            Size: =11
+            Text: =""
+            VerticalAlign: =VerticalAlign.Top
+            Width: =642
+            X: =700
+            Y: =250
+      - wrSpikeHead:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(30, 41, 59, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            PaddingLeft: =12
+            Size: =12
+            Text: ="Tickets Spike / Attention Point"
+            Width: =642
+            X: =700
+            Y: =402
+      - wrSpikeBody:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            Color: =RGBA(15, 23, 42, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =136
+            PaddingLeft: =16
+            PaddingTop: =10
+            Size: =11
+            Text: =""
+            VerticalAlign: =VerticalAlign.Top
+            Width: =642
+            X: =700
+            Y: =434
+      - wrKaizenHead:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(30, 41, 59, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            PaddingLeft: =12
+            Size: =12
+            Text: ="Kaizens"
+            Width: =642
+            X: =700
+            Y: =586
+      - wrKaizenBody:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            Color: =RGBA(15, 23, 42, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =134
+            PaddingLeft: =16
+            PaddingTop: =10
+            Size: =11
+            Text: =""
+            VerticalAlign: =VerticalAlign.Top
+            Width: =642
+            X: =700
+            Y: =618
+      - wrHeaderSub:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Height: =20
+            Size: =9
+            Text: ="Screen 6/8  |  " & If(IsBlank(varYearAt), "Loading...", "Updated " & Text(varYearAt, "hh:mm AM/PM"))
+            Tooltip: ="Weekly report - pick the week with the arrows"
+            Width: =210
+            X: =66
+            Y: =35
+      - wrLogo:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(37, 99, 235, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =11
+            Text: ="BS"
+            Tooltip: ="Business Support - Tijuana DC"
+            Width: =32
+            X: =24
+            Y: =16
+      - wrTab1:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Overview"
+            Width: =86
+            X: =290
+            Y: =16
+      - wrTab2:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(TeamWorkloadScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Workload"
+            Width: =86
+            X: =380
+            Y: =16
+      - wrTab3:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(WeeklyTrendsScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Trends"
+            Width: =86
+            X: =470
+            Y: =16
+      - wrTab4:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(ImpactScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Impact"
+            Width: =86
+            X: =560
+            Y: =16
+      - wrTab5:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(CategoriesScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Category"
+            Width: =86
+            X: =650
+            Y: =16
+      - wrTab6:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Weekly"
+            Width: =86
+            X: =740
+            Y: =16
+      - wrTab7:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(MonthlySummaryScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Monthly"
+            Width: =86
+            X: =830
+            Y: =16
+      - wrTab8:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(WaitingOnScreen, ScreenTransition.None)
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =10
+            Text: ="Waiting"
+            Width: =86
+            X: =920
+            Y: =16
+      - wrTabLine:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(71, 69, 64, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(59, 130, 246, 1)
+            Font: =Font.'Open Sans'
+            Height: =3
+            Size: =14
+            Text: =""
+            Width: =56
+            X: =755
+            Y: =61
+      - wrLoading:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(100, 116, 139, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            Fill: =RGBA(241, 245, 249, 0.92)
+            FontWeight: =FontWeight.Semibold
+            Height: =672
+            Size: =14
+            Text: ="Loading tickets (last 2 years)..."
+            Visible: =IsEmpty(colYearTickets) && IsBlank(varYearAt)
+            Width: =1318
+            X: =24
+            Y: =80
+      - wrSecTeam:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 1)
+            Color: =RGBA(148, 163, 184, 1)
+            DisabledColor: =RGBA(186, 186, 186, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(51, 65, 85, 1)
+            OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
+            Size: =10
+            Text: ="Team & Queues"
+            Width: =110
+            X: =166
+            Y: =10

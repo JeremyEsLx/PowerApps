@@ -1,0 +1,1517 @@
+TicketsScreen As screen:
+    Fill: =RGBA(241, 245, 249, 1)
+    OnHidden: =Set(varTkSel, Blank()); Set(varTkDd, 0)
+    OnVisible: |-
+        =If(IsBlank(varTkStage) || varTkStage = "Done", Set(varTkStage, "Active"));
+        // varTkSearch must always exist (the search Text input sets it); empty text = no search
+        If(IsBlank(varTkSearch), Set(varTkSearch, ""));
+        If(IsBlank(varTkSort), Set(varTkSort, "new"));
+        Set(varTkDd, 0);
+        Set(varTkQuick, !IsEmpty(colOpenAll) && !IsEmpty(colTicketsAll) && !IsEmpty(colTeam));
+        Set(varTkViewOnly, false);
+        Select(tkBtnRefresh)
+
+    tkHeaderBar As label:
+        Fill: =RGBA(30, 41, 59, 1)
+        Height: =64
+        Text: =""
+        Width: =1366
+        ZIndex: =1
+
+    tkLogo As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =32
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =11
+        Text: ="BS"
+        Tooltip: ="Business Support - Tijuana DC"
+        Width: =32
+        X: =24
+        Y: =16
+        ZIndex: =2
+
+    tkSecDash As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =24
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
+        Size: =10
+        Text: ="Dashboards"
+        Width: =96
+        X: =66
+        Y: =10
+        ZIndex: =3
+
+    tkSecTeam As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =24
+        Size: =10
+        Text: ="Team & Queues"
+        Width: =110
+        X: =166
+        Y: =10
+        ZIndex: =4
+
+    tkSub As label:
+        Color: =RGBA(148, 163, 184, 1)
+        Font: =App.Theme.Font
+        Height: =20
+        Size: =9
+        Text: |-
+            ="Ticket board  |  " & If(IsBlank(varOpenAt), "Loading...", "Updated " & Text(varOpenAt, "hh:mm AM/PM"))
+        Width: =210
+        X: =66
+        Y: =35
+        ZIndex: =5
+
+    tkTab1 As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =32
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =10
+        Text: ="Tickets"
+        Width: =86
+        X: =290
+        Y: =16
+        ZIndex: =6
+
+    tkTab2 As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(TeamScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =10
+        Text: ="Team"
+        Width: =86
+        X: =380
+        Y: =16
+        ZIndex: =7
+
+    tkTab3 As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(QueueScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =10
+        Text: ="Queue"
+        Width: =86
+        X: =470
+        Y: =16
+        ZIndex: =8
+
+    tkTabLine As label:
+        Fill: =RGBA(59, 130, 246, 1)
+        Height: =3
+        Text: =""
+        Width: =56
+        X: =305
+        Y: =61
+        ZIndex: =9
+
+    tkBtnRefresh As modernButton:
+        Height: =36
+        Icon: ="ArrowClockwise"
+        OnSelect: |-
+            =If(
+                !Coalesce(varTkViewOnly, false),
+                If(
+                    !Coalesce(varTkQuick, false),
+                    ClearCollect(
+                        colTickets,
+                        SortByColumns(
+                            Filter('Tijuana DC Requests', Created >= Coalesce(varFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)) && Created < DateAdd(Coalesce(varTo, Today()), 1, TimeUnit.Days)),
+                            "Created",
+                            SortOrder.Descending
+                        )
+                    );
+                    ClearCollect(colTicketsAll, colTickets); RemoveIf(colTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varTicketsAt, Now());
+                    Clear(colOpenRaw);
+                    // One request per open status, so every open ticket is loaded no matter how old it is
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Open"));
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Under Review by Business Support"));
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Under Validation by Business"));
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Under Review by IT"));
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "WIP by IT"));
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "WIP by Business Support"));
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "WIP by 3rd Party"));
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "WIP by Ops"));
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Additional Info Needed"));
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Enhancement Requested"));
+                    Collect(colOpenRaw, Filter('Tijuana DC Requests', Status.Value = "Requirements Provided"));
+                    ClearCollect(
+                        colOpenTickets,
+                        AddColumns(
+                            colOpenRaw,
+                            Grp, Switch(
+                                Status.Value,
+                                "Under Review by IT", "IT",
+                                "WIP by IT", "IT",
+                                "WIP by Business Support", "Business Support",
+                                "Open", "Business Support",
+                                "Under Review by Business Support", "Business Support",
+                                "Under Validation by Business", "Requester",
+                                "WIP by 3rd Party", "3rd Party",
+                                "WIP by Ops", "Ops",
+                                "Additional Info Needed", "Requester",
+                                "Enhancement"
+                            ),
+                            Days, DateDiff(Created, Today(), TimeUnit.Days)
+                        )
+                    );
+                    Clear(colOpenRaw);
+                    ClearCollect(colOpenAll, colOpenTickets); RemoveIf(colOpenTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varOpenAt, Now());
+                    ClearCollect(colTmNames, Distinct(Filter(colOpenAll, !IsBlank('Assigned to'.DisplayName)), 'Assigned to'.DisplayName));
+                    Collect(colTmNames, Distinct(Filter(colTicketsAll, !IsBlank('Assigned to'.DisplayName)), 'Assigned to'.DisplayName));
+                    ClearCollect(
+                        colTeam,
+                        SortByColumns(
+                            ForAll(
+                                Distinct(colTmNames, Value) As p,
+                                With(
+                                    {
+                                        O: Filter(colOpenAll, 'Assigned to'.DisplayName = p.Value),
+                                        A: Filter(colTicketsAll, 'Assigned to'.DisplayName = p.Value)
+                                    },
+                                    With(
+                                        {R: Filter(A, (Status.Value = "Resolved" || Status.Value = "Closed") && !IsBlank('Closure Date & Time'))},
+                                        With(
+                                            {
+                                                Rs: Sort(AddColumns(R, H, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), H),
+                                                la: First(Sort(O, Modified, SortOrder.Descending)).Modified,
+                                                lb: First(Sort(A, Modified, SortOrder.Descending)).Modified
+                                            },
+                                            {
+                                                Who: p.Value,
+                                                Open: CountRows(O),
+                                                Urgent: CountRows(Filter(O, Priority.Value = "Critical" || Priority.Value = "High")),
+                                                WaitReq: CountRows(Filter(O, Grp = "Requester")),
+                                                Res30: CountRows(Filter(R, 'Closure Date & Time' >= DateAdd(Today(), -30, TimeUnit.Days))),
+                                                MedH: If(IsEmpty(Rs), Blank(), Index(Rs, RoundUp(CountRows(Rs) / 2, 0)).H),
+                                                Last: If(IsBlank(la), lb, IsBlank(lb), la, If(la > lb, la, lb)),
+                                                Oldest: Max(O, Days)
+                                            }
+                                        )
+                                    )
+                                )
+                            ),
+                            "Open",
+                            SortOrder.Descending,
+                            "Who",
+                            SortOrder.Ascending
+                        )
+                    )
+                );
+                If(IsBlank(varOpenAt), Set(varOpenAt, Now()));
+                // Board data - every open ticket (any age) plus the closed ones created in the date range
+                ClearCollect(
+                    colTkBase,
+                    AddColumns(
+                        colOpenAll,
+                        Stg, Switch(Status.Value, "Open", "New", "Under Validation by Business", "Pending business", "Additional Info Needed", "Pending business", "Enhancement Requested", "Enhancement", "In progress"),
+                        PR, Switch(Priority.Value, "Critical", 1, "High", 2, "Medium", 3, 4)
+                    )
+                );
+                Collect(
+                    colTkBase,
+                    AddColumns(
+                        Filter(colTicketsAll, !(ID in colOpenAll.ID)),
+                        Grp, "Done",
+                        Days, DateDiff(Created, Coalesce('Closure Date & Time', Now()), TimeUnit.Days),
+                        Stg, "Done",
+                        PR, Switch(Priority.Value, "Critical", 1, "High", 2, "Medium", 3, 4)
+                    )
+                )
+            );
+            Set(varTkQuick, false);
+            Set(varTkViewOnly, false);
+            // What the table shows - stage card + dropdowns + sort
+            ClearCollect(
+                colTkView,
+                With(
+                    {
+                        F: Filter(
+                            colTkBase,
+                            If(
+                                IsBlank(varTkSearch),
+                                varTkStage = "All" || (varTkStage = "Active" && Stg <> "Done") || (varTkStage = "Unassigned" && Stg <> "Done" && IsBlank('Assigned to'.DisplayName)) || Stg = varTkStage,
+                                // Search ignores the stage cards and looks in every loaded ticket, resolved ones included
+                                Text(ID) = Substitute(varTkSearch, Char(35), "") || varTkSearch in Title || varTkSearch in Coalesce('Assigned to'.DisplayName, "Unassigned") ||
+                                varTkSearch in Area.Value || varTkSearch in Status.Value || varTkSearch in 'Support Category'.Value || varTkSearch in System.Value || varTkSearch in 'Description of Issue'
+                            ) &&
+                            (IsBlank(varTkWho) || Coalesce('Assigned to'.DisplayName, "Unassigned") = varTkWho) &&
+                            (IsBlank(varTkArea) || Coalesce(Area.Value, "No area") = varTkArea) &&
+                            (IsBlank(varTkPri) || Coalesce(Priority.Value, "No priority") = varTkPri)
+                        )
+                    },
+                    Switch(
+                        varTkSort,
+                        "old", SortByColumns(F, "Created", SortOrder.Ascending),
+                        "pri", SortByColumns(F, "PR", SortOrder.Ascending, "Created", SortOrder.Ascending),
+                        "upd", SortByColumns(F, "Modified", SortOrder.Descending),
+                        SortByColumns(F, "Created", SortOrder.Descending)
+                    )
+                )
+            );
+            // A ticket number that is not loaded (older than the date range) is fetched straight from SharePoint and opened
+            If(
+                !IsBlank(varTkSearch) && IsEmpty(colTkView) && !IsError(Value(Substitute(varTkSearch, Char(35), ""))),
+                Collect(
+                    colTkView,
+                    AddColumns(
+                        Filter('Tijuana DC Requests', ID = Value(Substitute(varTkSearch, Char(35), ""))),
+                        Grp, "Done",
+                        Days, DateDiff(Created, Coalesce('Closure Date & Time', Now()), TimeUnit.Days),
+                        Stg, "Done",
+                        PR, Switch(Priority.Value, "Critical", 1, "High", 2, "Medium", 3, 4)
+                    )
+                );
+                If(!IsEmpty(colTkView), Set(varTkSel, First(colTkView)))
+            );
+            Set(varTkPage, 1)
+        Text: ="Refresh"
+        Width: =100
+        X: =1242
+        Y: =14
+        ZIndex: =10
+
+    tkStages As image:
+        Height: =92
+        Image: |-
+            =With(
+                {
+                    B: Filter(
+                        colTkBase,
+                        (IsBlank(varTkWho) || Coalesce('Assigned to'.DisplayName, "Unassigned") = varTkWho) &&
+                        (IsBlank(varTkArea) || Coalesce(Area.Value, "No area") = varTkArea) &&
+                        (IsBlank(varTkPri) || Coalesce(Priority.Value, "No priority") = varTkPri)
+                    )
+                },
+                With(
+                    {m: Max(Filter(B, Stg <> "Done"), Days)},
+                    "data:image/svg+xml;utf8," &
+                    EncodeUrl(
+                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 92'><g font-family='Segoe UI'>" &
+                        Concat(
+                            Table(
+                                {i: 0, k: "Active", t: "ALL ACTIVE", v: Text(CountRows(Filter(B, Stg <> "Done"))), s: If(IsBlank(m), "no active tickets", "oldest " & m & " days"), c: "30,41,59"},
+                                {i: 1, k: "New", t: "NEW", v: Text(CountRows(Filter(B, Stg = "New"))), s: CountRows(Filter(B, Stg = "New" && IsBlank('Assigned to'.DisplayName))) & " unassigned", c: "37,99,235"},
+                                {i: 2, k: "In progress", t: "IN PROGRESS", v: Text(CountRows(Filter(B, Stg = "In progress"))), s: CountRows(Filter(B, Stg = "In progress" && PR <= 2)) & " critical or high", c: "124,58,237"},
+                                {i: 3, k: "Pending business", t: "PENDING BUSINESS", v: Text(CountRows(Filter(B, Stg = "Pending business"))), s: "waiting on the requester", c: "217,119,6"},
+                                {i: 4, k: "Enhancement", t: "ENHANCEMENT", v: Text(CountRows(Filter(B, Stg = "Enhancement"))), s: "enhancement requests", c: "13,148,136"},
+                                {i: 5, k: "Unassigned", t: "OPEN AND UNASSIGNED", v: Text(CountRows(Filter(B, Stg <> "Done" && IsBlank('Assigned to'.DisplayName)))), s: "nobody has picked these up", c: "220,38,38"}
+                            ),
+                            With(
+                                {on: IsBlank(varTkSearch) && varTkStage = k, x: i * 221.6},
+                                "<rect x='" & (x + 0.5) & "' y='0.5' width='209' height='91' fill='" & If(on, "rgb(239,246,255)", "white") & "' stroke='" & If(on, "rgb(37,99,235)", "rgb(226,232,240)") & "' stroke-width='" & If(on, 2, 1) & "'/>" &
+                                "<rect x='" & (x + 14) & "' y='16' width='4' height='14' rx='2' fill='rgb(" & c & ")'/>" &
+                                "<text x='" & (x + 24) & "' y='27' font-size='10' font-weight='600' fill='rgb(100,116,139)'>" & t & "</text>" &
+                                "<text x='" & (x + 14) & "' y='62' font-size='26' font-weight='bold' fill='rgb(15,23,42)'>" & v & "</text>" &
+                                "<text x='" & (x + 14) & "' y='80' font-size='10' fill='rgb(100,116,139)'>" & s & "</text>"
+                            )
+                        ) &
+                        "</g></svg>"
+                    )
+                )
+            )
+        Width: =1318
+        X: =24
+        Y: =76
+        ZIndex: =11
+
+    tkStage1 As label:
+        Height: =92
+        HoverFill: =RGBA(37, 99, 235, 0.05)
+        OnSelect: =Set(varTkStage, "Active"); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        Text: =""
+        Tooltip: ="Show all active tickets"
+        Width: =210
+        X: =24
+        Y: =76
+        ZIndex: =12
+
+    tkStage2 As label:
+        Height: =92
+        HoverFill: =RGBA(37, 99, 235, 0.05)
+        OnSelect: =Set(varTkStage, "New"); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        Text: =""
+        Tooltip: ="Status Open - not picked up yet"
+        Width: =210
+        X: =246
+        Y: =76
+        ZIndex: =13
+
+    tkStage3 As label:
+        Height: =92
+        HoverFill: =RGBA(37, 99, 235, 0.05)
+        OnSelect: =Set(varTkStage, "In progress"); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        Text: =""
+        Tooltip: ="Under review or WIP by Business Support, IT, 3rd party or Ops, or requirements provided"
+        Width: =210
+        X: =467
+        Y: =76
+        ZIndex: =14
+
+    tkStage4 As label:
+        Height: =92
+        HoverFill: =RGBA(37, 99, 235, 0.05)
+        OnSelect: =Set(varTkStage, "Pending business"); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        Text: =""
+        Tooltip: ="Under validation by business or additional info needed"
+        Width: =210
+        X: =689
+        Y: =76
+        ZIndex: =15
+
+    tkStage5 As label:
+        Height: =92
+        HoverFill: =RGBA(37, 99, 235, 0.05)
+        OnSelect: =Set(varTkStage, "Enhancement"); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        Text: =""
+        Tooltip: ="Enhancement requested"
+        Width: =210
+        X: =910
+        Y: =76
+        ZIndex: =16
+
+    tkStage6 As label:
+        Height: =92
+        HoverFill: =RGBA(37, 99, 235, 0.05)
+        OnSelect: =Set(varTkStage, "Unassigned"); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        Text: =""
+        Tooltip: ="Open tickets nobody is assigned to yet"
+        Width: =210
+        X: =1132
+        Y: =76
+        ZIndex: =17
+
+    tkCap1 As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =18
+        Size: =8
+        Text: ="ASSIGNED TO"
+        Width: =280
+        X: =24
+        Y: =176
+        ZIndex: =18
+
+    tkCap2 As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =18
+        Size: =8
+        Text: ="AREA"
+        Width: =260
+        X: =316
+        Y: =176
+        ZIndex: =19
+
+    tkCap3 As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =18
+        Size: =8
+        Text: ="PRIORITY"
+        Width: =180
+        X: =588
+        Y: =176
+        ZIndex: =20
+
+    tkCap4 As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =18
+        Size: =8
+        Text: ="SORT"
+        Width: =200
+        X: =780
+        Y: =176
+        ZIndex: =21
+
+    tkDd1 As label:
+        BorderColor: =If(varTkDd = 1 || !IsBlank(varTkWho), RGBA(37, 99, 235, 1), RGBA(203, 213, 225, 1))
+        BorderThickness: =If(varTkDd = 1, 2, 1)
+        Color: =If(!IsBlank(varTkWho), RGBA(29, 78, 216, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(!IsBlank(varTkWho), RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        OnSelect: |-
+            =ClearCollect(colTkDd, {V: "Everyone", K: "*"});
+            Collect(colTkDd, ForAll(Sort(Distinct(colTkBase, Coalesce('Assigned to'.DisplayName, "Unassigned")), Value) As d, {V: d.Value, K: d.Value}));
+            Set(varTkDdCur, Coalesce(varTkWho, "*"));
+            Set(varTkDdPg, 1);
+            Set(varTkDd, 1)
+        PaddingLeft: =12
+        Size: =10
+        Text: =Coalesce(varTkWho, "Everyone")
+        Width: =280
+        Wrap: =false
+        X: =24
+        Y: =194
+        ZIndex: =22
+
+    tkDd2 As label:
+        BorderColor: =If(varTkDd = 2 || !IsBlank(varTkArea), RGBA(37, 99, 235, 1), RGBA(203, 213, 225, 1))
+        BorderThickness: =If(varTkDd = 2, 2, 1)
+        Color: =If(!IsBlank(varTkArea), RGBA(29, 78, 216, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(!IsBlank(varTkArea), RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        OnSelect: |-
+            =ClearCollect(colTkDd, {V: "All areas", K: "*"});
+            Collect(colTkDd, ForAll(Sort(Distinct(colTkBase, Coalesce(Area.Value, "No area")), Value) As d, {V: d.Value, K: d.Value}));
+            Set(varTkDdCur, Coalesce(varTkArea, "*"));
+            Set(varTkDdPg, 1);
+            Set(varTkDd, 2)
+        PaddingLeft: =12
+        Size: =10
+        Text: =Coalesce(varTkArea, "All areas")
+        Width: =260
+        Wrap: =false
+        X: =316
+        Y: =194
+        ZIndex: =23
+
+    tkDd3 As label:
+        BorderColor: =If(varTkDd = 3 || !IsBlank(varTkPri), RGBA(37, 99, 235, 1), RGBA(203, 213, 225, 1))
+        BorderThickness: =If(varTkDd = 3, 2, 1)
+        Color: =If(!IsBlank(varTkPri), RGBA(29, 78, 216, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(!IsBlank(varTkPri), RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        OnSelect: |-
+            =ClearCollect(colTkDd, {V: "All priorities", K: "*"});
+            Collect(colTkDd, ForAll(Sort(Distinct(colTkBase, Coalesce(Priority.Value, "No priority")), Value) As d, {V: d.Value, K: d.Value}));
+            Set(varTkDdCur, Coalesce(varTkPri, "*"));
+            Set(varTkDdPg, 1);
+            Set(varTkDd, 3)
+        PaddingLeft: =12
+        Size: =10
+        Text: =Coalesce(varTkPri, "All priorities")
+        Width: =180
+        Wrap: =false
+        X: =588
+        Y: =194
+        ZIndex: =24
+
+    tkDd4 As label:
+        BorderColor: =If(varTkDd = 4, RGBA(37, 99, 235, 1), RGBA(203, 213, 225, 1))
+        BorderThickness: =If(varTkDd = 4, 2, 1)
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        OnSelect: |-
+            =ClearCollect(colTkDd, {V: "Newest first", K: "new"}, {V: "Oldest first", K: "old"}, {V: "Priority, then oldest", K: "pri"}, {V: "Recently updated", K: "upd"});
+            Set(varTkDdCur, varTkSort);
+            Set(varTkDdPg, 1);
+            Set(varTkDd, 4)
+        PaddingLeft: =12
+        Size: =10
+        Text: =Switch(varTkSort, "old", "Oldest first", "pri", "Priority, then oldest", "upd", "Recently updated", "Newest first")
+        Width: =200
+        Wrap: =false
+        X: =780
+        Y: =194
+        ZIndex: =25
+
+    tkChev1 As label:
+        Align: =Align.Center
+        Color: =RGBA(100, 116, 139, 1)
+        Height: =34
+        OnSelect: =Select(tkDd1)
+        Size: =10
+        Text: =UniChar(9662)
+        Width: =30
+        X: =272
+        Y: =195
+        ZIndex: =26
+
+    tkChev2 As label:
+        Align: =Align.Center
+        Color: =RGBA(100, 116, 139, 1)
+        Height: =34
+        OnSelect: =Select(tkDd2)
+        Size: =10
+        Text: =UniChar(9662)
+        Width: =30
+        X: =544
+        Y: =195
+        ZIndex: =27
+
+    tkChev3 As label:
+        Align: =Align.Center
+        Color: =RGBA(100, 116, 139, 1)
+        Height: =34
+        OnSelect: =Select(tkDd3)
+        Size: =10
+        Text: =UniChar(9662)
+        Width: =30
+        X: =736
+        Y: =195
+        ZIndex: =28
+
+    tkChev4 As label:
+        Align: =Align.Center
+        Color: =RGBA(100, 116, 139, 1)
+        Height: =34
+        OnSelect: =Select(tkDd4)
+        Size: =10
+        Text: =UniChar(9662)
+        Width: =30
+        X: =948
+        Y: =195
+        ZIndex: =29
+
+    tkClear As label:
+        Align: =Align.Center
+        Color: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: =Set(varTkWho, Blank()); Set(varTkArea, Blank()); Set(varTkPri, Blank()); Set(varTkStage, "Active"); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        Size: =10
+        Text: ="Clear filters"
+        Visible: =!IsBlank(varTkWho) || !IsBlank(varTkArea) || !IsBlank(varTkPri) || varTkStage <> "Active"
+        Width: =110
+        X: =992
+        Y: =194
+        ZIndex: =30
+
+    tkCount As label:
+        Align: =Align.Right
+        Color: =RGBA(71, 85, 105, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        Size: =10
+        Text: =If(IsBlank(varTkSearch), "Showing " & CountRows(colTkView) & If(CountRows(colTkView) = 1, " ticket", " tickets") & "  |  " & Switch(varTkStage, "Active", "All active", "Unassigned", "Open and unassigned", varTkStage), CountRows(colTkView) & If(CountRows(colTkView) = 1, " result", " results") & " for " & Char(34) & varTkSearch & Char(34))
+        Width: =236
+        X: =1106
+        Y: =194
+        ZIndex: =31
+
+    tkTable As image:
+        Height: =448
+        Image: |-
+            =With(
+                {Off: (Coalesce(varTkPage, 1) - 1) * 13},
+                With(
+                    {N: Max(0, Min(13, CountRows(colTkView) - Off))},
+                    "data:image/svg+xml;utf8," &
+                    EncodeUrl(
+                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 448'><g font-family='Segoe UI'>" &
+                        "<rect x='0.5' y='0.5' width='1317' height='447' fill='white' stroke='rgb(226,232,240)'/>" &
+                        "<rect x='1' y='1' width='1316' height='31' fill='rgb(248,250,252)'/>" &
+                        "<line x1='0' x2='1318' y1='32' y2='32' stroke='rgb(226,232,240)'/>" &
+                        Concat(
+                            Table(
+                                {x: 16, t: "ID", a: "start"},
+                                {x: 76, t: "TITLE", a: "start"},
+                                {x: 560, t: "STATUS", a: "start"},
+                                {x: 790, t: "PRIORITY", a: "start"},
+                                {x: 890, t: "AREA", a: "start"},
+                                {x: 1062, t: "ASSIGNED TO", a: "start"},
+                                {x: 1206, t: "CREATED", a: "start"},
+                                {x: 1302, t: "AGE", a: "end"}
+                            ),
+                            "<text x='" & x & "' y='21' text-anchor='" & a & "' font-size='10' font-weight='600' fill='rgb(100,116,139)'>" & t & "</text>"
+                        ) &
+                        Concat(
+                            Sequence(Max(1, N)),
+                            If(
+                                Value > N,
+                                "",
+                                With(
+                                    {r: Index(colTkView, Off + Value), y: 32 + (Value - 1) * 32},
+                                    With(
+                                        {
+                                            c: Switch(r.Stg, "New", "37,99,235", "In progress", "124,58,237", "Pending business", "217,119,6", "Enhancement", "13,148,136", "22,163,74"),
+                                            st: Left(r.Status.Value, 30)
+                                        },
+                                        "<line x1='0' x2='1318' y1='" & (y + 32) & "' y2='" & (y + 32) & "' stroke='rgb(241,245,249)'/>" &
+                                        "<text x='16' y='" & (y + 21) & "' font-size='11' fill='rgb(100,116,139)'>" & r.ID & "</text>" &
+                                        "<text x='76' y='" & (y + 21) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & Left(Substitute(Substitute(Substitute(Coalesce(r.Title, ""), "&", "and"), "<", " "), ">", " "), 64) & "</text>" &
+                                        "<rect x='560' y='" & (y + 7) & "' width='" & (Len(st) * 5.4 + 18) & "' height='18' rx='9' fill='rgb(" & c & ")' fill-opacity='0.12'/>" &
+                                        "<text x='569' y='" & (y + 20) & "' font-size='10' font-weight='600' fill='rgb(" & c & ")'>" & st & "</text>" &
+                                        "<circle cx='795' cy='" & (y + 16) & "' r='4' fill='rgb(" & Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "148,163,184") & ")'/>" &
+                                        "<text x='805' y='" & (y + 20) & "' font-size='11' fill='rgb(51,65,85)'>" & Coalesce(r.Priority.Value, "-") & "</text>" &
+                                        "<text x='890' y='" & (y + 20) & "' font-size='11' fill='rgb(51,65,85)'>" & Left(Substitute(Substitute(Substitute(Coalesce(r.Area.Value, "-"), "&", "and"), "<", " "), ">", " "), 24) & "</text>" &
+                                        "<text x='1062' y='" & (y + 20) & "' font-size='11' fill='rgb(" & If(IsBlank(r.'Assigned to'.DisplayName), "217,119,6", "51,65,85") & ")'>" & Left(Coalesce(r.'Assigned to'.DisplayName, "Unassigned"), 20) & "</text>" &
+                                        "<text x='1206' y='" & (y + 20) & "' font-size='11' fill='rgb(100,116,139)'>" & Text(r.Created, "mm/dd/yy") & "</text>" &
+                                        "<text x='1302' y='" & (y + 20) & "' text-anchor='end' font-size='12' font-weight='bold' fill='rgb(" & If(r.Stg = "Done", "22,163,74", r.Days > 14, "220,38,38", r.Days > 7, "217,119,6", "15,23,42") & ")'>" & r.Days & "d</text>"
+                                    )
+                                )
+                            )
+                        ) &
+                        If(N = 0, "<text x='659' y='240' text-anchor='middle' font-size='14' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading tickets...", !IsBlank(varTkSearch), "No ticket matches that search - try a ticket number, a word from the title or a name", "No tickets match - pick another stage or clear the filters") & "</text>", "") &
+                        "</g></svg>"
+                    )
+                )
+            )
+        Width: =1318
+        X: =24
+        Y: =240
+        ZIndex: =32
+
+    tkRow1 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 1).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 1
+        Width: =1318
+        X: =24
+        Y: =272
+        ZIndex: =33
+
+    tkRow2 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 2).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 2
+        Width: =1318
+        X: =24
+        Y: =304
+        ZIndex: =34
+
+    tkRow3 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 3).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 3
+        Width: =1318
+        X: =24
+        Y: =336
+        ZIndex: =35
+
+    tkRow4 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 4).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 4
+        Width: =1318
+        X: =24
+        Y: =368
+        ZIndex: =36
+
+    tkRow5 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 5).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 5
+        Width: =1318
+        X: =24
+        Y: =400
+        ZIndex: =37
+
+    tkRow6 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 6).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 6
+        Width: =1318
+        X: =24
+        Y: =432
+        ZIndex: =38
+
+    tkRow7 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 7).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 7
+        Width: =1318
+        X: =24
+        Y: =464
+        ZIndex: =39
+
+    tkRow8 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 8).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 8
+        Width: =1318
+        X: =24
+        Y: =496
+        ZIndex: =40
+
+    tkRow9 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 9).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 9
+        Width: =1318
+        X: =24
+        Y: =528
+        ZIndex: =41
+
+    tkRow10 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 10).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 10
+        Width: =1318
+        X: =24
+        Y: =560
+        ZIndex: =42
+
+    tkRow11 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 11).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 11
+        Width: =1318
+        X: =24
+        Y: =592
+        ZIndex: =43
+
+    tkRow12 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 12).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 12
+        Width: =1318
+        X: =24
+        Y: =624
+        ZIndex: =44
+
+    tkRow13 As label:
+        Height: =32
+        HoverFill: =RGBA(37, 99, 235, 0.06)
+        OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = Index(colTkView, (Coalesce(varTkPage, 1) - 1) * 13 + 13).ID))
+        Text: =""
+        Visible: =CountRows(colTkView) >= (Coalesce(varTkPage, 1) - 1) * 13 + 13
+        Width: =1318
+        X: =24
+        Y: =656
+        ZIndex: =45
+
+    tkPgPrev As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(203, 213, 225, 1)
+        BorderThickness: =1
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+        DisabledColor: =RGBA(148, 163, 184, 1)
+        DisabledFill: =RGBA(248, 250, 252, 1)
+        DisplayMode: =If(Coalesce(varTkPage, 1) <= 1, DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverColor: =RGBA(29, 78, 216, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
+        OnSelect: =Set(varTkPage, Max(1, Coalesce(varTkPage, 1) - 1))
+        Size: =10
+        Text: =UniChar(8249) & "   Prev"
+        Width: =92
+        X: =24
+        Y: =702
+        ZIndex: =46
+
+    tkPgLbl As label:
+        Align: =Align.Center
+        Color: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        Size: =10
+        Text: ="Page " & Coalesce(varTkPage, 1) & " of " & Max(1, RoundUp(CountRows(colTkView) / 13, 0))
+        Width: =140
+        X: =120
+        Y: =702
+        ZIndex: =47
+
+    tkPgNext As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(203, 213, 225, 1)
+        BorderThickness: =1
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+        DisabledColor: =RGBA(148, 163, 184, 1)
+        DisabledFill: =RGBA(248, 250, 252, 1)
+        DisplayMode: =If(Coalesce(varTkPage, 1) >= RoundUp(CountRows(colTkView) / 13, 0), DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        HoverBorderColor: =RGBA(37, 99, 235, 1)
+        HoverColor: =RGBA(29, 78, 216, 1)
+        HoverFill: =RGBA(239, 246, 255, 1)
+        OnSelect: =Set(varTkPage, Min(Max(1, RoundUp(CountRows(colTkView) / 13, 0)), Coalesce(varTkPage, 1) + 1))
+        Size: =10
+        Text: ="Next   " & UniChar(8250)
+        Width: =92
+        X: =264
+        Y: =702
+        ZIndex: =48
+
+    tkLegend As label:
+        Align: =Align.Right
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        Size: =9
+        Text: ="Click a ticket to see all its details and comments. Stages list every open ticket (any age). Search also finds resolved tickets from the last " & Coalesce(varRangeDays, gblDays) & " days, and any ticket by its number."
+        Width: =970
+        X: =372
+        Y: =702
+        ZIndex: =49
+
+    tkSearchSlot As label:
+        BorderColor: =If(IsBlank(varTkSearch), RGBA(71, 85, 105, 1), RGBA(59, 130, 246, 1))
+        BorderThickness: =1
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        Height: =36
+        PaddingLeft: =14
+        Size: =10
+        Text: =If(IsBlank(varTkSearch), "Search tickets - number, title, person, area, status...", "Searching for " & Char(34) & varTkSearch & Char(34))
+        Tooltip: ="Put a Text input named tkSearchBox on top of this box (see the notes in the chat)"
+        Width: =560
+        X: =640
+        Y: =14
+        ZIndex: =50
+
+    tkDdShade As label:
+        Fill: =RGBA(15, 23, 42, 0.08)
+        Height: =768
+        OnSelect: =Set(varTkDd, 0)
+        Text: =""
+        Visible: =varTkDd > 0
+        Width: =1366
+        ZIndex: =60
+
+    tkDdPanel As label:
+        BorderColor: =RGBA(203, 213, 225, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =If(CountRows(colTkDd) > 18, 376, 48 + Min(9, CountRows(colTkDd)) * 33)
+        Text: =""
+        Visible: =varTkDd > 0
+        Width: =If(CountRows(colTkDd) > 9, 600, 304)
+        X: =Min(Switch(varTkDd, 1, 24, 2, 316, 3, 588, 780), 1342 - Self.Width)
+        Y: =234
+        ZIndex: =61
+
+    tkDdTitle As label:
+        Color: =RGBA(15, 23, 42, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =30
+        Size: =10
+        Text: =Switch(varTkDd, 1, "Assigned to", 2, "Area", 3, "Priority", "Sort tickets by") & If(varTkDd = 4, "", "   (" & (CountRows(colTkDd) - 1) & " options)")
+        Visible: =varTkDd > 0
+        Width: =280
+        X: =tkDdPanel.X + 14
+        Y: =tkDdPanel.Y + 6
+        ZIndex: =62
+
+    tkDdOpt1 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 1).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 1).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 1)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 1).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 1
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 8
+        Y: =tkDdPanel.Y + 40
+        ZIndex: =63
+
+    tkDdOpt2 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 2).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 2).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 2)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 2).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 2
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 8
+        Y: =tkDdPanel.Y + 73
+        ZIndex: =64
+
+    tkDdOpt3 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 3).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 3).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 3)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 3).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 3
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 8
+        Y: =tkDdPanel.Y + 106
+        ZIndex: =65
+
+    tkDdOpt4 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 4).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 4).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 4)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 4).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 4
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 8
+        Y: =tkDdPanel.Y + 139
+        ZIndex: =66
+
+    tkDdOpt5 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 5).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 5).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 5)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 5).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 5
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 8
+        Y: =tkDdPanel.Y + 172
+        ZIndex: =67
+
+    tkDdOpt6 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 6).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 6).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 6)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 6).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 6
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 8
+        Y: =tkDdPanel.Y + 205
+        ZIndex: =68
+
+    tkDdOpt7 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 7).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 7).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 7)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 7).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 7
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 8
+        Y: =tkDdPanel.Y + 238
+        ZIndex: =69
+
+    tkDdOpt8 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 8).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 8).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 8)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 8).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 8
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 8
+        Y: =tkDdPanel.Y + 271
+        ZIndex: =70
+
+    tkDdOpt9 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 9).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 9).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 9)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 9).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 9
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 8
+        Y: =tkDdPanel.Y + 304
+        ZIndex: =71
+
+    tkDdOpt10 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 10).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 10).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 10)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 10).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 10
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 304
+        Y: =tkDdPanel.Y + 40
+        ZIndex: =72
+
+    tkDdOpt11 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 11).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 11).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 11)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 11).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 11
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 304
+        Y: =tkDdPanel.Y + 73
+        ZIndex: =73
+
+    tkDdOpt12 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 12).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 12).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 12)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 12).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 12
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 304
+        Y: =tkDdPanel.Y + 106
+        ZIndex: =74
+
+    tkDdOpt13 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 13).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 13).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 13)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 13).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 13
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 304
+        Y: =tkDdPanel.Y + 139
+        ZIndex: =75
+
+    tkDdOpt14 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 14).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 14).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 14)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 14).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 14
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 304
+        Y: =tkDdPanel.Y + 172
+        ZIndex: =76
+
+    tkDdOpt15 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 15).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 15).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 15)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 15).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 15
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 304
+        Y: =tkDdPanel.Y + 205
+        ZIndex: =77
+
+    tkDdOpt16 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 16).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 16).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 16)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 16).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 16
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 304
+        Y: =tkDdPanel.Y + 238
+        ZIndex: =78
+
+    tkDdOpt17 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 17).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 17).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 17)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 17).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 17
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 304
+        Y: =tkDdPanel.Y + 271
+        ZIndex: =79
+
+    tkDdOpt18 As label:
+        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 18).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
+        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 18).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
+        Font: =App.Theme.Font
+        Height: =31
+        HoverFill: =RGBA(219, 234, 254, 1)
+        OnSelect: |-
+            =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 18)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
+        PaddingLeft: =10
+        Size: =10
+        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 18).V
+        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 18
+        Width: =288
+        Wrap: =false
+        X: =tkDdPanel.X + 304
+        Y: =tkDdPanel.Y + 304
+        ZIndex: =80
+
+    tkDdPrev As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledColor: =RGBA(203, 213, 225, 1)
+        DisabledFill: =RGBA(255, 255, 255, 1)
+        DisplayMode: =If(varTkDdPg <= 1, DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =28
+        HoverFill: =RGBA(239, 246, 255, 1)
+        OnSelect: =Set(varTkDdPg, Max(1, varTkDdPg - 1))
+        Text: =UniChar(8249)
+        Visible: =varTkDd > 0 && CountRows(colTkDd) > 18
+        Width: =36
+        X: =tkDdPanel.X + 8
+        Y: =tkDdPanel.Y + 340
+        ZIndex: =81
+
+    tkDdPgLbl As label:
+        Align: =Align.Center
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        Height: =28
+        Size: =9
+        Text: ="Page " & varTkDdPg & " of " & RoundUp(CountRows(colTkDd) / 18, 0)
+        Visible: =varTkDd > 0 && CountRows(colTkDd) > 18
+        Width: =120
+        X: =tkDdPanel.X + 48
+        Y: =tkDdPanel.Y + 340
+        ZIndex: =82
+
+    tkDdNext As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(37, 99, 235, 1)
+        DisabledColor: =RGBA(203, 213, 225, 1)
+        DisabledFill: =RGBA(255, 255, 255, 1)
+        DisplayMode: =If(varTkDdPg >= RoundUp(CountRows(colTkDd) / 18, 0), DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =28
+        HoverFill: =RGBA(239, 246, 255, 1)
+        OnSelect: =Set(varTkDdPg, Min(RoundUp(CountRows(colTkDd) / 18, 0), varTkDdPg + 1))
+        Text: =UniChar(8250)
+        Visible: =varTkDd > 0 && CountRows(colTkDd) > 18
+        Width: =36
+        X: =tkDdPanel.X + 172
+        Y: =tkDdPanel.Y + 340
+        ZIndex: =83
+
+    tkShade As label:
+        Fill: =RGBA(15, 23, 42, 0.45)
+        Height: =768
+        OnSelect: =Set(varTkSel, Blank())
+        Text: =""
+        Visible: =!IsBlank(varTkSel)
+        Width: =1366
+        ZIndex: =100
+
+    tkPanel As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =688
+        Text: =""
+        Visible: =!IsBlank(varTkSel)
+        Width: =1000
+        X: =183
+        Y: =40
+        ZIndex: =101
+
+    tkPnlHead As label:
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        Height: =22
+        Size: =10
+        Text: |-
+            ="Ticket " & Char(35) & varTkSel.ID & "   |   opened " & Text(varTkSel.Created, "mm/dd/yyyy hh:mm AM/PM") & " by " & Coalesce(varTkSel.'Created By'.DisplayName, "-")
+        Visible: =!IsBlank(varTkSel)
+        Width: =880
+        X: =207
+        Y: =56
+        ZIndex: =102
+
+    tkPnlTitle As label:
+        Color: =RGBA(15, 23, 42, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =52
+        Size: =15
+        Text: =varTkSel.Title
+        VerticalAlign: =VerticalAlign.Top
+        Visible: =!IsBlank(varTkSel)
+        Width: =900
+        X: =207
+        Y: =78
+        ZIndex: =103
+
+    tkPnlX As label:
+        Align: =Align.Center
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        HoverFill: =RGBA(241, 245, 249, 1)
+        OnSelect: =Set(varTkSel, Blank())
+        Text: ="X"
+        Tooltip: ="Close"
+        Visible: =!IsBlank(varTkSel)
+        Width: =40
+        X: =1131
+        Y: =52
+        ZIndex: =104
+
+    tkPnlFields As image:
+        Height: =456
+        Image: |-
+            =If(
+                IsBlank(varTkSel),
+                "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E",
+                With(
+                    {s: varTkSel},
+                    "data:image/svg+xml;utf8," &
+                    EncodeUrl(
+                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 456'><g font-family='Segoe UI'>" &
+                        Concat(
+                            Table(
+                                {i: 1, k: "Status", v: s.Status.Value},
+                                {i: 2, k: "Priority", v: s.Priority.Value},
+                                {i: 3, k: "Area", v: s.Area.Value},
+                                {i: 4, k: "Support category", v: s.'Support Category'.Value},
+                                {i: 5, k: "System", v: s.System.Value},
+                                {i: 6, k: "Assigned to", v: Coalesce(s.'Assigned to'.DisplayName, "Unassigned")},
+                                {i: 7, k: "Worked by", v: Concat(s.'Worked by (TIJ Support only)', DisplayName, ", ")},
+                                {i: 8, k: "Support team involved", v: Concat(s.'Support Team Involved', Value, ", ")},
+                                {i: 9, k: "Created by", v: s.'Created By'.DisplayName},
+                                {i: 10, k: "Created", v: Text(s.Created, "mm/dd/yyyy hh:mm AM/PM")},
+                                {i: 11, k: "Last modified", v: Text(s.Modified, "mm/dd/yyyy hh:mm AM/PM") & " by " & s.'Modified By'.DisplayName},
+                                {i: 12, k: "Closed", v: If(IsBlank(s.'Closure Date & Time'), "Still open", Text(s.'Closure Date & Time', "mm/dd/yyyy hh:mm AM/PM"))},
+                                {i: 13, k: "Age", v: DateDiff(s.Created, Coalesce(s.'Closure Date & Time', Now()), TimeUnit.Days) & If(IsBlank(s.'Closure Date & Time'), " days open", " days to close")},
+                                {i: 14, k: "Resolution type", v: s.'Resolution Type'.Value},
+                                {i: 15, k: "Qty affected pieces", v: Text(s.'Qty affected pieces')},
+                                {i: 16, k: "Time lost (hours)", v: Text(s.'Time Lost in Hours (For Critical Tickets)')}
+                            ),
+                            "<rect x='0' y='" & ((i - 1) * 28) & "' width='440' height='28' fill='" & If(Mod(i, 2) = 1, "rgb(248,250,252)", "white") & "'/>" &
+                            "<text x='10' y='" & (i * 28 - 9) & "' font-size='11' fill='rgb(100,116,139)'>" & k & "</text>" &
+                            "<text x='160' y='" & (i * 28 - 9) & "' font-size='12' font-weight='600' fill='rgb(15,23,42)'>" & Left(Substitute(Substitute(Substitute(Coalesce(v, "-"), "&", "and"), "<", " "), ">", " "), 40) & "</text>"
+                        ) &
+                        "</g></svg>"
+                    )
+                )
+            )
+        Visible: =!IsBlank(varTkSel)
+        Width: =440
+        X: =207
+        Y: =140
+        ZIndex: =105
+
+    tkPnlBody As label:
+        BorderColor: =RGBA(226, 232, 240, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(248, 250, 252, 1)
+        Font: =App.Theme.Font
+        Height: =508
+        LineHeight: =1.4
+        Overflow: =Overflow.Scroll
+        PaddingLeft: =14
+        PaddingRight: =14
+        PaddingTop: =12
+        Size: =10
+        Text: |-
+            ="DESCRIPTION" & Char(10) & Coalesce(PlainText(varTkSel.'Description of Issue'), "-") &
+            If(IsBlank(varTkSel.'Other Error description'), "", Char(10) & Char(10) & "OTHER ERROR DESCRIPTION" & Char(10) & varTkSel.'Other Error description') &
+            Char(10) & Char(10) & "COMMENTS" & Char(10) & Coalesce(PlainText(varTkSel.Comments), "No comments yet") &
+            If(IsBlank(varTkSel.'Closure Notes'), "", Char(10) & Char(10) & "CLOSURE NOTES" & Char(10) & varTkSel.'Closure Notes')
+        VerticalAlign: =VerticalAlign.Top
+        Visible: =!IsBlank(varTkSel)
+        Width: =488
+        X: =671
+        Y: =140
+        ZIndex: =106
+
+    tkPnlOpen As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(37, 99, 235, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        HoverFill: =RGBA(29, 78, 216, 1)
+        OnSelect: =Launch(varTkSel.'Link to item')
+        Size: =11
+        Text: ="Open in SharePoint"
+        Visible: =!IsBlank(varTkSel)
+        Width: =200
+        X: =207
+        Y: =668
+        ZIndex: =107
+
+    tkPnlClose As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(203, 213, 225, 1)
+        BorderThickness: =1
+        Color: =RGBA(30, 41, 59, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        HoverFill: =RGBA(241, 245, 249, 1)
+        OnSelect: =Set(varTkSel, Blank())
+        Size: =11
+        Text: ="Close"
+        Visible: =!IsBlank(varTkSel)
+        Width: =120
+        X: =419
+        Y: =668
+        ZIndex: =108
+
+    tkPnlNote As label:
+        Align: =Align.Right
+        Color: =RGBA(148, 163, 184, 1)
+        Font: =App.Theme.Font
+        Size: =9
+        Text: ="Shown exactly as saved in SharePoint. To reply or change it, open the ticket in SharePoint."
+        Visible: =!IsBlank(varTkSel)
+        Width: =604
+        X: =555
+        Y: =668
+        ZIndex: =109
+

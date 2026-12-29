@@ -1,0 +1,36 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  ADDONS:
+    Children:
+      - TextInput1:
+          Control: ModernTextInput@1.1.4
+          Properties:
+            X: =252
+            Y: =135
+      - Dropdown1:
+          Control: ModernDropdown@1.0.4
+          Properties:
+            X: =353
+            Y: =277
+      - DatePicker1:
+          Control: ModernDatePicker@1.0.2
+          Properties:
+            X: =413
+            Y: =398
+      - Checkbox1:
+          Control: ModernCheckbox@1.0.2
+          Properties:
+            X: =427
+            Y: =524
+      - Toggle1:
+          Control: ModernToggle@1.0.1
+          Properties:
+            X: =366
+            Y: =614

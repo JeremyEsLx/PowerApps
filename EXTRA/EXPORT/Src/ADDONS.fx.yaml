@@ -1,0 +1,42 @@
+ADDONS As screen:
+    CopilotContext: |-
+        ={ ScreenName: Self.Name }
+    CopilotPromptSuggestions: =[]
+    Fill: =Color.White
+    LoadingSpinnerColor: =App.Theme.Colors.Primary
+
+    TextInput1 As modernTextInput:
+        Appearance: =Appearance.FilledDarker
+        Placeholder: ="Enter text"
+        TriggerOutput: =TriggerOutput.Keypress
+        ValidationState: =ValidationState.None
+        X: =252
+        Y: =135
+        ZIndex: =1
+
+    Dropdown1 As modernDropdown:
+        Appearance: =Appearance.FilledDarker
+        Items: =ComboBoxSample
+        ValidationState: =ValidationState.None
+        X: =353
+        Y: =277
+        ZIndex: =2
+
+    DatePicker1 As modernDatePicker:
+        Appearance: =Appearance.FilledDarker
+        Placeholder: ="Select a date"
+        ValidationState: =ValidationState.None
+        X: =413
+        Y: =398
+        ZIndex: =3
+
+    Checkbox1 As modernCheckbox:
+        X: =427
+        Y: =524
+        ZIndex: =4
+
+    Toggle1 As modernToggle:
+        X: =366
+        Y: =614
+        ZIndex: =5
+
