@@ -163,23 +163,32 @@ DashboardScreen As screen:
         Y: =498
         ZIndex: =14
 
+    dbNavSwitch As image:
+        Height: =30
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 30'><rect x='0.5' y='0.5' width='221' height='29' rx='14.5' fill='rgb(15,23,42)' stroke='rgb(51,65,85)'/><rect x='3' y='3' width='96' height='24' rx='12' fill='rgb(37,99,235)'/><g fill='rgb(255,255,255)'><rect x='15' y='10' width='4' height='4' rx='1'/><rect x='20.5' y='10' width='4' height='4' rx='1'/><rect x='15' y='15.5' width='4' height='4' rx='1'/><rect x='20.5' y='15.5' width='4' height='4' rx='1'/></g><text x='30' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(255,255,255)'>Dashboards</text><g fill='rgb(148,163,184)'><circle cx='115' cy='11.5' r='2.6'/><path d='M110 20.5 a5 4.2 0 0 1 10 0 z'/><circle cx='121.5' cy='12.5' r='2.1' opacity='0.75'/><path d='M118.5 20.5 a4 3.6 0 0 1 7.5 0 z' opacity='0.75'/></g><text x='131' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(148,163,184)'>Team &amp; Queues</text></svg>")
+        Width: =222
+        X: =62
+        Y: =8
+        ZIndex: =15
     dbTitle As label:
         BorderColor: =App.Theme.Colors.Darker40
+        HoverFill: =RGBA(255, 255, 255, 0)
         Color: =RGBA(255, 255, 255, 1)
         ContentLanguage: =CountRows(colTickets)
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Align: =Align.Center
-        Fill: =RGBA(51, 65, 85, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Height: =24
         Size: =10
-        Text: ="Dashboards"
-        Tooltip: ="Business Support Ticket Dashboard - Tijuana DC"
+        Text: =""
+        Tooltip: ="You are here"
         Width: =96
-        X: =66
-        Y: =10
-        ZIndex: =15
+        X: =65
+        Y: =11
+        ZIndex: =16
 
     dbCutoffWarn As label:
         Align: =Align.Center
@@ -194,7 +203,7 @@ DashboardScreen As screen:
         Width: =1366
         X: =0
         Y: =64
-        ZIndex: =42
+        ZIndex: =43
 
     dbHeaderSub As label:
         Color: =RGBA(148, 163, 184, 1)
@@ -206,7 +215,7 @@ DashboardScreen As screen:
         Width: =210
         X: =66
         Y: =35
-        ZIndex: =16
+        ZIndex: =17
 
     dbBtnRefresh As modernButton:
         ContentLanguage: =CountRows(colTickets)
@@ -227,7 +236,7 @@ DashboardScreen As screen:
         Width: =100
         X: =1242
         Y: =14
-        ZIndex: =17
+        ZIndex: =18
 
     dbArea As image:
         Fill: =RGBA(0, 0, 0, 0)
@@ -313,7 +322,7 @@ DashboardScreen As screen:
         Width: =872
         X: =468
         Y: =498
-        ZIndex: =39
+        ZIndex: =40
 
     dbBacklog As image:
         Fill: =RGBA(0, 0, 0, 0)
@@ -375,7 +384,7 @@ DashboardScreen As screen:
         Width: =428
         X: =24
         Y: =192
-        ZIndex: =27
+        ZIndex: =28
 
     dbSpeed As image:
         Fill: =RGBA(0, 0, 0, 0)
@@ -446,7 +455,7 @@ DashboardScreen As screen:
         Width: =428
         X: =468
         Y: =192
-        ZIndex: =28
+        ZIndex: =29
 
     dbPieces As image:
         Fill: =RGBA(0, 0, 0, 0)
@@ -501,7 +510,7 @@ DashboardScreen As screen:
         Width: =428
         X: =912
         Y: =192
-        ZIndex: =29
+        ZIndex: =30
 
     dbKpiTitle1 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -515,7 +524,7 @@ DashboardScreen As screen:
         Width: =280
         X: =44
         Y: =96
-        ZIndex: =19
+        ZIndex: =20
 
     dbKpiTitle2 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -529,7 +538,7 @@ DashboardScreen As screen:
         Width: =280
         X: =377
         Y: =96
-        ZIndex: =20
+        ZIndex: =21
 
     dbKpiTitle3 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -543,7 +552,7 @@ DashboardScreen As screen:
         Width: =280
         X: =710
         Y: =96
-        ZIndex: =21
+        ZIndex: =22
 
     dbKpiTitle4 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -557,7 +566,7 @@ DashboardScreen As screen:
         Width: =280
         X: =1043
         Y: =96
-        ZIndex: =22
+        ZIndex: =23
 
     dbKpiValue1 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -572,7 +581,7 @@ DashboardScreen As screen:
         Width: =280
         X: =44
         Y: =118
-        ZIndex: =23
+        ZIndex: =24
 
     dbKpiValue2 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -587,7 +596,7 @@ DashboardScreen As screen:
         Width: =280
         X: =377
         Y: =118
-        ZIndex: =24
+        ZIndex: =25
 
     dbKpiValue3 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -609,7 +618,7 @@ DashboardScreen As screen:
         Width: =280
         X: =710
         Y: =118
-        ZIndex: =25
+        ZIndex: =26
 
     dbKpiValue4 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -631,7 +640,7 @@ DashboardScreen As screen:
         Width: =280
         X: =1043
         Y: =118
-        ZIndex: =26
+        ZIndex: =27
 
     dbSystem As image:
         Fill: =RGBA(0, 0, 0, 0)
@@ -708,7 +717,7 @@ DashboardScreen As screen:
         Width: =428
         X: =24
         Y: =498
-        ZIndex: =36
+        ZIndex: =37
 
 
     dbTab1 As label:
@@ -725,24 +734,25 @@ DashboardScreen As screen:
         Width: =86
         X: =290
         Y: =16
-        ZIndex: =61
+        ZIndex: =62
 
     dbSecTeam As label:
         Align: =Align.Center
+        Tooltip: ="Go to tickets, team and queues"
         Color: =RGBA(148, 163, 184, 1)
         Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =24
         HoverColor: =RGBA(255, 255, 255, 1)
-        HoverFill: =RGBA(51, 65, 85, 1)
+        HoverFill: =RGBA(255, 255, 255, 0.08)
         OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
         Size: =10
-        Text: ="Team & Queues"
-        Width: =110
-        X: =166
-        Y: =10
-        ZIndex: =91
+        Text: =""
+        Width: =118
+        X: =163
+        Y: =11
+        ZIndex: =92
 
     dbBtnFilters As label:
         Align: =Align.Center
@@ -760,7 +770,7 @@ DashboardScreen As screen:
         Width: =110
         X: =1120
         Y: =14
-        ZIndex: =90
+        ZIndex: =91
 
     dbTab2 As label:
         Align: =Align.Center
@@ -779,7 +789,7 @@ DashboardScreen As screen:
         Width: =86
         X: =380
         Y: =16
-        ZIndex: =62
+        ZIndex: =63
 
     dbTab3 As label:
         Align: =Align.Center
@@ -798,7 +808,7 @@ DashboardScreen As screen:
         Width: =86
         X: =470
         Y: =16
-        ZIndex: =63
+        ZIndex: =64
 
     dbTab4 As label:
         Align: =Align.Center
@@ -817,7 +827,7 @@ DashboardScreen As screen:
         Width: =86
         X: =560
         Y: =16
-        ZIndex: =64
+        ZIndex: =65
 
     dbTab5 As label:
         Align: =Align.Center
@@ -836,7 +846,7 @@ DashboardScreen As screen:
         Width: =86
         X: =650
         Y: =16
-        ZIndex: =65
+        ZIndex: =66
 
     dbTab6 As label:
         Align: =Align.Center
@@ -855,7 +865,7 @@ DashboardScreen As screen:
         Width: =86
         X: =740
         Y: =16
-        ZIndex: =66
+        ZIndex: =67
 
     dbTab7 As label:
         Align: =Align.Center
@@ -874,7 +884,7 @@ DashboardScreen As screen:
         Width: =86
         X: =830
         Y: =16
-        ZIndex: =67
+        ZIndex: =68
 
     dbTab8 As label:
         Align: =Align.Center
@@ -893,7 +903,7 @@ DashboardScreen As screen:
         Width: =86
         X: =920
         Y: =16
-        ZIndex: =68
+        ZIndex: =69
 
     dbKpiHit1 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -905,7 +915,7 @@ DashboardScreen As screen:
         Width: =317
         X: =24
         Y: =80
-        ZIndex: =47
+        ZIndex: =48
 
     dbKpiHit2 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -917,7 +927,7 @@ DashboardScreen As screen:
         Width: =317
         X: =357
         Y: =80
-        ZIndex: =48
+        ZIndex: =49
 
     dbKpiHit3 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -929,7 +939,7 @@ DashboardScreen As screen:
         Width: =317
         X: =690
         Y: =80
-        ZIndex: =49
+        ZIndex: =50
 
     dbKpiHit4 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -941,7 +951,7 @@ DashboardScreen As screen:
         Width: =317
         X: =1023
         Y: =80
-        ZIndex: =50
+        ZIndex: =51
 
     dbDrillShade As label:
         Fill: =RGBA(15, 23, 42, 0.35)
@@ -952,7 +962,7 @@ DashboardScreen As screen:
         Width: =826
         X: =0
         Y: =64
-        ZIndex: =71
+        ZIndex: =72
 
     dbDrillPanel As image:
         Fill: =RGBA(255, 255, 255, 1)
@@ -1032,7 +1042,7 @@ DashboardScreen As screen:
         Width: =540
         X: =826
         Y: =64
-        ZIndex: =72
+        ZIndex: =73
 
     dbDrillClose As label:
         Align: =Align.Center
@@ -1049,7 +1059,7 @@ DashboardScreen As screen:
         Width: =72
         X: =1278
         Y: =80
-        ZIndex: =73
+        ZIndex: =74
 
     dbLogo As label:
         Align: =Align.Center
@@ -1066,7 +1076,7 @@ DashboardScreen As screen:
         Width: =32
         X: =24
         Y: =16
-        ZIndex: =59
+        ZIndex: =60
 
     dbTabLine As label:
         Fill: =RGBA(59, 130, 246, 1)
@@ -1075,7 +1085,7 @@ DashboardScreen As screen:
         Width: =56
         X: =305
         Y: =61
-        ZIndex: =69
+        ZIndex: =70
 
     dbLoading As label:
         Align: =Align.Center
@@ -1090,6 +1100,6 @@ DashboardScreen As screen:
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =70
+        ZIndex: =71
 
 

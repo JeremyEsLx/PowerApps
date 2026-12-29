@@ -24,31 +24,41 @@ ImpactScreen As screen:
         Y: =0
         ZIndex: =1
 
+    imNavSwitch As image:
+        Height: =30
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 30'><rect x='0.5' y='0.5' width='221' height='29' rx='14.5' fill='rgb(15,23,42)' stroke='rgb(51,65,85)'/><rect x='3' y='3' width='96' height='24' rx='12' fill='rgb(37,99,235)'/><g fill='rgb(255,255,255)'><rect x='15' y='10' width='4' height='4' rx='1'/><rect x='20.5' y='10' width='4' height='4' rx='1'/><rect x='15' y='15.5' width='4' height='4' rx='1'/><rect x='20.5' y='15.5' width='4' height='4' rx='1'/></g><text x='30' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(255,255,255)'>Dashboards</text><g fill='rgb(148,163,184)'><circle cx='115' cy='11.5' r='2.6'/><path d='M110 20.5 a5 4.2 0 0 1 10 0 z'/><circle cx='121.5' cy='12.5' r='2.1' opacity='0.75'/><path d='M118.5 20.5 a4 3.6 0 0 1 7.5 0 z' opacity='0.75'/></g><text x='131' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(148,163,184)'>Team &amp; Queues</text></svg>")
+        Width: =222
+        X: =62
+        Y: =8
+        ZIndex: =2
     imTitle As label:
         Color: =RGBA(255, 255, 255, 1)
+        Tooltip: ="You are here"
+        HoverFill: =RGBA(255, 255, 255, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Align: =Align.Center
-        Fill: =RGBA(51, 65, 85, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Height: =24
         Size: =10
-        Text: ="Dashboards"
+        Text: =""
         Width: =96
-        X: =66
-        Y: =10
-        ZIndex: =2
+        X: =65
+        Y: =11
+        ZIndex: =3
 
     imSubtitle As label:
         Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
-        Height: =20
+        Height: =18
         Size: =9
         Text: ="Screen 4/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
         Tooltip: ="Urgent tickets, categories and repeat offenders"
         Width: =210
-        X: =66
-        Y: =35
-        ZIndex: =3
+        X: =70
+        Y: =42
+        ZIndex: =4
 
     imCutoffWarn As label:
         Align: =Align.Center
@@ -63,7 +73,7 @@ ImpactScreen As screen:
         Width: =1366
         X: =0
         Y: =64
-        ZIndex: =10
+        ZIndex: =11
 
     imBtnRefresh As modernButton:
         Height: =36
@@ -83,7 +93,7 @@ ImpactScreen As screen:
         Width: =100
         X: =1242
         Y: =14
-        ZIndex: =5
+        ZIndex: =6
 
     imTab1 As label:
         Align: =Align.Center
@@ -102,24 +112,25 @@ ImpactScreen As screen:
         Width: =86
         X: =290
         Y: =16
-        ZIndex: =61
+        ZIndex: =62
 
     imSecTeam As label:
         Align: =Align.Center
+        Tooltip: ="Go to tickets, team and queues"
         Color: =RGBA(148, 163, 184, 1)
         Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =24
         HoverColor: =RGBA(255, 255, 255, 1)
-        HoverFill: =RGBA(51, 65, 85, 1)
+        HoverFill: =RGBA(255, 255, 255, 0.08)
         OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
         Size: =10
-        Text: ="Team & Queues"
-        Width: =110
-        X: =166
-        Y: =10
-        ZIndex: =91
+        Text: =""
+        Width: =118
+        X: =163
+        Y: =11
+        ZIndex: =92
 
     imBtnFilters As label:
         Align: =Align.Center
@@ -137,7 +148,7 @@ ImpactScreen As screen:
         Width: =110
         X: =1120
         Y: =14
-        ZIndex: =90
+        ZIndex: =91
 
     imTab2 As label:
         Align: =Align.Center
@@ -156,7 +167,7 @@ ImpactScreen As screen:
         Width: =86
         X: =380
         Y: =16
-        ZIndex: =62
+        ZIndex: =63
 
     imTab3 As label:
         Align: =Align.Center
@@ -175,7 +186,7 @@ ImpactScreen As screen:
         Width: =86
         X: =470
         Y: =16
-        ZIndex: =63
+        ZIndex: =64
 
     imTab4 As label:
         Align: =Align.Center
@@ -191,7 +202,7 @@ ImpactScreen As screen:
         Width: =86
         X: =560
         Y: =16
-        ZIndex: =64
+        ZIndex: =65
 
     imTab5 As label:
         Align: =Align.Center
@@ -210,7 +221,7 @@ ImpactScreen As screen:
         Width: =86
         X: =650
         Y: =16
-        ZIndex: =65
+        ZIndex: =66
 
     imTab6 As label:
         Align: =Align.Center
@@ -229,7 +240,7 @@ ImpactScreen As screen:
         Width: =86
         X: =740
         Y: =16
-        ZIndex: =66
+        ZIndex: =67
 
     imTab7 As label:
         Align: =Align.Center
@@ -248,7 +259,7 @@ ImpactScreen As screen:
         Width: =86
         X: =830
         Y: =16
-        ZIndex: =67
+        ZIndex: =68
 
     imTab8 As label:
         Align: =Align.Center
@@ -267,7 +278,7 @@ ImpactScreen As screen:
         Width: =86
         X: =920
         Y: =16
-        ZIndex: =68
+        ZIndex: =69
 
     imLogo As label:
         Align: =Align.Center
@@ -284,7 +295,7 @@ ImpactScreen As screen:
         Width: =32
         X: =24
         Y: =16
-        ZIndex: =59
+        ZIndex: =60
 
     imTabLine As label:
         Fill: =RGBA(59, 130, 246, 1)
@@ -293,7 +304,7 @@ ImpactScreen As screen:
         Width: =56
         X: =575
         Y: =61
-        ZIndex: =69
+        ZIndex: =70
 
     imLoading As label:
         Align: =Align.Center
@@ -308,7 +319,7 @@ ImpactScreen As screen:
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =70
+        ZIndex: =71
 
     imUrgentTable As image:
         BorderColor: =RGBA(226, 232, 240, 1)
@@ -384,7 +395,7 @@ ImpactScreen As screen:
         Width: =760
         X: =24
         Y: =80
-        ZIndex: =7
+        ZIndex: =8
 
     imCategories As image:
         BorderColor: =RGBA(226, 232, 240, 1)
@@ -462,7 +473,7 @@ ImpactScreen As screen:
         Width: =540
         X: =800
         Y: =80
-        ZIndex: =8
+        ZIndex: =9
 
     imRepeatOffenders As image:
         BorderColor: =RGBA(226, 232, 240, 1)
@@ -582,4 +593,4 @@ ImpactScreen As screen:
         Width: =1316
         X: =24
         Y: =448
-        ZIndex: =9
+        ZIndex: =10

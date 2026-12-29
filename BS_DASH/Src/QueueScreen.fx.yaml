@@ -29,47 +29,58 @@ QueueScreen As screen:
         Y: =16
         ZIndex: =2
 
+    quNavSwitch As image:
+        Height: =30
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 30'><rect x='0.5' y='0.5' width='221' height='29' rx='14.5' fill='rgb(15,23,42)' stroke='rgb(51,65,85)'/><rect x='101' y='3' width='118' height='24' rx='12' fill='rgb(37,99,235)'/><g fill='rgb(148,163,184)'><rect x='15' y='10' width='4' height='4' rx='1'/><rect x='20.5' y='10' width='4' height='4' rx='1'/><rect x='15' y='15.5' width='4' height='4' rx='1'/><rect x='20.5' y='15.5' width='4' height='4' rx='1'/></g><text x='30' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(148,163,184)'>Dashboards</text><g fill='rgb(255,255,255)'><circle cx='115' cy='11.5' r='2.6'/><path d='M110 20.5 a5 4.2 0 0 1 10 0 z'/><circle cx='121.5' cy='12.5' r='2.1' opacity='0.75'/><path d='M118.5 20.5 a4 3.6 0 0 1 7.5 0 z' opacity='0.75'/></g><text x='131' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(255,255,255)'>Team &amp; Queues</text></svg>")
+        Width: =222
+        X: =62
+        Y: =8
+        ZIndex: =3
     quSecDash As label:
         Align: =Align.Center
+        Tooltip: ="Go to the dashboards"
         Color: =RGBA(148, 163, 184, 1)
         Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =24
         HoverColor: =RGBA(255, 255, 255, 1)
-        HoverFill: =RGBA(51, 65, 85, 1)
+        HoverFill: =RGBA(255, 255, 255, 0.08)
         OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
         Size: =10
-        Text: ="Dashboards"
+        Text: =""
         Width: =96
-        X: =66
-        Y: =10
-        ZIndex: =3
+        X: =65
+        Y: =11
+        ZIndex: =4
 
     quSecTeam As label:
         Align: =Align.Center
+        Tooltip: ="You are here"
+        HoverFill: =RGBA(255, 255, 255, 0)
         Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =24
         Size: =10
-        Text: ="Team & Queues"
-        Width: =110
-        X: =166
-        Y: =10
-        ZIndex: =4
+        Text: =""
+        Width: =118
+        X: =163
+        Y: =11
+        ZIndex: =5
 
     quSub As label:
         Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
-        Height: =20
+        Height: =18
         Size: =9
         Text: ="Person queue  |  " & If(IsBlank(varOpenAt), "Loading...", "Updated " & Text(varOpenAt, "hh:mm AM/PM"))
         Width: =210
-        X: =66
-        Y: =35
-        ZIndex: =5
+        X: =70
+        Y: =42
+        ZIndex: =6
 
     quTab1 As label:
         Align: =Align.Center
@@ -88,7 +99,7 @@ QueueScreen As screen:
         Width: =86
         X: =290
         Y: =16
-        ZIndex: =6
+        ZIndex: =7
 
     quTab2 As label:
         Align: =Align.Center
@@ -107,7 +118,7 @@ QueueScreen As screen:
         Width: =86
         X: =380
         Y: =16
-        ZIndex: =7
+        ZIndex: =8
 
     quTab3 As label:
         Align: =Align.Center
@@ -123,7 +134,7 @@ QueueScreen As screen:
         Width: =86
         X: =470
         Y: =16
-        ZIndex: =90
+        ZIndex: =91
 
     quTabLine As label:
         Fill: =RGBA(59, 130, 246, 1)
@@ -132,7 +143,7 @@ QueueScreen As screen:
         Width: =56
         X: =485
         Y: =61
-        ZIndex: =8
+        ZIndex: =9
 
     quBtnRefresh As modernButton:
         Height: =36
@@ -270,7 +281,7 @@ QueueScreen As screen:
         Width: =100
         X: =1242
         Y: =14
-        ZIndex: =9
+        ZIndex: =10
 
     quPick As modernDropdown:
         AccessibleLabel: ="Person"
@@ -285,7 +296,7 @@ QueueScreen As screen:
         Width: =420
         X: =24
         Y: =76
-        ZIndex: =11
+        ZIndex: =12
 
     quHint As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -296,7 +307,7 @@ QueueScreen As screen:
         Width: =880
         X: =462
         Y: =76
-        ZIndex: =13
+        ZIndex: =14
 
     quSeg1 As label:
         Align: =Align.Center
@@ -312,7 +323,7 @@ QueueScreen As screen:
         Width: =130
         X: =36
         Y: =233
-        ZIndex: =91
+        ZIndex: =92
 
     quSeg2 As label:
         Align: =Align.Center
@@ -328,7 +339,7 @@ QueueScreen As screen:
         Width: =220
         X: =170
         Y: =233
-        ZIndex: =92
+        ZIndex: =93
 
     quSeg3 As label:
         Align: =Align.Center
@@ -344,7 +355,7 @@ QueueScreen As screen:
         Width: =150
         X: =394
         Y: =233
-        ZIndex: =93
+        ZIndex: =94
 
     quKpis As image:
         Height: =84
@@ -377,7 +388,7 @@ QueueScreen As screen:
         Width: =1318
         X: =24
         Y: =128
-        ZIndex: =14
+        ZIndex: =15
 
     quOpenList As image:
         Height: =480
@@ -422,7 +433,7 @@ QueueScreen As screen:
         Width: =860
         X: =24
         Y: =224
-        ZIndex: =15
+        ZIndex: =16
 
     quRow1 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -434,7 +445,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =300
-        ZIndex: =16
+        ZIndex: =17
 
     quRow2 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -446,7 +457,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =330
-        ZIndex: =17
+        ZIndex: =18
 
     quRow3 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -458,7 +469,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =360
-        ZIndex: =18
+        ZIndex: =19
 
     quRow4 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -470,7 +481,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =390
-        ZIndex: =19
+        ZIndex: =20
 
     quRow5 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -482,7 +493,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =420
-        ZIndex: =20
+        ZIndex: =21
 
     quRow6 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -494,7 +505,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =450
-        ZIndex: =21
+        ZIndex: =22
 
     quRow7 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -506,7 +517,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =480
-        ZIndex: =22
+        ZIndex: =23
 
     quRow8 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -518,7 +529,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =510
-        ZIndex: =23
+        ZIndex: =24
 
     quRow9 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -530,7 +541,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =540
-        ZIndex: =24
+        ZIndex: =25
 
     quRow10 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -542,7 +553,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =570
-        ZIndex: =25
+        ZIndex: =26
 
     quRow11 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -554,7 +565,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =600
-        ZIndex: =26
+        ZIndex: =27
 
     quRow12 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -566,7 +577,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =630
-        ZIndex: =27
+        ZIndex: =28
 
     quRow13 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -578,7 +589,7 @@ QueueScreen As screen:
         Width: =844
         X: =32
         Y: =660
-        ZIndex: =28
+        ZIndex: =29
 
     quPgPrev As label:
         Align: =Align.Center
@@ -602,7 +613,7 @@ QueueScreen As screen:
         Width: =92
         X: =24
         Y: =716
-        ZIndex: =29
+        ZIndex: =30
 
     quPgLbl As label:
         Align: =Align.Center
@@ -615,7 +626,7 @@ QueueScreen As screen:
         Width: =140
         X: =120
         Y: =716
-        ZIndex: =30
+        ZIndex: =31
 
     quPgNext As label:
         Align: =Align.Center
@@ -639,7 +650,7 @@ QueueScreen As screen:
         Width: =92
         X: =264
         Y: =716
-        ZIndex: =31
+        ZIndex: =32
 
     quWeekly As image:
         Height: =220
@@ -686,7 +697,7 @@ QueueScreen As screen:
         Width: =442
         X: =900
         Y: =224
-        ZIndex: =32
+        ZIndex: =33
 
     quDoneList As image:
         Height: =248
@@ -720,7 +731,7 @@ QueueScreen As screen:
         Width: =442
         X: =900
         Y: =456
-        ZIndex: =33
+        ZIndex: =34
 
     quDone1 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -732,7 +743,7 @@ QueueScreen As screen:
         Width: =426
         X: =908
         Y: =500
-        ZIndex: =34
+        ZIndex: =35
 
     quDone2 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -744,7 +755,7 @@ QueueScreen As screen:
         Width: =426
         X: =908
         Y: =532
-        ZIndex: =35
+        ZIndex: =36
 
     quDone3 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -756,7 +767,7 @@ QueueScreen As screen:
         Width: =426
         X: =908
         Y: =564
-        ZIndex: =36
+        ZIndex: =37
 
     quDone4 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -768,7 +779,7 @@ QueueScreen As screen:
         Width: =426
         X: =908
         Y: =596
-        ZIndex: =37
+        ZIndex: =38
 
     quDone5 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -780,7 +791,7 @@ QueueScreen As screen:
         Width: =426
         X: =908
         Y: =628
-        ZIndex: =38
+        ZIndex: =39
 
     quDone6 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -792,7 +803,7 @@ QueueScreen As screen:
         Width: =426
         X: =908
         Y: =660
-        ZIndex: =39
+        ZIndex: =40
 
     quShade As label:
         Fill: =RGBA(15, 23, 42, 0.45)
@@ -803,7 +814,7 @@ QueueScreen As screen:
         Width: =1366
         X: =0
         Y: =0
-        ZIndex: =160
+        ZIndex: =161
 
     quPanel As label:
         BorderColor: =RGBA(226, 232, 240, 1)
@@ -815,7 +826,7 @@ QueueScreen As screen:
         Width: =900
         X: =233
         Y: =80
-        ZIndex: =161
+        ZIndex: =162
 
     quPanelTitle As label:
         Color: =RGBA(15, 23, 42, 1)
@@ -828,7 +839,7 @@ QueueScreen As screen:
         Width: =800
         X: =257
         Y: =96
-        ZIndex: =162
+        ZIndex: =163
 
     quPanelX As label:
         Align: =Align.Center
@@ -845,7 +856,7 @@ QueueScreen As screen:
         Width: =40
         X: =1081
         Y: =92
-        ZIndex: =163
+        ZIndex: =164
 
     quPanelFields As label:
         Color: =RGBA(30, 41, 59, 1)
@@ -870,7 +881,7 @@ QueueScreen As screen:
         Width: =400
         X: =257
         Y: =148
-        ZIndex: =164
+        ZIndex: =165
 
     quPanelDescHdr As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -883,7 +894,7 @@ QueueScreen As screen:
         Width: =440
         X: =677
         Y: =148
-        ZIndex: =165
+        ZIndex: =166
 
     quPanelDesc As label:
         BorderColor: =RGBA(226, 232, 240, 1)
@@ -904,7 +915,7 @@ QueueScreen As screen:
         Width: =440
         X: =677
         Y: =176
-        ZIndex: =166
+        ZIndex: =167
 
     quPanelOpen As label:
         Align: =Align.Center
@@ -921,7 +932,7 @@ QueueScreen As screen:
         Width: =220
         X: =257
         Y: =636
-        ZIndex: =167
+        ZIndex: =168
 
     quPanelClose As label:
         Align: =Align.Center
@@ -940,4 +951,4 @@ QueueScreen As screen:
         Width: =140
         X: =489
         Y: =636
-        ZIndex: =168
+        ZIndex: =169

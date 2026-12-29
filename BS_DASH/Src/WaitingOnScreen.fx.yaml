@@ -13,31 +13,41 @@ WaitingOnScreen As screen:
         Y: =0
         ZIndex: =1
 
+    woNavSwitch As image:
+        Height: =30
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 30'><rect x='0.5' y='0.5' width='221' height='29' rx='14.5' fill='rgb(15,23,42)' stroke='rgb(51,65,85)'/><rect x='3' y='3' width='96' height='24' rx='12' fill='rgb(37,99,235)'/><g fill='rgb(255,255,255)'><rect x='15' y='10' width='4' height='4' rx='1'/><rect x='20.5' y='10' width='4' height='4' rx='1'/><rect x='15' y='15.5' width='4' height='4' rx='1'/><rect x='20.5' y='15.5' width='4' height='4' rx='1'/></g><text x='30' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(255,255,255)'>Dashboards</text><g fill='rgb(148,163,184)'><circle cx='115' cy='11.5' r='2.6'/><path d='M110 20.5 a5 4.2 0 0 1 10 0 z'/><circle cx='121.5' cy='12.5' r='2.1' opacity='0.75'/><path d='M118.5 20.5 a4 3.6 0 0 1 7.5 0 z' opacity='0.75'/></g><text x='131' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(148,163,184)'>Team &amp; Queues</text></svg>")
+        Width: =222
+        X: =62
+        Y: =8
+        ZIndex: =2
     woTitle As label:
         Color: =RGBA(255, 255, 255, 1)
+        Tooltip: ="You are here"
+        HoverFill: =RGBA(255, 255, 255, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Align: =Align.Center
-        Fill: =RGBA(51, 65, 85, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Height: =24
         Size: =10
-        Text: ="Dashboards"
+        Text: =""
         Width: =96
-        X: =66
-        Y: =10
-        ZIndex: =2
+        X: =65
+        Y: =11
+        ZIndex: =3
 
     woSubtitle As label:
         Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
-        Height: =20
+        Height: =18
         Size: =9
         Text: ="Screen 8/8  |  " & If(IsBlank(varOpenAt), "Loading...", "Updated " & Text(varOpenAt, "hh:mm AM/PM"))
         Tooltip: ="All open tickets, any age  |  " & CountRows(colOpenTickets) & " open"
         Width: =210
-        X: =66
-        Y: =35
-        ZIndex: =3
+        X: =70
+        Y: =42
+        ZIndex: =4
 
 
     woBtnRefresh As modernButton:
@@ -84,7 +94,7 @@ WaitingOnScreen As screen:
         Width: =100
         X: =1242
         Y: =14
-        ZIndex: =5
+        ZIndex: =6
 
 
     woTab1 As label:
@@ -104,24 +114,25 @@ WaitingOnScreen As screen:
         Width: =86
         X: =290
         Y: =16
-        ZIndex: =61
+        ZIndex: =62
 
     woSecTeam As label:
         Align: =Align.Center
+        Tooltip: ="Go to tickets, team and queues"
         Color: =RGBA(148, 163, 184, 1)
         Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =24
         HoverColor: =RGBA(255, 255, 255, 1)
-        HoverFill: =RGBA(51, 65, 85, 1)
+        HoverFill: =RGBA(255, 255, 255, 0.08)
         OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
         Size: =10
-        Text: ="Team & Queues"
-        Width: =110
-        X: =166
-        Y: =10
-        ZIndex: =91
+        Text: =""
+        Width: =118
+        X: =163
+        Y: =11
+        ZIndex: =92
 
     woBtnFilters As label:
         Align: =Align.Center
@@ -139,7 +150,7 @@ WaitingOnScreen As screen:
         Width: =110
         X: =1120
         Y: =14
-        ZIndex: =90
+        ZIndex: =91
 
     woTab2 As label:
         Align: =Align.Center
@@ -158,7 +169,7 @@ WaitingOnScreen As screen:
         Width: =86
         X: =380
         Y: =16
-        ZIndex: =62
+        ZIndex: =63
 
     woTab3 As label:
         Align: =Align.Center
@@ -177,7 +188,7 @@ WaitingOnScreen As screen:
         Width: =86
         X: =470
         Y: =16
-        ZIndex: =63
+        ZIndex: =64
 
     woTab4 As label:
         Align: =Align.Center
@@ -196,7 +207,7 @@ WaitingOnScreen As screen:
         Width: =86
         X: =560
         Y: =16
-        ZIndex: =64
+        ZIndex: =65
 
     woTab5 As label:
         Align: =Align.Center
@@ -215,7 +226,7 @@ WaitingOnScreen As screen:
         Width: =86
         X: =650
         Y: =16
-        ZIndex: =65
+        ZIndex: =66
 
     woTab6 As label:
         Align: =Align.Center
@@ -234,7 +245,7 @@ WaitingOnScreen As screen:
         Width: =86
         X: =740
         Y: =16
-        ZIndex: =66
+        ZIndex: =67
 
     woTab7 As label:
         Align: =Align.Center
@@ -253,7 +264,7 @@ WaitingOnScreen As screen:
         Width: =86
         X: =830
         Y: =16
-        ZIndex: =67
+        ZIndex: =68
 
     woTab8 As label:
         Align: =Align.Center
@@ -269,7 +280,7 @@ WaitingOnScreen As screen:
         Width: =86
         X: =920
         Y: =16
-        ZIndex: =68
+        ZIndex: =69
 
     woLogo As label:
         Align: =Align.Center
@@ -286,7 +297,7 @@ WaitingOnScreen As screen:
         Width: =32
         X: =24
         Y: =16
-        ZIndex: =59
+        ZIndex: =60
 
     woTabLine As label:
         Fill: =RGBA(59, 130, 246, 1)
@@ -295,7 +306,7 @@ WaitingOnScreen As screen:
         Width: =56
         X: =935
         Y: =61
-        ZIndex: =69
+        ZIndex: =70
 
     woLoading As label:
         Align: =Align.Center
@@ -310,7 +321,7 @@ WaitingOnScreen As screen:
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =70
+        ZIndex: =71
 
     woGroupCards As image:
         Fill: =RGBA(0, 0, 0, 0)
@@ -369,7 +380,7 @@ WaitingOnScreen As screen:
         Width: =1316
         X: =24
         Y: =80
-        ZIndex: =7
+        ZIndex: =8
 
     woAgeChart As image:
         RadiusBottomLeft: =10
@@ -447,7 +458,7 @@ WaitingOnScreen As screen:
         Width: =560
         X: =24
         Y: =226
-        ZIndex: =8
+        ZIndex: =9
 
     woByAssignee As image:
         RadiusBottomLeft: =10
@@ -544,7 +555,7 @@ WaitingOnScreen As screen:
         Width: =740
         X: =600
         Y: =226
-        ZIndex: =9
+        ZIndex: =10
 
     woCardHit1 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -556,7 +567,7 @@ WaitingOnScreen As screen:
         Width: =210
         X: =24
         Y: =80
-        ZIndex: =71
+        ZIndex: =72
 
     woCardHit2 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -568,7 +579,7 @@ WaitingOnScreen As screen:
         Width: =210
         X: =243
         Y: =80
-        ZIndex: =72
+        ZIndex: =73
 
     woCardHit3 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -580,7 +591,7 @@ WaitingOnScreen As screen:
         Width: =210
         X: =462
         Y: =80
-        ZIndex: =73
+        ZIndex: =74
 
     woCardHit4 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -592,7 +603,7 @@ WaitingOnScreen As screen:
         Width: =210
         X: =681
         Y: =80
-        ZIndex: =74
+        ZIndex: =75
 
     woCardHit5 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -604,7 +615,7 @@ WaitingOnScreen As screen:
         Width: =210
         X: =900
         Y: =80
-        ZIndex: =75
+        ZIndex: =76
 
     woCardHit6 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -616,7 +627,7 @@ WaitingOnScreen As screen:
         Width: =210
         X: =1119
         Y: =80
-        ZIndex: =76
+        ZIndex: =77
 
     woDrillShade As label:
         Fill: =RGBA(15, 23, 42, 0.35)
@@ -627,7 +638,7 @@ WaitingOnScreen As screen:
         Width: =826
         X: =0
         Y: =64
-        ZIndex: =77
+        ZIndex: =78
 
     woDrillPanel As image:
         Fill: =RGBA(255, 255, 255, 1)
@@ -701,7 +712,7 @@ WaitingOnScreen As screen:
         Width: =540
         X: =826
         Y: =64
-        ZIndex: =78
+        ZIndex: =79
 
     woDrillClose As label:
         Align: =Align.Center
@@ -718,5 +729,5 @@ WaitingOnScreen As screen:
         Width: =72
         X: =1278
         Y: =80
-        ZIndex: =79
+        ZIndex: =80
 

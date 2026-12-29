@@ -28,47 +28,58 @@ TeamScreen As screen:
         Y: =16
         ZIndex: =2
 
+    tmNavSwitch As image:
+        Height: =30
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 30'><rect x='0.5' y='0.5' width='221' height='29' rx='14.5' fill='rgb(15,23,42)' stroke='rgb(51,65,85)'/><rect x='101' y='3' width='118' height='24' rx='12' fill='rgb(37,99,235)'/><g fill='rgb(148,163,184)'><rect x='15' y='10' width='4' height='4' rx='1'/><rect x='20.5' y='10' width='4' height='4' rx='1'/><rect x='15' y='15.5' width='4' height='4' rx='1'/><rect x='20.5' y='15.5' width='4' height='4' rx='1'/></g><text x='30' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(148,163,184)'>Dashboards</text><g fill='rgb(255,255,255)'><circle cx='115' cy='11.5' r='2.6'/><path d='M110 20.5 a5 4.2 0 0 1 10 0 z'/><circle cx='121.5' cy='12.5' r='2.1' opacity='0.75'/><path d='M118.5 20.5 a4 3.6 0 0 1 7.5 0 z' opacity='0.75'/></g><text x='131' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(255,255,255)'>Team &amp; Queues</text></svg>")
+        Width: =222
+        X: =62
+        Y: =8
+        ZIndex: =3
     tmSecDash As label:
         Align: =Align.Center
+        Tooltip: ="Go to the dashboards"
         Color: =RGBA(148, 163, 184, 1)
         Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =24
         HoverColor: =RGBA(255, 255, 255, 1)
-        HoverFill: =RGBA(51, 65, 85, 1)
+        HoverFill: =RGBA(255, 255, 255, 0.08)
         OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
         Size: =10
-        Text: ="Dashboards"
+        Text: =""
         Width: =96
-        X: =66
-        Y: =10
-        ZIndex: =3
+        X: =65
+        Y: =11
+        ZIndex: =4
 
     tmSecTeam As label:
         Align: =Align.Center
+        Tooltip: ="You are here"
+        HoverFill: =RGBA(255, 255, 255, 0)
         Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(51, 65, 85, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =24
         Size: =10
-        Text: ="Team & Queues"
-        Width: =110
-        X: =166
-        Y: =10
-        ZIndex: =4
+        Text: =""
+        Width: =118
+        X: =163
+        Y: =11
+        ZIndex: =5
 
     tmSub As label:
         Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
-        Height: =20
+        Height: =18
         Size: =9
         Text: ="Team directory  |  " & If(IsBlank(varOpenAt), "Loading...", "Updated " & Text(varOpenAt, "hh:mm AM/PM"))
         Width: =210
-        X: =66
-        Y: =35
-        ZIndex: =5
+        X: =70
+        Y: =42
+        ZIndex: =6
 
     tmTab0 As label:
         Align: =Align.Center
@@ -87,7 +98,7 @@ TeamScreen As screen:
         Width: =86
         X: =290
         Y: =16
-        ZIndex: =199
+        ZIndex: =200
 
     tmTab1 As label:
         Align: =Align.Center
@@ -103,7 +114,7 @@ TeamScreen As screen:
         Width: =86
         X: =380
         Y: =16
-        ZIndex: =6
+        ZIndex: =7
 
     tmTab2 As label:
         Align: =Align.Center
@@ -122,7 +133,7 @@ TeamScreen As screen:
         Width: =86
         X: =470
         Y: =16
-        ZIndex: =7
+        ZIndex: =8
 
     tmTabLine As label:
         Fill: =RGBA(59, 130, 246, 1)
@@ -131,7 +142,7 @@ TeamScreen As screen:
         Width: =56
         X: =395
         Y: =61
-        ZIndex: =8
+        ZIndex: =9
 
     tmBtnRefresh As modernButton:
         Height: =36
@@ -231,7 +242,7 @@ TeamScreen As screen:
         Width: =100
         X: =1242
         Y: =14
-        ZIndex: =9
+        ZIndex: =10
 
     tmKpis As image:
         Height: =96
@@ -257,7 +268,7 @@ TeamScreen As screen:
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =10
+        ZIndex: =11
 
     tmKpiHitUnassigned As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -269,7 +280,7 @@ TeamScreen As screen:
         Width: =316
         X: =358
         Y: =80
-        ZIndex: =11
+        ZIndex: =12
 
     tmCards As image:
         Height: =504
@@ -333,7 +344,7 @@ TeamScreen As screen:
         Width: =1318
         X: =24
         Y: =192
-        ZIndex: =12
+        ZIndex: =13
 
     tmCard1 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -345,7 +356,7 @@ TeamScreen As screen:
         Width: =316
         X: =24
         Y: =192
-        ZIndex: =13
+        ZIndex: =14
 
     tmCard2 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -357,7 +368,7 @@ TeamScreen As screen:
         Width: =316
         X: =358
         Y: =192
-        ZIndex: =14
+        ZIndex: =15
 
     tmCard3 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -369,7 +380,7 @@ TeamScreen As screen:
         Width: =316
         X: =692
         Y: =192
-        ZIndex: =15
+        ZIndex: =16
 
     tmCard4 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -381,7 +392,7 @@ TeamScreen As screen:
         Width: =316
         X: =1026
         Y: =192
-        ZIndex: =16
+        ZIndex: =17
 
     tmCard5 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -393,7 +404,7 @@ TeamScreen As screen:
         Width: =316
         X: =24
         Y: =364
-        ZIndex: =17
+        ZIndex: =18
 
     tmCard6 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -405,7 +416,7 @@ TeamScreen As screen:
         Width: =316
         X: =358
         Y: =364
-        ZIndex: =18
+        ZIndex: =19
 
     tmCard7 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -417,7 +428,7 @@ TeamScreen As screen:
         Width: =316
         X: =692
         Y: =364
-        ZIndex: =19
+        ZIndex: =20
 
     tmCard8 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -429,7 +440,7 @@ TeamScreen As screen:
         Width: =316
         X: =1026
         Y: =364
-        ZIndex: =20
+        ZIndex: =21
 
     tmCard9 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -441,7 +452,7 @@ TeamScreen As screen:
         Width: =316
         X: =24
         Y: =536
-        ZIndex: =21
+        ZIndex: =22
 
     tmCard10 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -453,7 +464,7 @@ TeamScreen As screen:
         Width: =316
         X: =358
         Y: =536
-        ZIndex: =22
+        ZIndex: =23
 
     tmCard11 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -465,7 +476,7 @@ TeamScreen As screen:
         Width: =316
         X: =692
         Y: =536
-        ZIndex: =23
+        ZIndex: =24
 
     tmCard12 As label:
         Fill: =RGBA(0, 0, 0, 0)
@@ -477,7 +488,7 @@ TeamScreen As screen:
         Width: =316
         X: =1026
         Y: =536
-        ZIndex: =24
+        ZIndex: =25
 
     tmPgPrev As label:
         Align: =Align.Center
@@ -501,7 +512,7 @@ TeamScreen As screen:
         Width: =92
         X: =24
         Y: =712
-        ZIndex: =25
+        ZIndex: =26
 
     tmPgLbl As label:
         Align: =Align.Center
@@ -514,7 +525,7 @@ TeamScreen As screen:
         Width: =320
         X: =120
         Y: =712
-        ZIndex: =26
+        ZIndex: =27
 
     tmPgNext As label:
         Align: =Align.Center
@@ -538,4 +549,4 @@ TeamScreen As screen:
         Width: =92
         X: =444
         Y: =712
-        ZIndex: =27
+        ZIndex: =28
