@@ -224,6 +224,11 @@ FiltersScreen As screen:
         ZIndex: =15
 
     fsFromPick As modernDatePicker:
+        Color: =RGBA(15, 23, 42, 1)
+        Radius: =10
+        BorderThickness: =1
+        BorderColor: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(255, 255, 255, 1)
         AccessibleLabel: ="From date"
         DefaultDate: =varDFrom
         EndDate: =Today()
@@ -237,6 +242,11 @@ FiltersScreen As screen:
         ZIndex: =16
 
     fsToPick As modernDatePicker:
+        Color: =RGBA(15, 23, 42, 1)
+        Radius: =10
+        BorderThickness: =1
+        BorderColor: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(255, 255, 255, 1)
         AccessibleLabel: ="To date"
         DefaultDate: =varDTo
         EndDate: =Today()
@@ -297,6 +307,11 @@ FiltersScreen As screen:
         ZIndex: =29
 
     fsPick1 As modernDropdown:
+        Color: =RGBA(15, 23, 42, 1)
+        Radius: =10
+        BorderThickness: =1
+        BorderColor: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(255, 255, 255, 1)
         AccessibleLabel: ="Person"
         Default: |-
             =If(varFsIx1 = 0, {Value: "All", I: 0}, {Value: Index(colFoPerson, varFsIx1).Value, I: varFsIx1})
@@ -312,6 +327,11 @@ FiltersScreen As screen:
         ZIndex: =31
 
     fsPick2 As modernDropdown:
+        Color: =RGBA(15, 23, 42, 1)
+        Radius: =10
+        BorderThickness: =1
+        BorderColor: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(255, 255, 255, 1)
         AccessibleLabel: ="Area"
         Default: |-
             =If(varFsIx2 = 0, {Value: "All", I: 0}, {Value: Index(colFoArea, varFsIx2).Value, I: varFsIx2})
@@ -327,6 +347,11 @@ FiltersScreen As screen:
         ZIndex: =35
 
     fsPick3 As modernDropdown:
+        Color: =RGBA(15, 23, 42, 1)
+        Radius: =10
+        BorderThickness: =1
+        BorderColor: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(255, 255, 255, 1)
         AccessibleLabel: ="Support category"
         Default: |-
             =If(varFsIx3 = 0, {Value: "All", I: 0}, {Value: Index(colFoCat, varFsIx3).Value, I: varFsIx3})
@@ -342,6 +367,11 @@ FiltersScreen As screen:
         ZIndex: =39
 
     fsPick4 As modernDropdown:
+        Color: =RGBA(15, 23, 42, 1)
+        Radius: =10
+        BorderThickness: =1
+        BorderColor: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(255, 255, 255, 1)
         AccessibleLabel: ="System"
         Default: |-
             =If(varFsIx4 = 0, {Value: "All", I: 0}, {Value: Index(colFoSys, varFsIx4).Value, I: varFsIx4})
@@ -357,6 +387,11 @@ FiltersScreen As screen:
         ZIndex: =43
 
     fsPick5 As modernDropdown:
+        Color: =RGBA(15, 23, 42, 1)
+        Radius: =10
+        BorderThickness: =1
+        BorderColor: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(255, 255, 255, 1)
         AccessibleLabel: ="Priority"
         Default: |-
             =If(varFsIx5 = 0, {Value: "All", I: 0}, {Value: Index(colFoPri, varFsIx5).Value, I: varFsIx5})

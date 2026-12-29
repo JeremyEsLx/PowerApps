@@ -286,6 +286,11 @@ QueueScreen As screen:
         ZIndex: =10
 
     quPick As modernDropdown:
+        Color: =RGBA(15, 23, 42, 1)
+        Radius: =10
+        BorderThickness: =1
+        BorderColor: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(255, 255, 255, 1)
         AccessibleLabel: ="Person"
         Default: |-
             ={Value: varQPerson, L: varQPerson & "  -  " & If(varQPerson = "Unassigned", CountRows(Filter(colOpenAll, IsBlank('Assigned to'.DisplayName))), Coalesce(LookUp(colTeam, Who = varQPerson).Open, 0)) & " open"}
@@ -314,21 +319,6 @@ QueueScreen As screen:
 
 
 
-    quSegTabs As modernTabList:
-        Default: |-
-            =Switch(Coalesce(varQuSeg, 1), 2, {Value: "Waiting on requester", N: 2}, 3, {Value: "Resolved", N: 3}, {Value: "Open", N: 1})
-        Height: =40
-        ItemDisplayText: =ThisItem.Value & "  " & Switch(ThisItem.N, 1, CountRows(colQOpen), 2, CountRows(Filter(colQOpen, Grp = "Requester")), CountRows(colQDone))
-        Items: |-
-            =Table({Value: "Open", N: 1}, {Value: "Waiting on requester", N: 2}, {Value: "Resolved", N: 3})
-        OnChange: |-
-            =Set(varQuSeg, Self.Selected.N);
-            Switch(Self.Selected.N, 2, ClearCollect(colQView, Filter(colQOpen, Grp = "Requester")), 3, ClearCollect(colQView, colQDone), ClearCollect(colQView, colQOpen));
-            Set(varQuPage, 1)
-        Width: =540
-        X: =32
-        Y: =228
-        ZIndex: =92
 
     quClock As timer:
         AutoStart: =true
@@ -395,23 +385,7 @@ QueueScreen As screen:
                         "<text x='176' y='67' font-size='10' font-weight='600' fill='rgb(100,116,139)'>TITLE</text>" &
                         "<text x='600' y='67' font-size='10' font-weight='600' fill='rgb(100,116,139)'>" & If(varQuSeg = 3, "CLOSED", "WAITING ON") & "</text>" &
                         "<text x='844' y='67' text-anchor='end' font-size='10' font-weight='600' fill='rgb(100,116,139)'>AGE</text>" &
-                        Concat(
-                            Sequence(Max(1, N)),
-                            If(
-                                Value > N,
-                                "",
-                                With(
-                                    {r: Index(colQView, Off + Value), y: 76 + (Value - 1) * 30},
-                                    If(Mod(Value, 2) = 0, "<rect x='8' y='" & y & "' width='844' height='30' fill='rgb(248,250,252)'/>", "") &
-                                    "<text x='16' y='" & (y + 20) & "' font-size='11' fill='rgb(100,116,139)'>#" & r.ID & "</text>" &
-                                    "<rect x='84' y='" & (y + 7) & "' width='72' height='17' rx='8.5' fill='rgb(" & Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139") & ")' fill-opacity='0.13'/>" &
-                                    "<text x='120' y='" & (y + 19) & "' text-anchor='middle' font-size='10' font-weight='600' fill='rgb(" & Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139") & ")'>" & Coalesce(r.Priority.Value, "None") & "</text>" &
-                                    "<text x='176' y='" & (y + 20) & "' font-size='12' fill='rgb(15,23,42)'>" & Left(Substitute(Substitute(Substitute(Coalesce(r.Title, ""), "&", "and"), "<", " "), ">", " "), 60) & "</text>" &
-                                    "<text x='600' y='" & (y + 20) & "' font-size='11' fill='rgb(71,85,105)'>" & If(varQuSeg = 3, Text(r.'Closure Date & Time', "mm/dd/yy"), r.Grp) & "</text>" &
-                                    "<text x='844' y='" & (y + 20) & "' text-anchor='end' font-size='12' font-weight='bold' fill='rgb(" & If(varQuSeg = 3, "22,163,74", r.Days > 14, "220,38,38", r.Days > 7, "217,119,6", "15,23,42") & ")'>" & r.Days & "d</text>"
-                                )
-                            )
-                        ) &
+                        "" &
                         If(N = 0, If(IsBlank(varOpenAt), "", "<circle cx='430' cy='205' r='30' fill='rgb(239,246,255)'/><path d='M416 207 l5 -12 h18 l5 12 v9 a2 2 0 0 1 -2 2 h-24 a2 2 0 0 1 -2 -2 z M416 207 h8 l2 4 h8 l2 -4 h8' fill='none' stroke='rgb(37,99,235)' stroke-width='2' stroke-linejoin='round'/>") & "<text x='430' y='265' text-anchor='middle' font-size='14' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", Switch(varQuSeg, 3, "Nothing resolved in the date range", 2, "Nothing waiting on the requester", "No open tickets in this queue - nice work!")) & "</text>", "") &
                         "</g></svg>"
                     )
@@ -422,222 +396,121 @@ QueueScreen As screen:
         Y: =224
         ZIndex: =16
 
-    quRow1 As label:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    "quList As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
+        BorderThickness: =0
+        DelayItemLoading: =true
         Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 1).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 1
-        Width: =844
-        X: =32
+        Height: =396
+        Items: =colQView
+        Layout: =Layout.Vertical
+        LoadingSpinner: =LoadingSpinner.None
+        ShowNavigation: =false
+        ShowScrollbar: =true
+        TemplateFill: =RGBA(0, 0, 0, 0)
+        TemplatePadding: =0
+        TemplateSize: =30
+        Width: =870
+        X: =24
         Y: =300
         ZIndex: =17
 
-    quRow2 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 2).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 2
-        Width: =844
+        quRowImg As image:
+            Height: =30
+            Image: |-
+                =With(
+                    {r: ThisItem, y: 0},
+                    "data:image/svg+xml;utf8," &
+                    EncodeUrl(
+                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 860 30'><g font-family='Segoe UI'>" &
+                        "<rect x='8' y='29' width='844' height='1' fill='rgb(241,245,249)'/>" &
+                                        "<text x='16' y='" & (y + 20) & "' font-size='11' fill='rgb(100,116,139)'>#" & r.ID & "</text>" &
+                                        "<rect x='84' y='" & (y + 7) & "' width='72' height='17' rx='8.5' fill='rgb(" & Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139") & ")' fill-opacity='0.13'/>" &
+                                        "<text x='120' y='" & (y + 19) & "' text-anchor='middle' font-size='10' font-weight='600' fill='rgb(" & Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139") & ")'>" & Coalesce(r.Priority.Value, "None") & "</text>" &
+                                        "<text x='176' y='" & (y + 20) & "' font-size='12' fill='rgb(15,23,42)'>" & Left(Substitute(Substitute(Substitute(Coalesce(r.Title, ""), "&", "and"), "<", " "), ">", " "), 60) & "</text>" &
+                                        "<text x='600' y='" & (y + 20) & "' font-size='11' fill='rgb(71,85,105)'>" & If(varQuSeg = 3, Text(r.'Closure Date & Time', "mm/dd/yy"), r.Grp) & "</text>" &
+                                        "<text x='844' y='" & (y + 20) & "' text-anchor='end' font-size='12' font-weight='bold' fill='rgb(" & If(varQuSeg = 3, "22,163,74", r.Days > 14, "220,38,38", r.Days > 7, "217,119,6", "15,23,42") & ")'>" & r.Days & "d</text>" &
+                        "</g></svg>"
+                    )
+                )
+            Width: =860
+            X: =0
+            Y: =0
+            ZIndex: =1
+
+        quRowHit As label:
+            BorderThickness: =0
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =30
+            HoverFill: =RGBA(37, 99, 235, 0.06)
+            OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
+            PressedFill: =RGBA(37, 99, 235, 0.12)
+            Text: =""
+            Tooltip: ="Open ticket " & ThisItem.ID
+            Width: =Parent.TemplateWidth
+            X: =0
+            Y: =0
+            ZIndex: =2
+
+    quSeg1 As modernButton:
+        Appearance: =If(Coalesce(varQuSeg, 1) = 1, ButtonAppearance.Primary, ButtonAppearance.Secondary)
+        Height: =32
+        OnSelect: =Set(varQuSeg, 1); ClearCollect(colQView, colQOpen); Set(varQuPage, 1)
+        Radius: =16
+        Text: ="Open  " & CountRows(colQOpen)
+        Width: =120
         X: =32
-        Y: =330
+        Y: =232
         ZIndex: =18
 
-    quRow3 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 3).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 3
-        Width: =844
-        X: =32
-        Y: =360
+    quSeg2 As modernButton:
+        Appearance: =If(Coalesce(varQuSeg, 1) = 2, ButtonAppearance.Primary, ButtonAppearance.Secondary)
+        Height: =32
+        OnSelect: =Set(varQuSeg, 2); ClearCollect(colQView, Filter(colQOpen, Grp = "Requester")); Set(varQuPage, 1)
+        Radius: =16
+        Text: ="Waiting on requester  " & CountRows(Filter(colQOpen, Grp = "Requester"))
+        Width: =230
+        X: =158
+        Y: =232
         ZIndex: =19
 
-    quRow4 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 4).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 4
-        Width: =844
-        X: =32
-        Y: =390
+    quSeg3 As modernButton:
+        Appearance: =If(Coalesce(varQuSeg, 1) = 3, ButtonAppearance.Primary, ButtonAppearance.Secondary)
+        Height: =32
+        OnSelect: =Set(varQuSeg, 3); ClearCollect(colQView, colQDone); Set(varQuPage, 1)
+        Radius: =16
+        Text: ="Resolved  " & CountRows(colQDone)
+        Width: =140
+        X: =394
+        Y: =232
         ZIndex: =20
 
-    quRow5 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 5).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 5
-        Width: =844
-        X: =32
-        Y: =420
-        ZIndex: =21
-
-    quRow6 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 6).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 6
-        Width: =844
-        X: =32
-        Y: =450
-        ZIndex: =22
-
-    quRow7 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 7).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 7
-        Width: =844
-        X: =32
-        Y: =480
-        ZIndex: =23
-
-    quRow8 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 8).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 8
-        Width: =844
-        X: =32
-        Y: =510
-        ZIndex: =24
-
-    quRow9 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 9).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 9
-        Width: =844
-        X: =32
-        Y: =540
-        ZIndex: =25
-
-    quRow10 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 10).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 10
-        Width: =844
-        X: =32
-        Y: =570
-        ZIndex: =26
-
-    quRow11 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 11).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 11
-        Width: =844
-        X: =32
-        Y: =600
-        ZIndex: =27
-
-    quRow12 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 12).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 12
-        Width: =844
-        X: =32
-        Y: =630
-        ZIndex: =28
-
-    quRow13 As label:
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =30
-        HoverFill: =RGBA(37, 99, 235, 0.08)
-        OnSelect: =Set(varQTicket, LookUp('Tijuana DC Requests', ID = Index(colQView, (Coalesce(varQuPage, 1) - 1) * 13 + 13).ID))
-        Text: =""
-        Visible: =CountRows(colQView) >= (Coalesce(varQuPage, 1) - 1) * 13 + 13
-        Width: =844
-        X: =32
-        Y: =660
-        ZIndex: =29
-
-    quPgPrev As label:
-        Align: =Align.Center
-        BorderColor: =RGBA(203, 213, 225, 1)
-        BorderThickness: =1
-        Color: =RGBA(37, 99, 235, 1)
-        DisabledBorderColor: =RGBA(226, 232, 240, 1)
-        DisabledColor: =RGBA(148, 163, 184, 1)
-        DisabledFill: =RGBA(248, 250, 252, 1)
-        DisplayMode: =If(Coalesce(varQuPage, 1) <= 1, DisplayMode.Disabled, DisplayMode.Edit)
-        Fill: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =36
-        HoverBorderColor: =RGBA(37, 99, 235, 1)
-        HoverColor: =RGBA(29, 78, 216, 1)
-        HoverFill: =RGBA(239, 246, 255, 1)
-        OnSelect: =Set(varQuPage, Max(1, Coalesce(varQuPage, 1) - 1))
-        Size: =10
-        Text: =UniChar(8249) & "   Prev"
-        Width: =92
-        X: =24
-        Y: =716
-        ZIndex: =30
-
     quPgLbl As label:
-        Align: =Align.Center
+        Align: =Align.Left
         Color: =RGBA(51, 65, 85, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =36
         Size: =10
-        Text: ="Page " & Coalesce(varQuPage, 1) & " of " & Max(1, RoundUp(CountRows(colQView) / 13, 0))
-        Width: =140
-        X: =120
+        Text: =CountRows(colQView) & If(CountRows(colQView) = 1, " ticket", " tickets") & "  |  scroll to see them all"
+        Width: =400
+        X: =24
         Y: =716
         ZIndex: =31
 
-    quPgNext As label:
-        Align: =Align.Center
-        BorderColor: =RGBA(203, 213, 225, 1)
-        BorderThickness: =1
-        Color: =RGBA(37, 99, 235, 1)
-        DisabledBorderColor: =RGBA(226, 232, 240, 1)
-        DisabledColor: =RGBA(148, 163, 184, 1)
-        DisabledFill: =RGBA(248, 250, 252, 1)
-        DisplayMode: =If(Coalesce(varQuPage, 1) >= RoundUp(CountRows(colQView) / 13, 0), DisplayMode.Disabled, DisplayMode.Edit)
-        Fill: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =36
-        HoverBorderColor: =RGBA(37, 99, 235, 1)
-        HoverColor: =RGBA(29, 78, 216, 1)
-        HoverFill: =RGBA(239, 246, 255, 1)
-        OnSelect: =Set(varQuPage, Min(Max(1, RoundUp(CountRows(colQView) / 13, 0)), Coalesce(varQuPage, 1) + 1))
-        Size: =10
-        Text: ="Next   " & UniChar(8250)
-        Width: =92
-        X: =264
-        Y: =716
-        ZIndex: =32
 
     quWeekly As image:
         Height: =220
