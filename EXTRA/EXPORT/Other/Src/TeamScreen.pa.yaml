@@ -43,6 +43,17 @@ Screens:
             Width: =32
             X: =24
             Y: =16
+      - tmNavSwitch:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            DisabledFill: =RGBA(119, 119, 119, 1)
+            Height: =30
+            Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 30'><rect x='0.5' y='0.5' width='221' height='29' rx='14.5' fill='rgb(15,23,42)' stroke='rgb(51,65,85)'/><rect x='101' y='3' width='118' height='24' rx='12' fill='rgb(37,99,235)'/><g fill='rgb(148,163,184)'><rect x='15' y='10' width='4' height='4' rx='1'/><rect x='20.5' y='10' width='4' height='4' rx='1'/><rect x='15' y='15.5' width='4' height='4' rx='1'/><rect x='20.5' y='15.5' width='4' height='4' rx='1'/></g><text x='30' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(148,163,184)'>Dashboards</text><g fill='rgb(255,255,255)'><circle cx='115' cy='11.5' r='2.6'/><path d='M110 20.5 a5 4.2 0 0 1 10 0 z'/><circle cx='121.5' cy='12.5' r='2.1' opacity='0.75'/><path d='M118.5 20.5 a4 3.6 0 0 1 7.5 0 z' opacity='0.75'/></g><text x='131' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(255,255,255)'>Team &amp; Queues</text></svg>")
+            Width: =222
+            X: =62
+            Y: =8
       - tmSecDash:
           Control: Label@2.5.1
           Properties:
@@ -53,13 +64,14 @@ Screens:
             FontWeight: =FontWeight.Semibold
             Height: =24
             HoverColor: =RGBA(255, 255, 255, 1)
-            HoverFill: =RGBA(51, 65, 85, 1)
+            HoverFill: =RGBA(255, 255, 255, 0.08)
             OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
             Size: =10
-            Text: ="Dashboards"
+            Text: =""
+            Tooltip: ="Go to the dashboards"
             Width: =96
-            X: =66
-            Y: =10
+            X: =65
+            Y: =11
       - tmSecTeam:
           Control: Label@2.5.1
           Properties:
@@ -67,26 +79,27 @@ Screens:
             BorderColor: =RGBA(0, 0, 0, 1)
             Color: =RGBA(255, 255, 255, 1)
             DisabledColor: =RGBA(186, 186, 186, 1)
-            Fill: =RGBA(51, 65, 85, 1)
             FontWeight: =FontWeight.Semibold
             Height: =24
+            HoverFill: =RGBA(255, 255, 255, 0)
             Size: =10
-            Text: ="Team & Queues"
-            Width: =110
-            X: =166
-            Y: =10
+            Text: =""
+            Tooltip: ="You are here"
+            Width: =118
+            X: =163
+            Y: =11
       - tmSub:
           Control: Label@2.5.1
           Properties:
             BorderColor: =RGBA(0, 0, 0, 1)
             Color: =RGBA(148, 163, 184, 1)
             DisabledColor: =RGBA(186, 186, 186, 1)
-            Height: =20
+            Height: =18
             Size: =9
             Text: ="Team directory  |  " & If(IsBlank(varOpenAt), "Loading...", "Updated " & Text(varOpenAt, "hh:mm AM/PM"))
             Width: =210
-            X: =66
-            Y: =35
+            X: =70
+            Y: =42
       - tmTab1:
           Control: Label@2.5.1
           Properties:
@@ -257,7 +270,7 @@ Screens:
                           {i: 2, t: "CRITICAL + HIGH OPEN", v: CountRows(Filter(colOpenAll, Priority.Value = "Critical" || Priority.Value = "High")), s: "Still open, any age", c: "220,38,38"},
                           {i: 3, t: "RESOLVED LAST 30 DAYS", v: CountRows(Filter(colTicketsAll, (Status.Value = "Resolved" || Status.Value = "Closed") && 'Closure Date & Time' >= DateAdd(Today(), -30, TimeUnit.Days))), s: "Tickets in the selected date range", c: "22,163,74"}
                       ),
-                      "<rect x='" & (i * 334 + 0.5) & "' y='0.5' width='315' height='95' fill='white' stroke='rgb(226,232,240)'/>" &
+                      "<rect x='" & (i * 334 + 0.5) & "' y='0.5' width='315' height='95' rx='12' fill='white' stroke='rgb(226,232,240)'/>" &
                       "<rect x='" & (i * 334) & "' y='0' width='4' height='96' fill='rgb(" & c & ")'/>" &
                       "<text x='" & (i * 334 + 20) & "' y='28' font-size='11' font-weight='600' fill='rgb(100,116,139)'>" & t & "</text>" &
                       "<text x='" & (i * 334 + 20) & "' y='64' font-size='28' font-weight='bold' fill='rgb(15,23,42)'>" & v & "</text>" &
@@ -293,7 +306,7 @@ Screens:
             Height: =504
             Image: |-
               =With(
-                  {Off: (Coalesce(varTmPage, 1) - 1) * 12},
+                  {Off: (Coalesce(varTmPage, 1) - 1) * 12, avg: Max(1, Average(colTeam, Open)), mx: Max(1, Max(colTeam, Open))},
                   With(
                       {N: Max(0, Min(12, CountRows(colTeam) - Off))},
                       "data:image/svg+xml;utf8," &
@@ -313,35 +326,62 @@ Screens:
                                       With(
                                           {
                                               nm: Substitute(p.Who, "&", "+"),
+                                              o: Filter(colOpenAll, 'Assigned to'.DisplayName = p.Who),
                                               la: If(IsBlank(p.Last), "-", DateDiff(p.Last, Now(), TimeUnit.Days) = 0, "today", DateDiff(p.Last, Now(), TimeUnit.Days) & "d ago"),
-                                              med: If(IsBlank(p.MedH), "-", p.MedH >= 48, Round(p.MedH / 24, 1) & "d", p.MedH & "h")
+                                              med: If(IsBlank(p.MedH), "-", p.MedH >= 48, Round(p.MedH / 24, 1) & "d", p.MedH & "h"),
+                                              ld: If(p.Open >= avg * 1.5 && p.Open >= 5, 4, p.Open >= avg * 1.1, 3, p.Open < avg * 0.6, 1, 2)
                                           },
-                                          "<rect x='" & (cx + 0.5) & "' y='" & (cy + 0.5) & "' width='315' height='159' fill='white' stroke='rgb(226,232,240)'/>" &
-                                          "<circle cx='" & (cx + 34) & "' cy='" & (cy + 34) & "' r='18' fill='rgb(" & If(p.Open >= 10, "220,38,38", p.Open >= 5, "217,119,6", "37,99,235") & ")'/>" &
-                                          "<text x='" & (cx + 34) & "' y='" & (cy + 39) & "' text-anchor='middle' font-size='13' font-weight='bold' fill='white'>" & Upper(Left(nm, 1) & If(IsBlank(Find(" ", nm)), "", Mid(nm, Find(" ", nm) + 1, 1))) & "</text>" &
-                                          "<text x='" & (cx + 62) & "' y='" & (cy + 31) & "' font-size='14' font-weight='bold' fill='rgb(15,23,42)'>" & Left(nm, 22) & "</text>" &
-                                          "<text x='" & (cx + 62) & "' y='" & (cy + 49) & "' font-size='11' fill='rgb(100,116,139)'>Last activity " & la & "</text>" &
-                                          "<text x='" & (cx + 300) & "' y='" & (cy + 40) & "' text-anchor='end' font-size='26' font-weight='bold' fill='rgb(15,23,42)'>" & p.Open & "</text>" &
-                                          "<text x='" & (cx + 300) & "' y='" & (cy + 56) & "' text-anchor='end' font-size='10' fill='rgb(100,116,139)'>open</text>" &
-                                          "<line x1='" & (cx + 16) & "' x2='" & (cx + 300) & "' y1='" & (cy + 70) & "' y2='" & (cy + 70) & "' stroke='rgb(241,245,249)'/>" &
-                                          Concat(
-                                              Table(
-                                                  {k: 0, v: Text(p.Urgent), l: "Crit + High", c: If(p.Urgent > 0, "220,38,38", "15,23,42")},
-                                                  {k: 1, v: Text(p.WaitReq), l: "Waiting req.", c: If(p.WaitReq > 0, "217,119,6", "15,23,42")},
-                                                  {k: 2, v: Text(p.Res30), l: "Resolved 30d", c: "22,163,74"},
-                                                  {k: 3, v: med, l: "Median fix", c: "15,23,42"}
-                                              ),
-                                              "<text x='" & (cx + 16 + k * 72) & "' y='" & (cy + 100) & "' font-size='17' font-weight='bold' fill='rgb(" & c & ")'>" & v & "</text>" &
-                                              "<text x='" & (cx + 16 + k * 72) & "' y='" & (cy + 118) & "' font-size='10' fill='rgb(100,116,139)'>" & l & "</text>"
-                                          ) &
-                                          "<text x='" & (cx + 16) & "' y='" & (cy + 146) & "' font-size='10' fill='rgb(148,163,184)'>Oldest open " & If(IsBlank(p.Oldest), "-", p.Oldest & " days") & "   |   click to open queue</text>"
+                                          With(
+                                              {
+                                                  c1: CountRows(Filter(o, Priority.Value = "Critical")),
+                                                  c2: CountRows(Filter(o, Priority.Value = "High")),
+                                                  c3: CountRows(Filter(o, Priority.Value = "Medium")),
+                                                  lc: Switch(ld, 4, "220,38,38", 3, "217,119,6", 1, "22,163,74", "37,99,235"),
+                                                  lt: Switch(ld, 4, "Overloaded", 3, "Busy", 1, "Light", "Balanced"),
+                                                  av: Switch(Mod(Len(nm), 6), 0, "37,99,235", 1, "124,58,237", 2, "13,148,136", 3, "219,39,119", 4, "8,145,178", "79,70,229"),
+                                                  dash: Round(150.8 * Min(1, p.Open / mx), 1)
+                                              },
+                                              With(
+                                                  {c4: Max(0, CountRows(o) - c1 - c2 - c3), tot: Max(1, CountRows(o))},
+                                                  "<rect x='" & (cx + 0.5) & "' y='" & (cy + 0.5) & "' width='315' height='159' rx='14' fill='white' stroke='rgb(226,232,240)'/>" &
+                                                  "<circle cx='" & (cx + 42) & "' cy='" & (cy + 44) & "' r='24' fill='none' stroke='rgb(241,245,249)' stroke-width='5'/>" &
+                                                  "<circle cx='" & (cx + 42) & "' cy='" & (cy + 44) & "' r='24' fill='none' stroke='rgb(" & lc & ")' stroke-width='5' stroke-linecap='round' stroke-dasharray='" & dash & " 151' transform='rotate(-90 " & (cx + 42) & " " & (cy + 44) & ")'/>" &
+                                                  "<circle cx='" & (cx + 42) & "' cy='" & (cy + 44) & "' r='18' fill='rgb(" & av & ")'/>" &
+                                                  "<text x='" & (cx + 42) & "' y='" & (cy + 49) & "' text-anchor='middle' font-size='13' font-weight='bold' fill='white'>" & Upper(Left(nm, 1) & If(IsBlank(Find(" ", nm)), "", Mid(nm, Find(" ", nm) + 1, 1))) & "</text>" &
+                                                  "<text x='" & (cx + 78) & "' y='" & (cy + 34) & "' font-size='14' font-weight='bold' fill='rgb(15,23,42)'>" & Left(nm, 21) & "</text>" &
+                                                  "<rect x='" & (cx + 78) & "' y='" & (cy + 43) & "' width='" & (Len(lt) * 6 + 16) & "' height='18' rx='9' fill='rgb(" & lc & ")' fill-opacity='0.13'/>" &
+                                                  "<text x='" & (cx + 86) & "' y='" & (cy + 56) & "' font-size='10' font-weight='bold' fill='rgb(" & lc & ")'>" & lt & "</text>" &
+                                                  "<text x='" & (cx + 78 + Len(lt) * 6 + 24) & "' y='" & (cy + 56) & "' font-size='10' fill='rgb(100,116,139)'>active " & la & "</text>" &
+                                                  "<text x='" & (cx + 300) & "' y='" & (cy + 40) & "' text-anchor='end' font-size='26' font-weight='bold' fill='rgb(15,23,42)'>" & p.Open & "</text>" &
+                                                  "<text x='" & (cx + 300) & "' y='" & (cy + 56) & "' text-anchor='end' font-size='10' fill='rgb(100,116,139)'>open</text>" &
+                                                  "<rect x='" & (cx + 16) & "' y='" & (cy + 76) & "' width='283' height='8' rx='4' fill='rgb(241,245,249)'/>" &
+                                                  "<rect x='" & (cx + 16) & "' y='" & (cy + 76) & "' width='" & Round(283 * c1 / tot, 1) & "' height='8' fill='rgb(220,38,38)'/>" &
+                                                  "<rect x='" & (cx + 16 + Round(283 * c1 / tot, 1)) & "' y='" & (cy + 76) & "' width='" & Round(283 * c2 / tot, 1) & "' height='8' fill='rgb(217,119,6)'/>" &
+                                                  "<rect x='" & (cx + 16 + Round(283 * (c1 + c2) / tot, 1)) & "' y='" & (cy + 76) & "' width='" & Round(283 * c3 / tot, 1) & "' height='8' fill='rgb(37,99,235)'/>" &
+                                                  "<rect x='" & (cx + 16 + Round(283 * (c1 + c2 + c3) / tot, 1)) & "' y='" & (cy + 76) & "' width='" & Round(283 * c4 / tot, 1) & "' height='8' fill='rgb(148,163,184)'/>" &
+                                                  "<text x='" & (cx + 16) & "' y='" & (cy + 99) & "' font-size='10' fill='rgb(100,116,139)'><tspan fill='rgb(220,38,38)' font-weight='bold'>" & c1 & "</tspan> crit   <tspan fill='rgb(217,119,6)' font-weight='bold'>" & c2 & "</tspan> high   <tspan fill='rgb(37,99,235)' font-weight='bold'>" & c3 & "</tspan> med   <tspan font-weight='bold'>" & c4 & "</tspan> low</text>" &
+                                                  "<text x='" & (cx + 300) & "' y='" & (cy + 99) & "' text-anchor='end' font-size='10' fill='rgb(100,116,139)'>Oldest open " & If(IsBlank(p.Oldest), "-", p.Oldest & "d") & "</text>" &
+                                                  Concat(
+                                                      Table(
+                                                          {k: 0, v: Text(p.Urgent), l: "Crit + High", c: If(p.Urgent > 0, "220,38,38", "15,23,42")},
+                                                          {k: 1, v: Text(p.WaitReq), l: "Waiting req.", c: If(p.WaitReq > 0, "217,119,6", "15,23,42")},
+                                                          {k: 2, v: Text(p.Res30), l: "Resolved 30d", c: "22,163,74"},
+                                                          {k: 3, v: med, l: "Median fix", c: "15,23,42"}
+                                                      ),
+                                                      "<rect x='" & (cx + 16 + k * 72) & "' y='" & (cy + 110) & "' width='66' height='38' rx='8' fill='rgb(248,250,252)'/>" &
+                                                      "<text x='" & (cx + 24 + k * 72) & "' y='" & (cy + 128) & "' font-size='15' font-weight='bold' fill='rgb(" & c & ")'>" & v & "</text>" &
+                                                      "<text x='" & (cx + 24 + k * 72) & "' y='" & (cy + 142) & "' font-size='9' fill='rgb(100,116,139)'>" & l & "</text>"
+                                                  )
+                                              )
+                                          )
                                       )
                                   )
                               )
                           ) &
                           If(
                               N = 0,
-                              "<text x='659' y='250' text-anchor='middle' font-size='14' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading team...", "No assigned tickets in the selected range") & "</text>",
+                              If(IsBlank(varOpenAt), "", "<circle cx='659' cy='200' r='30' fill='rgb(239,246,255)'/><path d='M645 202 l5 -12 h18 l5 12 v9 a2 2 0 0 1 -2 2 h-24 a2 2 0 0 1 -2 -2 z M645 202 h8 l2 4 h8 l2 -4 h8' fill='none' stroke='rgb(37,99,235)' stroke-width='2' stroke-linejoin='round'/>") &
+                              "<text x='659' y='260' text-anchor='middle' font-size='14' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading team...", "No assigned tickets in the selected range") & "</text>",
                               ""
                           ) &
                           "</g></svg>"
@@ -363,6 +403,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 1).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 1).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 1
             Width: =316
             X: =24
@@ -379,6 +420,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 2).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 2).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 2
             Width: =316
             X: =358
@@ -395,6 +437,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 3).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 3).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 3
             Width: =316
             X: =692
@@ -411,6 +454,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 4).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 4).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 4
             Width: =316
             X: =1026
@@ -427,6 +471,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 5).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 5).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 5
             Width: =316
             X: =24
@@ -443,6 +488,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 6).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 6).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 6
             Width: =316
             X: =358
@@ -459,6 +505,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 7).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 7).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 7
             Width: =316
             X: =692
@@ -475,6 +522,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 8).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 8).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 8
             Width: =316
             X: =1026
@@ -491,6 +539,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 9).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 9).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 9
             Width: =316
             X: =24
@@ -507,6 +556,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 10).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 10).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 10
             Width: =316
             X: =358
@@ -523,6 +573,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 11).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 11).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 11
             Width: =316
             X: =692
@@ -539,6 +590,7 @@ Screens:
             OnSelect: =Set(varQPerson, Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 12).Who); Navigate(QueueScreen, ScreenTransition.None)
             Size: =14
             Text: =""
+            Tooltip: ="Open " & Coalesce(Index(colTeam, (Coalesce(varTmPage, 1) - 1) * 12 + 12).Who, "this person") & Char(39) & "s queue"
             Visible: =CountRows(colTeam) >= (Coalesce(varTmPage, 1) - 1) * 12 + 12
             Width: =316
             X: =1026
@@ -603,6 +655,18 @@ Screens:
             Width: =92
             X: =444
             Y: =712
+      - tmSkel:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            DisabledFill: =RGBA(119, 119, 119, 1)
+            Height: =504
+            Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 504'><defs><linearGradient id='sk' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(226,232,240)'/><stop offset='0.5' stop-color='rgb(248,250,252)'/><stop offset='1' stop-color='rgb(226,232,240)'/><animate attributeName='x1' values='-1;1' dur='1.6s' repeatCount='indefinite'/><animate attributeName='x2' values='0;2' dur='1.6s' repeatCount='indefinite'/></linearGradient></defs><rect x='0' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='334' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='668' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='1003' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='0' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='334' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='668' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='1003' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='0' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='334' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='668' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='1003' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='509' y='230' width='300' height='44' rx='22' fill='white' stroke='rgb(226,232,240)'/><circle cx='541' cy='252' r='9' fill='none' stroke='rgb(219,234,254)' stroke-width='3'/><circle cx='541' cy='252' r='9' fill='none' stroke='rgb(37,99,235)' stroke-width='3' stroke-dasharray='16 57' stroke-linecap='round'><animateTransform attributeName='transform' type='rotate' from='0 541 252' to='360 541 252' dur='0.9s' repeatCount='indefinite'/></circle><text x='559' y='256' font-family='Segoe UI' font-size='12' font-weight='600' fill='rgb(51,65,85)'>Loading the team...</text></svg>")
+            Visible: =IsBlank(varOpenAt)
+            Width: =1318
+            X: =24
+            Y: =192
       - tmTab0:
           Control: Label@2.5.1
           Properties:

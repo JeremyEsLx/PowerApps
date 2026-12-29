@@ -1,0 +1,19 @@
+[
+  {
+    "Data": "[{\"Body\":null,\"HeaderImage\":\"/ctrllib/modernCard/images/SampleCardHeaderImageWorkshop.svg\",\"Image\":\"/ctrllib/modernCard/images/SampleCardImage.svg\",\"Subtitle\":\"Watercolor \\u00B7 Emma Carter\",\"Title\":\"Watercolor Wonders\"},{\"Body\":null,\"HeaderImage\":\"/ctrllib/modernCard/images/SampleCardHeaderImageGallery.svg\",\"Image\":\"/ctrllib/modernCard/images/SampleCardImageShapes3D.svg\",\"Subtitle\":\"Digital \\u00B7 Liam Brooks\",\"Title\":\"Sketch \\u0026 Story\"},{\"Body\":null,\"HeaderImage\":\"/ctrllib/modernCard/images/SampleCardHeaderImageDemo.svg\",\"Image\":\"/ctrllib/modernCard/images/SampleCardImageFluidTexture.svg\",\"Subtitle\":\"Acrylic \\u00B7 Ava Mitchell\",\"Title\":\"Abstract Study\"},{\"Body\":null,\"HeaderImage\":\"/ctrllib/modernCard/images/SampleCardHeaderImageDesigner.svg\",\"Image\":\"/ctrllib/modernCard/images/SampleCardImageGalleryHighlights.svg\",\"Subtitle\":\"Mixed media \\u00B7 Noah Bennett\",\"Title\":\"Gallery Highlights\"},{\"Body\":null,\"HeaderImage\":\"/ctrllib/modernCard/images/SampleCardHeaderImageM365.svg\",\"Image\":\"/ctrllib/modernCard/images/SampleCardImageLiveDemo.svg\",\"Subtitle\":\"Digital \\u00B7 Sophia Reed\",\"Title\":\"Live Demo Piece\"},{\"Body\":null,\"HeaderImage\":\"/ctrllib/modernCard/images/SampleCardHeaderImageWorkshop.svg\",\"Image\":\"/ctrllib/modernCard/images/SampleCardImageStudioCollection.svg\",\"Subtitle\":\"Watercolor \\u00B7 Mason Clark\",\"Title\":\"Studio Collection\"}]",
+    "IsSampleData": true,
+    "IsWritable": false,
+    "Name": "ModernCardGallerySample",
+    "OrderedColumnNames": [
+      "Image",
+      "Title",
+      "Subtitle",
+      "Body",
+      "HeaderImage"
+    ],
+    "OriginalName": "ModernCardGallerySample",
+    "OriginalSchema": "*[Body:s, HeaderImage:i, Image:i, Subtitle:s, Title:s]",
+    "Schema": "*[Body:s, HeaderImage:i, Image:i, Subtitle:s, Title:s]",
+    "Type": "StaticDataSourceInfo"
+  }
+]

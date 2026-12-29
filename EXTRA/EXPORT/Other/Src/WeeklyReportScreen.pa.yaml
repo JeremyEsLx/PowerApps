@@ -151,6 +151,17 @@ Screens:
             Width: =100
             X: =1242
             Y: =14
+      - wrNavSwitch:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            DisabledFill: =RGBA(119, 119, 119, 1)
+            Height: =30
+            Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 30'><rect x='0.5' y='0.5' width='221' height='29' rx='14.5' fill='rgb(15,23,42)' stroke='rgb(51,65,85)'/><rect x='3' y='3' width='96' height='24' rx='12' fill='rgb(37,99,235)'/><g fill='rgb(255,255,255)'><rect x='15' y='10' width='4' height='4' rx='1'/><rect x='20.5' y='10' width='4' height='4' rx='1'/><rect x='15' y='15.5' width='4' height='4' rx='1'/><rect x='20.5' y='15.5' width='4' height='4' rx='1'/></g><text x='30' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(255,255,255)'>Dashboards</text><g fill='rgb(148,163,184)'><circle cx='115' cy='11.5' r='2.6'/><path d='M110 20.5 a5 4.2 0 0 1 10 0 z'/><circle cx='121.5' cy='12.5' r='2.1' opacity='0.75'/><path d='M118.5 20.5 a4 3.6 0 0 1 7.5 0 z' opacity='0.75'/></g><text x='131' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(148,163,184)'>Team &amp; Queues</text></svg>")
+            Width: =222
+            X: =62
+            Y: =8
       - wrTitle:
           Control: Label@2.5.1
           Properties:
@@ -159,13 +170,15 @@ Screens:
             BorderThickness: =1
             Color: =RGBA(30, 41, 59, 1)
             DisabledColor: =RGBA(186, 186, 186, 1)
-            Fill: =RGBA(255, 255, 255, 1)
             FontWeight: =FontWeight.Bold
+            Height: =24
+            HoverFill: =RGBA(255, 255, 255, 0)
             Size: =16
-            Text: ="TIJUANA - SUPPORT TICKETS - WEEK " & varWeek
-            Width: =660
-            X: =24
-            Y: =80
+            Text: =""
+            Tooltip: ="You are here"
+            Width: =96
+            X: =65
+            Y: =11
       - wrChartYears:
           Control: Image@2.2.3
           Properties:
@@ -709,10 +722,11 @@ Screens:
             FontWeight: =FontWeight.Semibold
             Height: =24
             HoverColor: =RGBA(255, 255, 255, 1)
-            HoverFill: =RGBA(51, 65, 85, 1)
+            HoverFill: =RGBA(255, 255, 255, 0.08)
             OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
             Size: =10
-            Text: ="Team & Queues"
-            Width: =110
-            X: =166
-            Y: =10
+            Text: =""
+            Tooltip: ="Go to tickets, team and queues"
+            Width: =118
+            X: =163
+            Y: =11

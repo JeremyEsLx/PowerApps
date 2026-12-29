@@ -25,6 +25,17 @@ Screens:
             Size: =14
             Text: =""
             Width: =1366
+      - woNavSwitch:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            DisabledFill: =RGBA(119, 119, 119, 1)
+            Height: =30
+            Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 30'><rect x='0.5' y='0.5' width='221' height='29' rx='14.5' fill='rgb(15,23,42)' stroke='rgb(51,65,85)'/><rect x='3' y='3' width='96' height='24' rx='12' fill='rgb(37,99,235)'/><g fill='rgb(255,255,255)'><rect x='15' y='10' width='4' height='4' rx='1'/><rect x='20.5' y='10' width='4' height='4' rx='1'/><rect x='15' y='15.5' width='4' height='4' rx='1'/><rect x='20.5' y='15.5' width='4' height='4' rx='1'/></g><text x='30' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(255,255,255)'>Dashboards</text><g fill='rgb(148,163,184)'><circle cx='115' cy='11.5' r='2.6'/><path d='M110 20.5 a5 4.2 0 0 1 10 0 z'/><circle cx='121.5' cy='12.5' r='2.1' opacity='0.75'/><path d='M118.5 20.5 a4 3.6 0 0 1 7.5 0 z' opacity='0.75'/></g><text x='131' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(148,163,184)'>Team &amp; Queues</text></svg>")
+            Width: =222
+            X: =62
+            Y: =8
       - woTitle:
           Control: Label@2.5.1
           Properties:
@@ -32,27 +43,28 @@ Screens:
             BorderColor: =RGBA(0, 0, 0, 1)
             Color: =RGBA(255, 255, 255, 1)
             DisabledColor: =RGBA(186, 186, 186, 1)
-            Fill: =RGBA(51, 65, 85, 1)
             FontWeight: =FontWeight.Semibold
             Height: =24
+            HoverFill: =RGBA(255, 255, 255, 0)
             Size: =10
-            Text: ="Dashboards"
+            Text: =""
+            Tooltip: ="You are here"
             Width: =96
-            X: =66
-            Y: =10
+            X: =65
+            Y: =11
       - woSubtitle:
           Control: Label@2.5.1
           Properties:
             BorderColor: =RGBA(0, 0, 0, 1)
             Color: =RGBA(148, 163, 184, 1)
             DisabledColor: =RGBA(186, 186, 186, 1)
-            Height: =20
+            Height: =18
             Size: =9
             Text: ="Screen 8/8  |  " & If(IsBlank(varOpenAt), "Loading...", "Updated " & Text(varOpenAt, "hh:mm AM/PM"))
             Tooltip: ="All open tickets, any age  |  " & CountRows(colOpenTickets) & " open"
             Width: =210
-            X: =66
-            Y: =35
+            X: =70
+            Y: =42
       - woBtnRefresh:
           Control: ModernButton@1.0.0
           Properties:
@@ -132,7 +144,7 @@ Screens:
                                   {R: Filter(colOpenTickets, Grp = g.K)},
                                   With(
                                       {n: CountRows(R), old: First(SortByColumns(Filter(colOpenTickets, Grp = g.K), "Days", SortOrder.Descending))},
-                                      "<rect x='" & (x + 0.5) & "' y='0.5' width='209' height='129' rx='6' fill='rgb(255,255,255)' stroke='rgb(226,232,240)'/>" &
+                                      "<rect x='" & (x + 0.5) & "' y='0.5' width='209' height='129' rx='12' fill='rgb(255,255,255)' stroke='rgb(226,232,240)'/>" &
                                       "<rect x='" & x & "' y='0' width='210' height='5' rx='2' fill='" & g.C & "'/>" &
                                       "<text x='" & (x + 14) & "' y='28' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(30,41,59)'>" & g.K & "</text>" &
                                       "<text x='" & (x + 14) & "' y='44' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & g.D & "</text>" &
@@ -163,14 +175,23 @@ Screens:
             Width: =1316
             X: =24
             Y: =80
+      - woCardsBg:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            DisabledFill: =RGBA(119, 119, 119, 1)
+            Height: =552
+            Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1340 552'><defs><filter id='cs' x='-10%' y='-10%' width='120%' height='130%'><feDropShadow dx='0' dy='2' stdDeviation='3' flood-color='rgb(15,23,42)' flood-opacity='0.07'/><feDropShadow dx='0' dy='8' stdDeviation='8' flood-color='rgb(15,23,42)' flood-opacity='0.05'/></filter></defs><rect x='12.5' y='12.5' width='559' height='525' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/><rect x='588.5' y='12.5' width='739' height='525' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/></svg>")
+            Width: =1340
+            X: =12
+            Y: =214
       - woAgeChart:
           Control: Image@2.2.3
           Properties:
             BorderColor: =RGBA(226, 232, 240, 1)
-            BorderThickness: =1
             DisabledBorderColor: =RGBA(56, 56, 56, 1)
             DisabledFill: =RGBA(119, 119, 119, 1)
-            Fill: =RGBA(255, 255, 255, 1)
             Height: =526
             Image: |-
               =With(
@@ -247,10 +268,8 @@ Screens:
           Control: Image@2.2.3
           Properties:
             BorderColor: =RGBA(226, 232, 240, 1)
-            BorderThickness: =1
             DisabledBorderColor: =RGBA(56, 56, 56, 1)
             DisabledFill: =RGBA(119, 119, 119, 1)
-            Fill: =RGBA(255, 255, 255, 1)
             Height: =526
             Image: |-
               =With(
@@ -524,17 +543,13 @@ Screens:
             X: =935
             Y: =61
       - woLoading:
-          Control: Label@2.5.1
+          Control: Image@2.2.3
           Properties:
-            Align: =Align.Center
             BorderColor: =RGBA(0, 0, 0, 1)
-            Color: =RGBA(100, 116, 139, 1)
-            DisabledColor: =RGBA(186, 186, 186, 1)
-            Fill: =RGBA(241, 245, 249, 0.92)
-            FontWeight: =FontWeight.Semibold
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            DisabledFill: =RGBA(119, 119, 119, 1)
             Height: =672
-            Size: =14
-            Text: ="Loading open tickets..."
+            Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 672'><defs><linearGradient id='sk' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(226,232,240)'/><stop offset='0.5' stop-color='rgb(248,250,252)'/><stop offset='1' stop-color='rgb(226,232,240)'/><animate attributeName='x1' values='-1;1' dur='1.6s' repeatCount='indefinite'/><animate attributeName='x2' values='0;2' dur='1.6s' repeatCount='indefinite'/></linearGradient></defs><rect x='0' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='334' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='667' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='1000' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='0' y='112' width='806' height='560' rx='12' fill='url(#sk)'/><rect x='822' y='112' width='496' height='560' rx='12' fill='url(#sk)'/><rect x='509' y='314' width='300' height='44' rx='22' fill='white' stroke='rgb(226,232,240)'/><circle cx='541' cy='336' r='9' fill='none' stroke='rgb(219,234,254)' stroke-width='3'/><circle cx='541' cy='336' r='9' fill='none' stroke='rgb(37,99,235)' stroke-width='3' stroke-dasharray='16 57' stroke-linecap='round'><animateTransform attributeName='transform' type='rotate' from='0 541 336' to='360 541 336' dur='0.9s' repeatCount='indefinite'/></circle><text x='559' y='340' font-family='Segoe UI' font-size='12' font-weight='600' fill='rgb(51,65,85)'>Loading tickets from SharePoint...</text></svg>")
             Visible: =IsEmpty(colOpenTickets) && IsBlank(varOpenAt)
             Width: =1318
             X: =24
@@ -773,10 +788,11 @@ Screens:
             FontWeight: =FontWeight.Semibold
             Height: =24
             HoverColor: =RGBA(255, 255, 255, 1)
-            HoverFill: =RGBA(51, 65, 85, 1)
+            HoverFill: =RGBA(255, 255, 255, 0.08)
             OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
             Size: =10
-            Text: ="Team & Queues"
-            Width: =110
-            X: =166
-            Y: =10
+            Text: =""
+            Tooltip: ="Go to tickets, team and queues"
+            Width: =118
+            X: =163
+            Y: =11

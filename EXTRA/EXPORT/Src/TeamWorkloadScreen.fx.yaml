@@ -25,10 +25,17 @@ TeamWorkloadScreen As screen:
         Width: =1366
         ZIndex: =1
 
+    twCardsBg As image:
+        Height: =698
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1340 698'><defs><filter id='cs' x='-10%' y='-10%' width='120%' height='130%'><feDropShadow dx='0' dy='2' stdDeviation='3' flood-color='rgb(15,23,42)' flood-opacity='0.07'/><feDropShadow dx='0' dy='8' stdDeviation='8' flood-color='rgb(15,23,42)' flood-opacity='0.05'/></filter></defs><rect x='12.5' y='12.5' width='649' height='399' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/><rect x='678.5' y='12.5' width='649' height='399' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/><rect x='12.5' y='428.5' width='649' height='255' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/><rect x='678.5' y='428.5' width='649' height='255' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/></svg>")
+        Width: =1340
+        X: =12
+        Y: =68
+        ZIndex: =2
+
     twAnalystWorkload As image:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
         Height: =400
         Image: |-
             =With(
@@ -118,12 +125,10 @@ TeamWorkloadScreen As screen:
         Width: =650
         X: =24
         Y: =80
-        ZIndex: =2
+        ZIndex: =3
 
     twHeatmap As image:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
         Height: =400
         Image: |-
             =With(
@@ -187,12 +192,10 @@ TeamWorkloadScreen As screen:
         Width: =650
         X: =690
         Y: =80
-        ZIndex: =3
+        ZIndex: =4
 
     twResolvedWeekly As image:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
         Height: =256
         Image: |-
             =With(
@@ -304,12 +307,10 @@ TeamWorkloadScreen As screen:
         Width: =650
         X: =24
         Y: =496
-        ZIndex: =4
+        ZIndex: =5
 
     twUrgentArea As image:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
         Height: =256
         Image: |-
             =With(
@@ -389,7 +390,16 @@ TeamWorkloadScreen As screen:
         Width: =650
         X: =690
         Y: =496
-        ZIndex: =5
+        ZIndex: =6
+
+    twNavSwitch As image:
+        Height: =30
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 30'><rect x='0.5' y='0.5' width='221' height='29' rx='14.5' fill='rgb(15,23,42)' stroke='rgb(51,65,85)'/><rect x='3' y='3' width='96' height='24' rx='12' fill='rgb(37,99,235)'/><g fill='rgb(255,255,255)'><rect x='15' y='10' width='4' height='4' rx='1'/><rect x='20.5' y='10' width='4' height='4' rx='1'/><rect x='15' y='15.5' width='4' height='4' rx='1'/><rect x='20.5' y='15.5' width='4' height='4' rx='1'/></g><text x='30' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(255,255,255)'>Dashboards</text><g fill='rgb(148,163,184)'><circle cx='115' cy='11.5' r='2.6'/><path d='M110 20.5 a5 4.2 0 0 1 10 0 z'/><circle cx='121.5' cy='12.5' r='2.1' opacity='0.75'/><path d='M118.5 20.5 a4 3.6 0 0 1 7.5 0 z' opacity='0.75'/></g><text x='131' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(148,163,184)'>Team &amp; Queues</text></svg>")
+        Width: =222
+        X: =62
+        Y: =8
+        ZIndex: =7
 
     twTitle As label:
         Align: =Align.Center
@@ -397,16 +407,17 @@ TeamWorkloadScreen As screen:
         Color: =RGBA(255, 255, 255, 1)
         ContentLanguage: =CountRows(colTickets)
         DisabledColor: =RGBA(166, 166, 166, 1)
-        Fill: =RGBA(51, 65, 85, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =24
+        HoverFill: =RGBA(255, 255, 255, 0)
         Size: =10
-        Text: ="Dashboards"
+        Text: =""
+        Tooltip: ="You are here"
         Width: =96
-        X: =66
-        Y: =10
-        ZIndex: =6
+        X: =65
+        Y: =11
+        ZIndex: =8
 
     twHeaderSub As label:
         Color: =RGBA(148, 163, 184, 1)
@@ -419,7 +430,7 @@ TeamWorkloadScreen As screen:
         Width: =210
         X: =66
         Y: =35
-        ZIndex: =7
+        ZIndex: =9
 
     twBtnRefresh As modernButton:
         BorderStyle: =""
@@ -443,7 +454,7 @@ TeamWorkloadScreen As screen:
         Width: =100
         X: =1242
         Y: =14
-        ZIndex: =9
+        ZIndex: =11
 
     twCutoffWarn As label:
         Align: =Align.Center
@@ -457,7 +468,7 @@ TeamWorkloadScreen As screen:
         Visible: =CountRows(colTickets) >= 2000
         Width: =1366
         Y: =64
-        ZIndex: =25
+        ZIndex: =27
 
     twLogo As label:
         Align: =Align.Center
@@ -474,7 +485,7 @@ TeamWorkloadScreen As screen:
         Width: =32
         X: =24
         Y: =16
-        ZIndex: =59
+        ZIndex: =61
 
     twTab1 As label:
         Align: =Align.Center
@@ -492,7 +503,7 @@ TeamWorkloadScreen As screen:
         Width: =86
         X: =290
         Y: =16
-        ZIndex: =61
+        ZIndex: =63
 
     twTab2 As label:
         Align: =Align.Center
@@ -507,7 +518,7 @@ TeamWorkloadScreen As screen:
         Width: =86
         X: =380
         Y: =16
-        ZIndex: =62
+        ZIndex: =64
 
     twTab3 As label:
         Align: =Align.Center
@@ -525,7 +536,7 @@ TeamWorkloadScreen As screen:
         Width: =86
         X: =470
         Y: =16
-        ZIndex: =63
+        ZIndex: =65
 
     twTab4 As label:
         Align: =Align.Center
@@ -543,7 +554,7 @@ TeamWorkloadScreen As screen:
         Width: =86
         X: =560
         Y: =16
-        ZIndex: =64
+        ZIndex: =66
 
     twTab5 As label:
         Align: =Align.Center
@@ -561,7 +572,7 @@ TeamWorkloadScreen As screen:
         Width: =86
         X: =650
         Y: =16
-        ZIndex: =65
+        ZIndex: =67
 
     twTab6 As label:
         Align: =Align.Center
@@ -579,7 +590,7 @@ TeamWorkloadScreen As screen:
         Width: =86
         X: =740
         Y: =16
-        ZIndex: =66
+        ZIndex: =68
 
     twTab7 As label:
         Align: =Align.Center
@@ -597,7 +608,7 @@ TeamWorkloadScreen As screen:
         Width: =86
         X: =830
         Y: =16
-        ZIndex: =67
+        ZIndex: =69
 
     twTab8 As label:
         Align: =Align.Center
@@ -615,7 +626,7 @@ TeamWorkloadScreen As screen:
         Width: =86
         X: =920
         Y: =16
-        ZIndex: =68
+        ZIndex: =70
 
     twTabLine As label:
         Fill: =RGBA(59, 130, 246, 1)
@@ -624,21 +635,17 @@ TeamWorkloadScreen As screen:
         Width: =56
         X: =395
         Y: =61
-        ZIndex: =69
+        ZIndex: =71
 
-    twLoading As label:
-        Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
-        Fill: =RGBA(241, 245, 249, 0.92)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
+    twLoading As image:
         Height: =672
-        Text: ="Loading tickets..."
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 672'><defs><linearGradient id='sk' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(226,232,240)'/><stop offset='0.5' stop-color='rgb(248,250,252)'/><stop offset='1' stop-color='rgb(226,232,240)'/><animate attributeName='x1' values='-1;1' dur='1.6s' repeatCount='indefinite'/><animate attributeName='x2' values='0;2' dur='1.6s' repeatCount='indefinite'/></linearGradient></defs><rect x='0' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='334' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='667' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='1000' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='0' y='112' width='806' height='560' rx='12' fill='url(#sk)'/><rect x='822' y='112' width='496' height='560' rx='12' fill='url(#sk)'/><rect x='509' y='314' width='300' height='44' rx='22' fill='white' stroke='rgb(226,232,240)'/><circle cx='541' cy='336' r='9' fill='none' stroke='rgb(219,234,254)' stroke-width='3'/><circle cx='541' cy='336' r='9' fill='none' stroke='rgb(37,99,235)' stroke-width='3' stroke-dasharray='16 57' stroke-linecap='round'><animateTransform attributeName='transform' type='rotate' from='0 541 336' to='360 541 336' dur='0.9s' repeatCount='indefinite'/></circle><text x='559' y='340' font-family='Segoe UI' font-size='12' font-weight='600' fill='rgb(51,65,85)'>Loading tickets from SharePoint...</text></svg>")
         Visible: =IsEmpty(colTickets) && IsBlank(varTicketsAt)
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =70
+        ZIndex: =72
 
     twBtnFilters As label:
         Align: =Align.Center
@@ -656,7 +663,7 @@ TeamWorkloadScreen As screen:
         Width: =110
         X: =1120
         Y: =14
-        ZIndex: =90
+        ZIndex: =92
 
     twSecTeam As label:
         Align: =Align.Center
@@ -665,12 +672,13 @@ TeamWorkloadScreen As screen:
         FontWeight: =FontWeight.Semibold
         Height: =24
         HoverColor: =RGBA(255, 255, 255, 1)
-        HoverFill: =RGBA(51, 65, 85, 1)
+        HoverFill: =RGBA(255, 255, 255, 0.08)
         OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
         Size: =10
-        Text: ="Team & Queues"
-        Width: =110
-        X: =166
-        Y: =10
-        ZIndex: =91
+        Text: =""
+        Tooltip: ="Go to tickets, team and queues"
+        Width: =118
+        X: =163
+        Y: =11
+        ZIndex: =93
 

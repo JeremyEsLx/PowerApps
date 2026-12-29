@@ -23,45 +23,41 @@ CategoriesScreen As screen:
         Width: =1366
         ZIndex: =1
 
+    ctNavSwitch As image:
+        Height: =30
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 30'><rect x='0.5' y='0.5' width='221' height='29' rx='14.5' fill='rgb(15,23,42)' stroke='rgb(51,65,85)'/><rect x='3' y='3' width='96' height='24' rx='12' fill='rgb(37,99,235)'/><g fill='rgb(255,255,255)'><rect x='15' y='10' width='4' height='4' rx='1'/><rect x='20.5' y='10' width='4' height='4' rx='1'/><rect x='15' y='15.5' width='4' height='4' rx='1'/><rect x='20.5' y='15.5' width='4' height='4' rx='1'/></g><text x='30' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(255,255,255)'>Dashboards</text><g fill='rgb(148,163,184)'><circle cx='115' cy='11.5' r='2.6'/><path d='M110 20.5 a5 4.2 0 0 1 10 0 z'/><circle cx='121.5' cy='12.5' r='2.1' opacity='0.75'/><path d='M118.5 20.5 a4 3.6 0 0 1 7.5 0 z' opacity='0.75'/></g><text x='131' y='19' font-family='Segoe UI' font-size='11' font-weight='600' fill='rgb(148,163,184)'>Team &amp; Queues</text></svg>")
+        Width: =222
+        X: =62
+        Y: =8
+        ZIndex: =2
+
     ctTitle As label:
         Align: =Align.Center
         Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(51, 65, 85, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
         Height: =24
+        HoverFill: =RGBA(255, 255, 255, 0)
         Size: =10
-        Text: ="Dashboards"
+        Text: =""
+        Tooltip: ="You are here"
         Width: =96
-        X: =66
-        Y: =10
-        ZIndex: =2
+        X: =65
+        Y: =11
+        ZIndex: =3
 
     ctSubtitle As label:
         Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
-        Height: =20
+        Height: =18
         Size: =9
         Text: |-
             ="Screen 5/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
         Tooltip: ="Every support category, last " & Coalesce(varRangeDays, gblDays) & " days"
         Width: =210
-        X: =66
-        Y: =35
-        ZIndex: =3
-
-    ctCutoffWarn As label:
-        Align: =Align.Center
-        Color: =RGBA(255, 255, 255, 1)
-        Fill: =RGBA(220, 38, 38, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
-        Height: =16
-        Size: =9
-        Text: ="Showing only the newest " & CountRows(colTickets) & " tickets (row limit) - lower gblDays in App.Formulas"
-        Visible: =CountRows(colTickets) >= 2000
-        Width: =1366
-        Y: =64
+        X: =70
+        Y: =42
         ZIndex: =4
 
     ctBtnRefresh As modernButton:
@@ -83,12 +79,19 @@ CategoriesScreen As screen:
         Width: =100
         X: =1242
         Y: =14
-        ZIndex: =6
+        ZIndex: =7
+
+    ctCardsBg As image:
+        Height: =656
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1342 656'><defs><filter id='cs' x='-10%' y='-10%' width='120%' height='130%'><feDropShadow dx='0' dy='2' stdDeviation='3' flood-color='rgb(15,23,42)' flood-opacity='0.07'/><feDropShadow dx='0' dy='8' stdDeviation='8' flood-color='rgb(15,23,42)' flood-opacity='0.05'/></filter></defs><rect x='12.5' y='12.5' width='1317' height='629' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/></svg>")
+        Width: =1342
+        X: =12
+        Y: =68
+        ZIndex: =9
 
     ctTable As image:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
         Height: =630
         Image: |-
             =With(
@@ -234,7 +237,7 @@ CategoriesScreen As screen:
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =8
+        ZIndex: =10
 
     ctNote As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -245,7 +248,7 @@ CategoriesScreen As screen:
         Width: =900
         X: =24
         Y: =720
-        ZIndex: =9
+        ZIndex: =11
 
     ctBtnPrevPage As modernButton:
         DisplayMode: =If(Coalesce(varCtPage, 1) <= 1, DisplayMode.Disabled, DisplayMode.Edit)
@@ -257,7 +260,7 @@ CategoriesScreen As screen:
         Width: =44
         X: =1102
         Y: =720
-        ZIndex: =10
+        ZIndex: =12
 
     ctPageLabel As label:
         Align: =Align.Center
@@ -271,7 +274,7 @@ CategoriesScreen As screen:
         Width: =140
         X: =1150
         Y: =720
-        ZIndex: =11
+        ZIndex: =13
 
     ctBtnNextPage As modernButton:
         Height: =34
@@ -286,7 +289,7 @@ CategoriesScreen As screen:
         Width: =44
         X: =1294
         Y: =720
-        ZIndex: =12
+        ZIndex: =14
 
     ctLogo As label:
         Align: =Align.Center
@@ -303,7 +306,7 @@ CategoriesScreen As screen:
         Width: =32
         X: =24
         Y: =16
-        ZIndex: =59
+        ZIndex: =61
 
     ctTab1 As label:
         Align: =Align.Center
@@ -321,7 +324,7 @@ CategoriesScreen As screen:
         Width: =86
         X: =290
         Y: =16
-        ZIndex: =61
+        ZIndex: =63
 
     ctTab2 As label:
         Align: =Align.Center
@@ -339,7 +342,7 @@ CategoriesScreen As screen:
         Width: =86
         X: =380
         Y: =16
-        ZIndex: =62
+        ZIndex: =64
 
     ctTab3 As label:
         Align: =Align.Center
@@ -357,7 +360,7 @@ CategoriesScreen As screen:
         Width: =86
         X: =470
         Y: =16
-        ZIndex: =63
+        ZIndex: =65
 
     ctTab4 As label:
         Align: =Align.Center
@@ -375,7 +378,7 @@ CategoriesScreen As screen:
         Width: =86
         X: =560
         Y: =16
-        ZIndex: =64
+        ZIndex: =66
 
     ctTab5 As label:
         Align: =Align.Center
@@ -390,7 +393,7 @@ CategoriesScreen As screen:
         Width: =86
         X: =650
         Y: =16
-        ZIndex: =65
+        ZIndex: =67
 
     ctTab6 As label:
         Align: =Align.Center
@@ -408,7 +411,7 @@ CategoriesScreen As screen:
         Width: =86
         X: =740
         Y: =16
-        ZIndex: =66
+        ZIndex: =68
 
     ctTab7 As label:
         Align: =Align.Center
@@ -426,7 +429,7 @@ CategoriesScreen As screen:
         Width: =86
         X: =830
         Y: =16
-        ZIndex: =67
+        ZIndex: =69
 
     ctTab8 As label:
         Align: =Align.Center
@@ -444,7 +447,7 @@ CategoriesScreen As screen:
         Width: =86
         X: =920
         Y: =16
-        ZIndex: =68
+        ZIndex: =70
 
     ctTabLine As label:
         Fill: =RGBA(59, 130, 246, 1)
@@ -453,21 +456,17 @@ CategoriesScreen As screen:
         Width: =56
         X: =665
         Y: =61
-        ZIndex: =69
+        ZIndex: =71
 
-    ctLoading As label:
-        Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
-        Fill: =RGBA(241, 245, 249, 0.92)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
+    ctLoading As image:
         Height: =672
-        Text: ="Loading tickets..."
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 672'><defs><linearGradient id='sk' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(226,232,240)'/><stop offset='0.5' stop-color='rgb(248,250,252)'/><stop offset='1' stop-color='rgb(226,232,240)'/><animate attributeName='x1' values='-1;1' dur='1.6s' repeatCount='indefinite'/><animate attributeName='x2' values='0;2' dur='1.6s' repeatCount='indefinite'/></linearGradient></defs><rect x='0' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='334' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='667' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='1000' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='0' y='112' width='806' height='560' rx='12' fill='url(#sk)'/><rect x='822' y='112' width='496' height='560' rx='12' fill='url(#sk)'/><rect x='509' y='314' width='300' height='44' rx='22' fill='white' stroke='rgb(226,232,240)'/><circle cx='541' cy='336' r='9' fill='none' stroke='rgb(219,234,254)' stroke-width='3'/><circle cx='541' cy='336' r='9' fill='none' stroke='rgb(37,99,235)' stroke-width='3' stroke-dasharray='16 57' stroke-linecap='round'><animateTransform attributeName='transform' type='rotate' from='0 541 336' to='360 541 336' dur='0.9s' repeatCount='indefinite'/></circle><text x='559' y='340' font-family='Segoe UI' font-size='12' font-weight='600' fill='rgb(51,65,85)'>Loading tickets from SharePoint...</text></svg>")
         Visible: =IsEmpty(colTickets) && IsBlank(varTicketsAt)
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =70
+        ZIndex: =72
 
     ctBtnFilters As label:
         Align: =Align.Center
@@ -485,7 +484,7 @@ CategoriesScreen As screen:
         Width: =110
         X: =1120
         Y: =14
-        ZIndex: =90
+        ZIndex: =92
 
     ctSecTeam As label:
         Align: =Align.Center
@@ -494,12 +493,27 @@ CategoriesScreen As screen:
         FontWeight: =FontWeight.Semibold
         Height: =24
         HoverColor: =RGBA(255, 255, 255, 1)
-        HoverFill: =RGBA(51, 65, 85, 1)
+        HoverFill: =RGBA(255, 255, 255, 0.08)
         OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
         Size: =10
-        Text: ="Team & Queues"
-        Width: =110
-        X: =166
-        Y: =10
-        ZIndex: =91
+        Text: =""
+        Tooltip: ="Go to tickets, team and queues"
+        Width: =118
+        X: =163
+        Y: =11
+        ZIndex: =93
+
+    ctCutoffWarn As label:
+        Align: =Align.Center
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(220, 38, 38, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =16
+        Size: =9
+        Text: ="Showing only the newest " & CountRows(colTickets) & " tickets (row limit) - lower gblDays in App.Formulas"
+        Visible: =CountRows(colTickets) >= 2000
+        Width: =1366
+        Y: =64
+        ZIndex: =94
 
