@@ -363,7 +363,7 @@ QueueScreen As screen:
                                 {i: 2, t: "WAITING ON REQUESTER", v: Text(CountRows(Filter(colQOpen, Grp = "Requester"))), c: "217,119,6"},
                                 {i: 3, t: "RESOLVED LAST 30 DAYS", v: Text(CountRows(Filter(colQDone, 'Closure Date & Time' >= DateAdd(Today(), -30, TimeUnit.Days)))), c: "22,163,74"},
                                 {i: 4, t: "MEDIAN TIME TO RESOLVE", v: If(IsBlank(Med), "-", Med >= 48, Round(Med / 24, 1) & " days", Med & " h"), c: "13,148,136"},
-                                {i: 5, t: "OLDEST OPEN", v: If(IsEmpty(colQOpen), "-", Max(colQOpen, Days) & " days"), c: "124,58,237"}
+                                {i: 5, t: "OLDEST OPEN (LAST 6 MONTHS)", v: With({h: Filter(colQOpen, Created >= DateAdd(Today(), -6, TimeUnit.Months))}, If(IsEmpty(h), "-", Max(h, Days) & " days")), c: "124,58,237"}
                             ),
                             "<rect x='" & (i * 222 + 0.5) & "' y='0.5' width='207' height='83' fill='white' stroke='rgb(226,232,240)'/>" &
                             "<rect x='" & (i * 222) & "' y='0' width='4' height='84' fill='rgb(" & c & ")'/>" &
