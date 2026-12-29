@@ -8,12 +8,12 @@ CategoriesScreen As screen:
             ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
+                    Filter('Tijuana DC Requests', Created >= Coalesce(varFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)) && Created < DateAdd(Coalesce(varTo, Today()), 1, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
             );
-            Set(varTicketsAt, Now())
+            ClearCollect(colTicketsAll, colTickets); RemoveIf(colTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varTicketsAt, Now())
         )
 
     ctHeaderBar As label:
@@ -29,12 +29,14 @@ CategoriesScreen As screen:
         Color: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
-        Size: =14
-        Text: ="Support Categories"
-        Width: =210
+        Align: =Align.Center
+        Fill: =RGBA(51, 65, 85, 1)
+        Height: =24
+        Size: =10
+        Text: ="Dashboards"
+        Width: =96
         X: =66
-        Y: =9
+        Y: =10
         ZIndex: =2
 
     ctSubtitle As label:
@@ -43,7 +45,7 @@ CategoriesScreen As screen:
         Height: =20
         Size: =9
         Text: ="Screen 5/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
-        Tooltip: ="Every support category, last " & gblDays & " days"
+        Tooltip: ="Every support category, last " & Coalesce(varRangeDays, gblDays) & " days"
         Width: =210
         X: =66
         Y: =35
@@ -71,14 +73,14 @@ CategoriesScreen As screen:
             =ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
+                    Filter('Tijuana DC Requests', Created >= Coalesce(varFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)) && Created < DateAdd(Coalesce(varTo, Today()), 1, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
             );
             Set(varCtPage, 1);
-            Set(varTicketsAt, Now());
-            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
+            ClearCollect(colTicketsAll, colTickets); RemoveIf(colTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varTicketsAt, Now());
+            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & Coalesce(varRangeDays, gblDays) & " days)", NotificationType.Success)
         Text: ="Refresh"
         Icon: ="ArrowClockwise"
         Width: =100
@@ -106,6 +108,41 @@ CategoriesScreen As screen:
         Y: =16
         ZIndex: =61
 
+    ctSecTeam As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =24
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(TeamScreen, ScreenTransition.None)
+        Size: =10
+        Text: ="Team & Queues"
+        Width: =110
+        X: =166
+        Y: =10
+        ZIndex: =91
+
+    ctBtnFilters As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(71, 85, 105, 1)
+        BorderThickness: =1
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =If(Coalesce(varFCount, 0) > 0, RGBA(37, 99, 235, 1), RGBA(0, 0, 0, 0))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(FiltersScreen, ScreenTransition.Cover)
+        Size: =10
+        Text: ="Filters" & If(Coalesce(varFCount, 0) > 0, " (" & varFCount & " on)", "")
+        Width: =110
+        X: =1120
+        Y: =14
+        ZIndex: =90
+
     ctTab2 As label:
         Align: =Align.Center
         Color: =RGBA(148, 163, 184, 1)
@@ -119,7 +156,7 @@ CategoriesScreen As screen:
         PaddingLeft: =0
         PaddingRight: =0
         Size: =10
-        Text: ="Team"
+        Text: ="Workload"
         Width: =86
         X: =380
         Y: =16
@@ -343,7 +380,7 @@ CategoriesScreen As screen:
                             EncodeUrl(
                                 "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 630'><g font-family='Segoe UI'>" &
                                 "<text x='16' y='30' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>All support categories</text>" &
-                                "<text x='16' y='50' font-size='11' fill='rgb(100,116,139)'>Tickets created in the last " & gblDays & " days - " & CountRows(colTickets) & " tickets in " & CountRows(Cats) &
+                                "<text x='16' y='50' font-size='11' fill='rgb(100,116,139)'>Tickets created in the last " & Coalesce(varRangeDays, gblDays) & " days - " & CountRows(colTickets) & " tickets in " & CountRows(Cats) &
                                 " categories, sorted by number of tickets. Change = last 28 days vs the 28 days before.</text>" &
                                 // Column headers
                                 "<rect x='16' y='64' width='1286' height='28' rx='4' fill='rgb(241,245,249)'/>" &

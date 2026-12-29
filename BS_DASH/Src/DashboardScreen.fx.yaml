@@ -11,12 +11,12 @@ DashboardScreen As screen:
             ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
+                    Filter('Tijuana DC Requests', Created >= Coalesce(varFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)) && Created < DateAdd(Coalesce(varTo, Today()), 1, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
             );
-            Set(varTicketsAt, Now())
+            ClearCollect(colTicketsAll, colTickets); RemoveIf(colTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varTicketsAt, Now())
         )
 
     dbHeaderBar As label:
@@ -170,13 +170,15 @@ DashboardScreen As screen:
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
-        Size: =14
-        Text: ="Business Support TJ"
+        Align: =Align.Center
+        Fill: =RGBA(51, 65, 85, 1)
+        Height: =24
+        Size: =10
+        Text: ="Dashboards"
         Tooltip: ="Business Support Ticket Dashboard - Tijuana DC"
-        Width: =210
+        Width: =96
         X: =66
-        Y: =9
+        Y: =10
         ZIndex: =15
 
     dbCutoffWarn As label:
@@ -200,7 +202,7 @@ DashboardScreen As screen:
         Height: =20
         Size: =9
         Text: ="Screen 1/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
-        Tooltip: ="Tijuana DC  |  " & CountRows(colTickets) & " tickets, last " & gblDays & " days"
+        Tooltip: ="Tijuana DC  |  " & CountRows(colTickets) & " tickets, last " & Coalesce(varRangeDays, gblDays) & " days"
         Width: =210
         X: =66
         Y: =35
@@ -212,13 +214,13 @@ DashboardScreen As screen:
             =ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
+                    Filter('Tijuana DC Requests', Created >= Coalesce(varFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)) && Created < DateAdd(Coalesce(varTo, Today()), 1, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
             );
-            Set(varTicketsAt, Now());
-            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
+            ClearCollect(colTicketsAll, colTickets); RemoveIf(colTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varTicketsAt, Now());
+            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & Coalesce(varRangeDays, gblDays) & " days)", NotificationType.Success)
         Height: =36
         Text: ="Refresh"
         Icon: ="ArrowClockwise"
@@ -267,7 +269,7 @@ DashboardScreen As screen:
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 872 254'>" &
                             "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & If(IsEmpty(Ar), "No active tickets by area", Substitute(Substitute(First(Ar).Nm, "&", "&amp;"), "<", "&lt;") & " leads with " & First(Ar).Tot & " active tickets") & "</text>" &
-                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open tickets per area, split by days since created (last " & gblDays & " days)</text>" &
+                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open tickets per area, split by days since created (last " & Coalesce(varRangeDays, gblDays) & " days)</text>" &
                             "<rect x='600' y='18' width='12' height='12' rx='2' fill='rgb(22,163,74)'/>" &
                             "<text x='618' y='28' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>0-7 days</text>" &
                             "<rect x='690' y='18' width='12' height='12' rx='2' fill='rgb(249,115,22)'/>" &
@@ -509,7 +511,7 @@ DashboardScreen As screen:
         FontWeight: =FontWeight.Semibold
         Height: =22
         Size: =10
-        Text: ="TICKETS (LAST " & gblDays & " DAYS)"
+        Text: ="TICKETS (LAST " & Coalesce(varRangeDays, gblDays) & " DAYS)"
         Width: =280
         X: =44
         Y: =96
@@ -725,6 +727,41 @@ DashboardScreen As screen:
         Y: =16
         ZIndex: =61
 
+    dbSecTeam As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =24
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(TeamScreen, ScreenTransition.None)
+        Size: =10
+        Text: ="Team & Queues"
+        Width: =110
+        X: =166
+        Y: =10
+        ZIndex: =91
+
+    dbBtnFilters As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(71, 85, 105, 1)
+        BorderThickness: =1
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =If(Coalesce(varFCount, 0) > 0, RGBA(37, 99, 235, 1), RGBA(0, 0, 0, 0))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(FiltersScreen, ScreenTransition.Cover)
+        Size: =10
+        Text: ="Filters" & If(Coalesce(varFCount, 0) > 0, " (" & varFCount & " on)", "")
+        Width: =110
+        X: =1120
+        Y: =14
+        ZIndex: =90
+
     dbTab2 As label:
         Align: =Align.Center
         Color: =RGBA(148, 163, 184, 1)
@@ -738,7 +775,7 @@ DashboardScreen As screen:
         PaddingLeft: =0
         PaddingRight: =0
         Size: =10
-        Text: ="Team"
+        Text: ="Workload"
         Width: =86
         X: =380
         Y: =16

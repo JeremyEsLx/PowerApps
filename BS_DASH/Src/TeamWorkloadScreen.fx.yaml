@@ -10,12 +10,12 @@ TeamWorkloadScreen As screen:
             ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
+                    Filter('Tijuana DC Requests', Created >= Coalesce(varFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)) && Created < DateAdd(Coalesce(varTo, Today()), 1, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
             );
-            Set(varTicketsAt, Now())
+            ClearCollect(colTicketsAll, colTickets); RemoveIf(colTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varTicketsAt, Now())
         )
 
     twBtnRefresh As modernButton:
@@ -26,13 +26,13 @@ TeamWorkloadScreen As screen:
             =ClearCollect(
                 colTickets,
                 SortByColumns(
-                    Filter('Tijuana DC Requests', Created >= DateAdd(Today(), -gblDays, TimeUnit.Days)),
+                    Filter('Tijuana DC Requests', Created >= Coalesce(varFrom, DateAdd(Today(), -gblDays, TimeUnit.Days)) && Created < DateAdd(Coalesce(varTo, Today()), 1, TimeUnit.Days)),
                     "Created",
                     SortOrder.Descending
                 )
             );
-            Set(varTicketsAt, Now());
-            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & gblDays & " days)", NotificationType.Success)
+            ClearCollect(colTicketsAll, colTickets); RemoveIf(colTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varTicketsAt, Now());
+            Notify("Refreshed - " & CountRows(colTickets) & " tickets loaded (last " & Coalesce(varRangeDays, gblDays) & " days)", NotificationType.Success)
         Size: =0
         Height: =36
         Text: ="Refresh"
@@ -63,6 +63,41 @@ TeamWorkloadScreen As screen:
         Y: =16
         ZIndex: =61
 
+    twSecTeam As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =24
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(TeamScreen, ScreenTransition.None)
+        Size: =10
+        Text: ="Team & Queues"
+        Width: =110
+        X: =166
+        Y: =10
+        ZIndex: =91
+
+    twBtnFilters As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(71, 85, 105, 1)
+        BorderThickness: =1
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =If(Coalesce(varFCount, 0) > 0, RGBA(37, 99, 235, 1), RGBA(0, 0, 0, 0))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(FiltersScreen, ScreenTransition.Cover)
+        Size: =10
+        Text: ="Filters" & If(Coalesce(varFCount, 0) > 0, " (" & varFCount & " on)", "")
+        Width: =110
+        X: =1120
+        Y: =14
+        ZIndex: =90
+
     twTab2 As label:
         Align: =Align.Center
         Color: =RGBA(255, 255, 255, 1)
@@ -73,7 +108,7 @@ TeamWorkloadScreen As screen:
         PaddingLeft: =0
         PaddingRight: =0
         Size: =10
-        Text: ="Team"
+        Text: ="Workload"
         Width: =86
         X: =380
         Y: =16
@@ -297,7 +332,7 @@ TeamWorkloadScreen As screen:
                     EncodeUrl(
                         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 400'>" &
                         "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Workload by analyst</text>" &
-                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Resolved / active tickets per analyst (last " & gblDays & " days) and average hours to resolve</text>" &
+                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Resolved / active tickets per analyst (last " & Coalesce(varRangeDays, gblDays) & " days) and average hours to resolve</text>" &
                         "<rect x='16' y='54' width='618' height='24' rx='4' fill='rgb(254,243,199)'/>" &
                         "<text x='26' y='70' font-family='Segoe UI' font-size='11' fill='rgb(146,64,14)'><tspan font-weight='bold'>Unassigned: " & CountRows(U) & " tickets</tspan> (" & UDone & " resolved, " & (CountRows(U) - UDone) & " active) = " & UPct & "% of loaded tickets, not shown below</text>" &
                         "<rect x='478' y='19' width='10' height='10' rx='2' fill='rgb(13,148,136)'/>" &
@@ -369,7 +404,7 @@ TeamWorkloadScreen As screen:
                     EncodeUrl(
                         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 650 400'>" &
                         "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>When tickets are opened</text>" &
-                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Day of week by hour of day (last " & gblDays & " days). Darker = more tickets</text>" &
+                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Day of week by hour of day (last " & Coalesce(varRangeDays, gblDays) & " days). Darker = more tickets</text>" &
                         Concat(
                             Sequence(7, 0),
                             "<text x='40' y='" & (60 + (Value * 44) + 24) & "' text-anchor='end' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>" &
@@ -616,12 +651,14 @@ TeamWorkloadScreen As screen:
         DisabledColor: =RGBA(166, 166, 166, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
-        Size: =14
-        Text: ="Team Workload"
-        Width: =210
+        Align: =Align.Center
+        Fill: =RGBA(51, 65, 85, 1)
+        Height: =24
+        Size: =10
+        Text: ="Dashboards"
+        Width: =96
         X: =66
-        Y: =9
+        Y: =10
         ZIndex: =6
 
     twCutoffWarn As label:

@@ -17,12 +17,14 @@ WaitingOnScreen As screen:
         Color: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
-        Size: =14
-        Text: ="Waiting On"
-        Width: =210
+        Align: =Align.Center
+        Fill: =RGBA(51, 65, 85, 1)
+        Height: =24
+        Size: =10
+        Text: ="Dashboards"
+        Width: =96
         X: =66
-        Y: =9
+        Y: =10
         ZIndex: =2
 
     woSubtitle As label:
@@ -75,7 +77,7 @@ WaitingOnScreen As screen:
                 )
             );
             Clear(colOpenRaw);
-            Set(varOpenAt, Now());
+            ClearCollect(colOpenAll, colOpenTickets); RemoveIf(colOpenTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varOpenAt, Now());
             Notify("Refreshed - " & CountRows(colOpenTickets) & " open tickets loaded", NotificationType.Success)
         Text: ="Refresh"
         Icon: ="ArrowClockwise"
@@ -104,6 +106,41 @@ WaitingOnScreen As screen:
         Y: =16
         ZIndex: =61
 
+    woSecTeam As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =24
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(TeamScreen, ScreenTransition.None)
+        Size: =10
+        Text: ="Team & Queues"
+        Width: =110
+        X: =166
+        Y: =10
+        ZIndex: =91
+
+    woBtnFilters As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(71, 85, 105, 1)
+        BorderThickness: =1
+        Color: =RGBA(255, 255, 255, 1)
+        Fill: =If(Coalesce(varFCount, 0) > 0, RGBA(37, 99, 235, 1), RGBA(0, 0, 0, 0))
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =36
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(FiltersScreen, ScreenTransition.Cover)
+        Size: =10
+        Text: ="Filters" & If(Coalesce(varFCount, 0) > 0, " (" & varFCount & " on)", "")
+        Width: =110
+        X: =1120
+        Y: =14
+        ZIndex: =90
+
     woTab2 As label:
         Align: =Align.Center
         Color: =RGBA(148, 163, 184, 1)
@@ -117,7 +154,7 @@ WaitingOnScreen As screen:
         PaddingLeft: =0
         PaddingRight: =0
         Size: =10
-        Text: ="Team"
+        Text: ="Workload"
         Width: =86
         X: =380
         Y: =16

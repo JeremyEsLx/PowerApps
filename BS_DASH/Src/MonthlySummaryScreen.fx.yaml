@@ -19,12 +19,14 @@ MonthlySummaryScreen As screen:
         Color: =RGBA(255, 255, 255, 1)
         Font: =App.Theme.Font
         FontWeight: =FontWeight.Semibold
-        Height: =26
-        Size: =14
-        Text: ="Monthly Summary"
-        Width: =210
+        Align: =Align.Center
+        Fill: =RGBA(51, 65, 85, 1)
+        Height: =24
+        Size: =10
+        Text: ="Dashboards"
+        Width: =96
         X: =66
-        Y: =9
+        Y: =10
         ZIndex: =2
 
     msBtnPrevMonth As modernButton:
@@ -105,6 +107,23 @@ MonthlySummaryScreen As screen:
         Y: =16
         ZIndex: =61
 
+    msSecTeam As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =24
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(TeamScreen, ScreenTransition.None)
+        Size: =10
+        Text: ="Team & Queues"
+        Width: =110
+        X: =166
+        Y: =10
+        ZIndex: =91
+
     msTab2 As label:
         Align: =Align.Center
         Color: =RGBA(148, 163, 184, 1)
@@ -118,7 +137,7 @@ MonthlySummaryScreen As screen:
         PaddingLeft: =0
         PaddingRight: =0
         Size: =10
-        Text: ="Team"
+        Text: ="Workload"
         Width: =86
         X: =380
         Y: =16
