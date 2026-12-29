@@ -505,148 +505,65 @@ TicketsScreen As screen:
         Y: =176
         ZIndex: =21
 
-    tkDd1 As label:
-        BorderColor: =If(varTkDd = 1 || !IsBlank(varTkWho), RGBA(37, 99, 235, 1), RGBA(203, 213, 225, 1))
-        BorderThickness: =If(varTkDd = 1, 2, 1)
-        Color: =If(!IsBlank(varTkWho), RGBA(29, 78, 216, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(!IsBlank(varTkWho), RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
+    tkPick1 As modernDropdown:
+        AccessibleLabel: ="Assigned to"
+        Default: |-
+            ={Value: Coalesce(varTkWho, "Everyone")}
         Height: =36
-        OnSelect: |-
-            =ClearCollect(colTkDd, {V: "Everyone", K: "*"});
-            Collect(colTkDd, ForAll(Sort(Distinct(colTkBase, Coalesce('Assigned to'.DisplayName, "Unassigned")), Value) As d, {V: d.Value, K: d.Value}));
-            Set(varTkDdCur, Coalesce(varTkWho, "*"));
-            Set(varTkDdPg, 1);
-            Set(varTkDd, 1)
-        PaddingLeft: =12
-        Size: =10
-        Text: =Coalesce(varTkWho, "Everyone")
+        ItemDisplayText: =ThisItem.Value
+        Items: |-
+            =Table({Value: "Everyone"}, Sort(Distinct(colTkBase, Coalesce('Assigned to'.DisplayName, "Unassigned")), Value))
+        OnChange: =If(Coalesce(varTkWho, "Everyone") <> Self.Selected.Value, Set(varTkWho, If(Self.Selected.Value = "Everyone", Blank(), Self.Selected.Value)); Set(varTkViewOnly, true); Select(tkBtnRefresh))
+        ValidationState: =ValidationState.None
         Width: =280
-        Wrap: =false
         X: =24
         Y: =194
         ZIndex: =22
 
-    tkDd2 As label:
-        BorderColor: =If(varTkDd = 2 || !IsBlank(varTkArea), RGBA(37, 99, 235, 1), RGBA(203, 213, 225, 1))
-        BorderThickness: =If(varTkDd = 2, 2, 1)
-        Color: =If(!IsBlank(varTkArea), RGBA(29, 78, 216, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(!IsBlank(varTkArea), RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
+    tkPick2 As modernDropdown:
+        AccessibleLabel: ="Area"
+        Default: |-
+            ={Value: Coalesce(varTkArea, "All areas")}
         Height: =36
-        OnSelect: |-
-            =ClearCollect(colTkDd, {V: "All areas", K: "*"});
-            Collect(colTkDd, ForAll(Sort(Distinct(colTkBase, Coalesce(Area.Value, "No area")), Value) As d, {V: d.Value, K: d.Value}));
-            Set(varTkDdCur, Coalesce(varTkArea, "*"));
-            Set(varTkDdPg, 1);
-            Set(varTkDd, 2)
-        PaddingLeft: =12
-        Size: =10
-        Text: =Coalesce(varTkArea, "All areas")
+        ItemDisplayText: =ThisItem.Value
+        Items: |-
+            =Table({Value: "All areas"}, Sort(Distinct(colTkBase, Coalesce(Area.Value, "No area")), Value))
+        OnChange: =If(Coalesce(varTkArea, "All areas") <> Self.Selected.Value, Set(varTkArea, If(Self.Selected.Value = "All areas", Blank(), Self.Selected.Value)); Set(varTkViewOnly, true); Select(tkBtnRefresh))
+        ValidationState: =ValidationState.None
         Width: =260
-        Wrap: =false
         X: =316
         Y: =194
         ZIndex: =23
 
-    tkDd3 As label:
-        BorderColor: =If(varTkDd = 3 || !IsBlank(varTkPri), RGBA(37, 99, 235, 1), RGBA(203, 213, 225, 1))
-        BorderThickness: =If(varTkDd = 3, 2, 1)
-        Color: =If(!IsBlank(varTkPri), RGBA(29, 78, 216, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(!IsBlank(varTkPri), RGBA(239, 246, 255, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
+    tkPick3 As modernDropdown:
+        AccessibleLabel: ="Priority"
+        Default: |-
+            ={Value: Coalesce(varTkPri, "All priorities")}
         Height: =36
-        OnSelect: |-
-            =ClearCollect(colTkDd, {V: "All priorities", K: "*"});
-            Collect(colTkDd, ForAll(Sort(Distinct(colTkBase, Coalesce(Priority.Value, "No priority")), Value) As d, {V: d.Value, K: d.Value}));
-            Set(varTkDdCur, Coalesce(varTkPri, "*"));
-            Set(varTkDdPg, 1);
-            Set(varTkDd, 3)
-        PaddingLeft: =12
-        Size: =10
-        Text: =Coalesce(varTkPri, "All priorities")
+        ItemDisplayText: =ThisItem.Value
+        Items: |-
+            =Table({Value: "All priorities"}, Sort(Distinct(colTkBase, Coalesce(Priority.Value, "No priority")), Value))
+        OnChange: =If(Coalesce(varTkPri, "All priorities") <> Self.Selected.Value, Set(varTkPri, If(Self.Selected.Value = "All priorities", Blank(), Self.Selected.Value)); Set(varTkViewOnly, true); Select(tkBtnRefresh))
+        ValidationState: =ValidationState.None
         Width: =180
-        Wrap: =false
         X: =588
         Y: =194
         ZIndex: =24
 
-    tkDd4 As label:
-        BorderColor: =If(varTkDd = 4, RGBA(37, 99, 235, 1), RGBA(203, 213, 225, 1))
-        BorderThickness: =If(varTkDd = 4, 2, 1)
-        Color: =RGBA(30, 41, 59, 1)
-        Fill: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
+    tkPick4 As modernDropdown:
+        AccessibleLabel: ="Sort"
+        Default: |-
+            =Switch(varTkSort, "old", {Value: "Oldest first", K: "old"}, "pri", {Value: "Priority, then oldest", K: "pri"}, "upd", {Value: "Recently updated", K: "upd"}, {Value: "Newest first", K: "new"})
         Height: =36
-        OnSelect: |-
-            =ClearCollect(colTkDd, {V: "Newest first", K: "new"}, {V: "Oldest first", K: "old"}, {V: "Priority, then oldest", K: "pri"}, {V: "Recently updated", K: "upd"});
-            Set(varTkDdCur, varTkSort);
-            Set(varTkDdPg, 1);
-            Set(varTkDd, 4)
-        PaddingLeft: =12
-        Size: =10
-        Text: =Switch(varTkSort, "old", "Oldest first", "pri", "Priority, then oldest", "upd", "Recently updated", "Newest first")
+        ItemDisplayText: =ThisItem.Value
+        Items: |-
+            =Table({Value: "Newest first", K: "new"}, {Value: "Oldest first", K: "old"}, {Value: "Priority, then oldest", K: "pri"}, {Value: "Recently updated", K: "upd"})
+        OnChange: =If(Self.Selected.K <> varTkSort, Set(varTkSort, Self.Selected.K); Set(varTkViewOnly, true); Select(tkBtnRefresh))
+        ValidationState: =ValidationState.None
         Width: =200
-        Wrap: =false
         X: =780
         Y: =194
         ZIndex: =25
-
-    tkChev1 As label:
-        Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =34
-        OnSelect: =Select(tkDd1)
-        Size: =10
-        Text: =UniChar(9662)
-        Width: =30
-        X: =272
-        Y: =195
-        ZIndex: =26
-
-    tkChev2 As label:
-        Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =34
-        OnSelect: =Select(tkDd2)
-        Size: =10
-        Text: =UniChar(9662)
-        Width: =30
-        X: =544
-        Y: =195
-        ZIndex: =27
-
-    tkChev3 As label:
-        Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =34
-        OnSelect: =Select(tkDd3)
-        Size: =10
-        Text: =UniChar(9662)
-        Width: =30
-        X: =736
-        Y: =195
-        ZIndex: =28
-
-    tkChev4 As label:
-        Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
-        Fill: =RGBA(0, 0, 0, 0)
-        Height: =34
-        OnSelect: =Select(tkDd4)
-        Size: =10
-        Text: =UniChar(9662)
-        Width: =30
-        X: =948
-        Y: =195
-        ZIndex: =29
 
     tkClear As label:
         Align: =Align.Center
@@ -969,405 +886,6 @@ TicketsScreen As screen:
         X: =372
         Y: =702
         ZIndex: =49
-
-    tkDdShade As label:
-        Fill: =RGBA(15, 23, 42, 0.08)
-        Height: =768
-        OnSelect: =Set(varTkDd, 0)
-        Text: =""
-        Visible: =varTkDd > 0
-        Width: =1366
-        X: =0
-        Y: =0
-        ZIndex: =60
-
-    tkDdPanel As label:
-        BorderColor: =RGBA(203, 213, 225, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
-        Height: =If(CountRows(colTkDd) > 18, 376, 48 + Min(9, CountRows(colTkDd)) * 33)
-        Text: =""
-        Visible: =varTkDd > 0
-        Width: =If(CountRows(colTkDd) > 9, 600, 304)
-        X: =Min(Switch(varTkDd, 1, 24, 2, 316, 3, 588, 780), 1342 - Self.Width)
-        Y: =234
-        ZIndex: =61
-
-    tkDdTitle As label:
-        Color: =RGBA(15, 23, 42, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =30
-        Size: =10
-        Text: =Switch(varTkDd, 1, "Assigned to", 2, "Area", 3, "Priority", "Sort tickets by") & If(varTkDd = 4, "", "   (" & (CountRows(colTkDd) - 1) & " options)")
-        Visible: =varTkDd > 0
-        Width: =280
-        X: =tkDdPanel.X + 14
-        Y: =tkDdPanel.Y + 6
-        ZIndex: =62
-
-    tkDdOpt1 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 1).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 1).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 1)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 1).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 1
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 8
-        Y: =tkDdPanel.Y + 40
-        ZIndex: =63
-
-    tkDdOpt2 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 2).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 2).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 2)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 2).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 2
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 8
-        Y: =tkDdPanel.Y + 73
-        ZIndex: =64
-
-    tkDdOpt3 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 3).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 3).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 3)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 3).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 3
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 8
-        Y: =tkDdPanel.Y + 106
-        ZIndex: =65
-
-    tkDdOpt4 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 4).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 4).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 4)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 4).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 4
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 8
-        Y: =tkDdPanel.Y + 139
-        ZIndex: =66
-
-    tkDdOpt5 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 5).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 5).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 5)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 5).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 5
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 8
-        Y: =tkDdPanel.Y + 172
-        ZIndex: =67
-
-    tkDdOpt6 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 6).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 6).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 6)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 6).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 6
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 8
-        Y: =tkDdPanel.Y + 205
-        ZIndex: =68
-
-    tkDdOpt7 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 7).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 7).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 7)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 7).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 7
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 8
-        Y: =tkDdPanel.Y + 238
-        ZIndex: =69
-
-    tkDdOpt8 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 8).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 8).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 8)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 8).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 8
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 8
-        Y: =tkDdPanel.Y + 271
-        ZIndex: =70
-
-    tkDdOpt9 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 9).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 9).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 9)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 9).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 9
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 8
-        Y: =tkDdPanel.Y + 304
-        ZIndex: =71
-
-    tkDdOpt10 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 10).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 10).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 10)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 10).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 10
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 304
-        Y: =tkDdPanel.Y + 40
-        ZIndex: =72
-
-    tkDdOpt11 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 11).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 11).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 11)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 11).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 11
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 304
-        Y: =tkDdPanel.Y + 73
-        ZIndex: =73
-
-    tkDdOpt12 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 12).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 12).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 12)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 12).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 12
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 304
-        Y: =tkDdPanel.Y + 106
-        ZIndex: =74
-
-    tkDdOpt13 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 13).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 13).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 13)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 13).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 13
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 304
-        Y: =tkDdPanel.Y + 139
-        ZIndex: =75
-
-    tkDdOpt14 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 14).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 14).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 14)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 14).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 14
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 304
-        Y: =tkDdPanel.Y + 172
-        ZIndex: =76
-
-    tkDdOpt15 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 15).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 15).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 15)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 15).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 15
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 304
-        Y: =tkDdPanel.Y + 205
-        ZIndex: =77
-
-    tkDdOpt16 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 16).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 16).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 16)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 16).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 16
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 304
-        Y: =tkDdPanel.Y + 238
-        ZIndex: =78
-
-    tkDdOpt17 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 17).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 17).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 17)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 17).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 17
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 304
-        Y: =tkDdPanel.Y + 271
-        ZIndex: =79
-
-    tkDdOpt18 As label:
-        Color: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 18).K = varTkDdCur, RGBA(255, 255, 255, 1), RGBA(30, 41, 59, 1))
-        Fill: =If(Index(colTkDd, (varTkDdPg - 1) * 18 + 18).K = varTkDdCur, RGBA(37, 99, 235, 1), RGBA(255, 255, 255, 1))
-        Font: =App.Theme.Font
-        Height: =31
-        HoverFill: =RGBA(219, 234, 254, 1)
-        OnSelect: =With({r:Index(colTkDd, (varTkDdPg - 1) * 18 + 18)}, Switch(varTkDd, 1, Set(varTkWho, If(r.K = "*", Blank(), r.K)), 2, Set(varTkArea, If(r.K = "*", Blank(), r.K)), 3, Set(varTkPri, If(r.K = "*", Blank(), r.K)), Set(varTkSort, r.K))); Set(varTkDd, 0); Set(varTkViewOnly, true); Select(tkBtnRefresh)
-        PaddingLeft: =10
-        Size: =10
-        Text: =Index(colTkDd, (varTkDdPg - 1) * 18 + 18).V
-        Visible: =varTkDd > 0 && CountRows(colTkDd) >= (varTkDdPg - 1) * 18 + 18
-        Width: =288
-        Wrap: =false
-        X: =tkDdPanel.X + 304
-        Y: =tkDdPanel.Y + 304
-        ZIndex: =80
-
-    tkDdPrev As label:
-        Align: =Align.Center
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Color: =RGBA(37, 99, 235, 1)
-        DisabledColor: =RGBA(203, 213, 225, 1)
-        DisabledFill: =RGBA(255, 255, 255, 1)
-        DisplayMode: =If(varTkDdPg <= 1, DisplayMode.Disabled, DisplayMode.Edit)
-        Fill: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =28
-        HoverFill: =RGBA(239, 246, 255, 1)
-        OnSelect: =Set(varTkDdPg, Max(1, varTkDdPg - 1))
-        Size: =14
-        Text: =UniChar(8249)
-        Visible: =varTkDd > 0 && CountRows(colTkDd) > 18
-        Width: =36
-        X: =tkDdPanel.X + 8
-        Y: =tkDdPanel.Y + 340
-        ZIndex: =81
-
-    tkDdPgLbl As label:
-        Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
-        Font: =App.Theme.Font
-        Height: =28
-        Size: =9
-        Text: ="Page " & varTkDdPg & " of " & RoundUp(CountRows(colTkDd) / 18, 0)
-        Visible: =varTkDd > 0 && CountRows(colTkDd) > 18
-        Width: =120
-        X: =tkDdPanel.X + 48
-        Y: =tkDdPanel.Y + 340
-        ZIndex: =82
-
-    tkDdNext As label:
-        Align: =Align.Center
-        BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Color: =RGBA(37, 99, 235, 1)
-        DisabledColor: =RGBA(203, 213, 225, 1)
-        DisabledFill: =RGBA(255, 255, 255, 1)
-        DisplayMode: =If(varTkDdPg >= RoundUp(CountRows(colTkDd) / 18, 0), DisplayMode.Disabled, DisplayMode.Edit)
-        Fill: =RGBA(255, 255, 255, 1)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Bold
-        Height: =28
-        HoverFill: =RGBA(239, 246, 255, 1)
-        OnSelect: =Set(varTkDdPg, Min(RoundUp(CountRows(colTkDd) / 18, 0), varTkDdPg + 1))
-        Size: =14
-        Text: =UniChar(8250)
-        Visible: =varTkDd > 0 && CountRows(colTkDd) > 18
-        Width: =36
-        X: =tkDdPanel.X + 172
-        Y: =tkDdPanel.Y + 340
-        ZIndex: =83
 
     tkShade As label:
         Fill: =RGBA(15, 23, 42, 0.45)
