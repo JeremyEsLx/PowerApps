@@ -36,7 +36,7 @@ WeeklyTrendsScreen As screen:
         Width: =86
         X: =290
         Y: =16
-        ZIndex: =62
+        ZIndex: =63
 
     wtSecTeam As label:
         Align: =Align.Center
@@ -54,7 +54,7 @@ WeeklyTrendsScreen As screen:
         Width: =118
         X: =163
         Y: =11
-        ZIndex: =92
+        ZIndex: =93
 
     wtBtnFilters As label:
         Align: =Align.Center
@@ -72,7 +72,7 @@ WeeklyTrendsScreen As screen:
         Width: =110
         X: =1120
         Y: =14
-        ZIndex: =91
+        ZIndex: =92
 
     wtTab2 As label:
         Align: =Align.Center
@@ -91,7 +91,7 @@ WeeklyTrendsScreen As screen:
         Width: =86
         X: =380
         Y: =16
-        ZIndex: =63
+        ZIndex: =64
 
     wtTab3 As label:
         Align: =Align.Center
@@ -107,7 +107,7 @@ WeeklyTrendsScreen As screen:
         Width: =86
         X: =470
         Y: =16
-        ZIndex: =64
+        ZIndex: =65
 
     wtTab4 As label:
         Align: =Align.Center
@@ -126,7 +126,7 @@ WeeklyTrendsScreen As screen:
         Width: =86
         X: =560
         Y: =16
-        ZIndex: =65
+        ZIndex: =66
 
     wtTab5 As label:
         Align: =Align.Center
@@ -145,7 +145,7 @@ WeeklyTrendsScreen As screen:
         Width: =86
         X: =650
         Y: =16
-        ZIndex: =66
+        ZIndex: =67
 
     wtTab6 As label:
         Align: =Align.Center
@@ -164,7 +164,7 @@ WeeklyTrendsScreen As screen:
         Width: =86
         X: =740
         Y: =16
-        ZIndex: =67
+        ZIndex: =68
 
     wtTab7 As label:
         Align: =Align.Center
@@ -183,7 +183,7 @@ WeeklyTrendsScreen As screen:
         Width: =86
         X: =830
         Y: =16
-        ZIndex: =68
+        ZIndex: =69
 
     wtTab8 As label:
         Align: =Align.Center
@@ -202,7 +202,7 @@ WeeklyTrendsScreen As screen:
         Width: =86
         X: =920
         Y: =16
-        ZIndex: =69
+        ZIndex: =70
 
     wtLogo As label:
         Align: =Align.Center
@@ -219,7 +219,7 @@ WeeklyTrendsScreen As screen:
         Width: =32
         X: =24
         Y: =16
-        ZIndex: =60
+        ZIndex: =61
 
     wtTabLine As label:
         Fill: =RGBA(59, 130, 246, 1)
@@ -228,22 +228,17 @@ WeeklyTrendsScreen As screen:
         Width: =56
         X: =485
         Y: =61
-        ZIndex: =70
+        ZIndex: =71
 
-    wtLoading As label:
-        Align: =Align.Center
-        Color: =RGBA(100, 116, 139, 1)
-        Fill: =RGBA(241, 245, 249, 0.92)
-        Font: =App.Theme.Font
-        FontWeight: =FontWeight.Semibold
+    wtLoading As image:
         Height: =672
-        Size: =14
-        Text: ="Loading tickets..."
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 672'><defs><linearGradient id='sk' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(226,232,240)'/><stop offset='0.5' stop-color='rgb(248,250,252)'/><stop offset='1' stop-color='rgb(226,232,240)'/><animate attributeName='x1' values='-1;1' dur='1.6s' repeatCount='indefinite'/><animate attributeName='x2' values='0;2' dur='1.6s' repeatCount='indefinite'/></linearGradient></defs><rect x='0' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='334' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='667' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='1000' y='0' width='318' height='96' rx='12' fill='url(#sk)'/><rect x='0' y='112' width='806' height='560' rx='12' fill='url(#sk)'/><rect x='822' y='112' width='496' height='560' rx='12' fill='url(#sk)'/><rect x='509' y='314' width='300' height='44' rx='22' fill='white' stroke='rgb(226,232,240)'/><circle cx='541' cy='336' r='9' fill='none' stroke='rgb(219,234,254)' stroke-width='3'/><circle cx='541' cy='336' r='9' fill='none' stroke='rgb(37,99,235)' stroke-width='3' stroke-dasharray='16 57' stroke-linecap='round'><animateTransform attributeName='transform' type='rotate' from='0 541 336' to='360 541 336' dur='0.9s' repeatCount='indefinite'/></circle><text x='559' y='340' font-family='Segoe UI' font-size='12' font-weight='600' fill='rgb(51,65,85)'>Loading tickets from SharePoint...</text></svg>")
         Visible: =IsEmpty(colTickets) && IsBlank(varTicketsAt)
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =71
+        ZIndex: =72
 
     wtHeaderBar As label:
         Fill: =RGBA(30, 41, 59, 1)
@@ -254,38 +249,47 @@ WeeklyTrendsScreen As screen:
         Y: =0
         ZIndex: =1
 
+    wtCardsBg As image:
+        Height: =698
+        Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1340 698'><defs><filter id='cs' x='-10%' y='-10%' width='120%' height='130%'><feDropShadow dx='0' dy='2' stdDeviation='3' flood-color='rgb(15,23,42)' flood-opacity='0.07'/><feDropShadow dx='0' dy='8' stdDeviation='8' flood-color='rgb(15,23,42)' flood-opacity='0.05'/></filter></defs><rect x='12.5' y='12.5' width='427' height='71' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/><rect x='456.5' y='12.5' width='427' height='71' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/><rect x='900.5' y='12.5' width='427' height='71' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/><rect x='456.5' y='100.5' width='871' height='283' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/><rect x='12.5' y='100.5' width='427' height='283' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/><rect x='456.5' y='400.5' width='871' height='283' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/><rect x='12.5' y='400.5' width='427' height='283' rx='12' fill='white' stroke='rgb(226,232,240)' filter='url(#cs)'/></svg>")
+        Width: =1340
+        X: =12
+        Y: =68
+        ZIndex: =2
+
     wtKpiCard1 As label:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
+        BorderThickness: =0
+        Fill: =RGBA(0, 0, 0, 0)
         Height: =72
         Text: =""
         Width: =428
         X: =24
         Y: =80
-        ZIndex: =2
+        ZIndex: =3
 
     wtKpiCard2 As label:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
+        BorderThickness: =0
+        Fill: =RGBA(0, 0, 0, 0)
         Height: =72
         Text: =""
         Width: =428
         X: =468
         Y: =80
-        ZIndex: =3
+        ZIndex: =4
 
     wtKpiCard3 As label:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
-        Fill: =RGBA(255, 255, 255, 1)
+        BorderThickness: =0
+        Fill: =RGBA(0, 0, 0, 0)
         Height: =72
         Text: =""
         Width: =428
         X: =912
         Y: =80
-        ZIndex: =4
+        ZIndex: =5
 
     wtKpiAccent1 As label:
         Fill: =RGBA(37, 99, 235, 1)
@@ -294,7 +298,7 @@ WeeklyTrendsScreen As screen:
         Width: =5
         X: =24
         Y: =80
-        ZIndex: =5
+        ZIndex: =6
 
     wtKpiAccent2 As label:
         Fill: =RGBA(22, 163, 74, 1)
@@ -303,7 +307,7 @@ WeeklyTrendsScreen As screen:
         Width: =5
         X: =468
         Y: =80
-        ZIndex: =6
+        ZIndex: =7
 
     wtKpiAccent3 As label:
         Fill: =RGBA(220, 38, 38, 1)
@@ -312,7 +316,7 @@ WeeklyTrendsScreen As screen:
         Width: =5
         X: =912
         Y: =80
-        ZIndex: =7
+        ZIndex: =8
 
     wtNavSwitch As image:
         Height: =30
@@ -321,7 +325,7 @@ WeeklyTrendsScreen As screen:
         Width: =222
         X: =62
         Y: =8
-        ZIndex: =8
+        ZIndex: =9
     wtTitle As label:
         BorderColor: =App.Theme.Colors.Darker40
         Tooltip: ="You are here"
@@ -339,7 +343,7 @@ WeeklyTrendsScreen As screen:
         Width: =96
         X: =65
         Y: =11
-        ZIndex: =9
+        ZIndex: =10
 
     wtCutoffWarn As label:
         Align: =Align.Center
@@ -354,7 +358,7 @@ WeeklyTrendsScreen As screen:
         Width: =1366
         X: =0
         Y: =64
-        ZIndex: =25
+        ZIndex: =26
 
     wtHeaderSub As label:
         Color: =RGBA(148, 163, 184, 1)
@@ -366,7 +370,7 @@ WeeklyTrendsScreen As screen:
         Width: =210
         X: =66
         Y: =35
-        ZIndex: =10
+        ZIndex: =11
 
     wtKpiTitle1 As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -378,7 +382,7 @@ WeeklyTrendsScreen As screen:
         Width: =380
         X: =44
         Y: =88
-        ZIndex: =11
+        ZIndex: =12
 
     wtKpiTitle2 As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -390,7 +394,7 @@ WeeklyTrendsScreen As screen:
         Width: =380
         X: =488
         Y: =88
-        ZIndex: =12
+        ZIndex: =13
 
     wtKpiTitle3 As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -402,7 +406,7 @@ WeeklyTrendsScreen As screen:
         Width: =380
         X: =932
         Y: =88
-        ZIndex: =13
+        ZIndex: =14
 
     wtKpiValue1 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -416,7 +420,7 @@ WeeklyTrendsScreen As screen:
         Width: =380
         X: =44
         Y: =106
-        ZIndex: =14
+        ZIndex: =15
 
     wtBtnRefresh As modernButton:
         Height: =36
@@ -436,7 +440,7 @@ WeeklyTrendsScreen As screen:
         Width: =100
         X: =1242
         Y: =14
-        ZIndex: =19
+        ZIndex: =20
 
 
 
@@ -452,7 +456,7 @@ WeeklyTrendsScreen As screen:
         Width: =380
         X: =488
         Y: =106
-        ZIndex: =15
+        ZIndex: =16
 
     wtKpiValue3 As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -473,14 +477,14 @@ WeeklyTrendsScreen As screen:
         Width: =380
         X: =932
         Y: =106
-        ZIndex: =16
+        ZIndex: =17
 
     wtCreatedResolved As image:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
+        BorderThickness: =0
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
         DisabledFill: =RGBA(244, 244, 244, 1)
-        Fill: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Height: =284
         Image: |-
             =With(
@@ -572,14 +576,14 @@ WeeklyTrendsScreen As screen:
         Width: =872
         X: =468
         Y: =168
-        ZIndex: =22
+        ZIndex: =23
 
     wtDayByDay As image:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
+        BorderThickness: =0
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
         DisabledFill: =RGBA(244, 244, 244, 1)
-        Fill: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Height: =284
         Image: |-
             =With(
@@ -655,14 +659,14 @@ WeeklyTrendsScreen As screen:
         Width: =428
         X: =24
         Y: =168
-        ZIndex: =21
+        ZIndex: =22
 
     wtAgingTrend As image:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
+        BorderThickness: =0
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
         DisabledFill: =RGBA(244, 244, 244, 1)
-        Fill: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Height: =284
         Image: |-
             =With(
@@ -730,7 +734,7 @@ WeeklyTrendsScreen As screen:
                 "data:image/svg+xml;utf8," &
                 EncodeUrl(
                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 872 284'>" &
-                    "<rect width='872' height='284' fill='rgb(255,255,255)'/>" &
+                    "<rect width='872' height='284' rx='12' fill='rgb(255,255,255)'/>" &
                     "<text x='20' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Aging and resolution, last " & N & " weeks</text><text x='20' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Share of tickets created each week, by time to resolve</text>" &
             
                     "<text x='48' y='82' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>100%</text>" &
@@ -811,14 +815,14 @@ WeeklyTrendsScreen As screen:
         Width: =872
         X: =468
         Y: =468
-        ZIndex: =24
+        ZIndex: =25
 
     wtAgingTable As image:
         BorderColor: =RGBA(226, 232, 240, 1)
-        BorderThickness: =1
+        BorderThickness: =0
         DisabledBorderColor: =RGBA(166, 166, 166, 1)
         DisabledFill: =RGBA(244, 244, 244, 1)
-        Fill: =RGBA(255, 255, 255, 1)
+        Fill: =RGBA(0, 0, 0, 0)
         Height: =284
         Image: |-
             =With(
@@ -886,7 +890,7 @@ WeeklyTrendsScreen As screen:
                 "data:image/svg+xml;utf8," &
                 EncodeUrl(
                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 284'>" &
-                    "<rect width='428' height='284' fill='rgb(255,255,255)'/>" &
+                    "<rect width='428' height='284' rx='12' fill='rgb(255,255,255)'/>" &
                     "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Aging breakdown, last " & N & " weeks</text><text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets created per week, by time to resolve</text>" &
             
                     // Header row
@@ -936,5 +940,5 @@ WeeklyTrendsScreen As screen:
         Width: =428
         X: =24
         Y: =468
-        ZIndex: =23
+        ZIndex: =24
 
