@@ -645,7 +645,7 @@ TicketsScreen As screen:
         Text: =If(IsBlank(varTkSearch), "Showing " & CountRows(colTkView) & If(CountRows(colTkView) = 1, " ticket", " tickets") & "  |  " & Switch(varTkStage, "Active", "All active", "Unassigned", "Open and unassigned", varTkStage), CountRows(colTkView) & If(CountRows(colTkView) = 1, " result", " results") & " for " & Char(34) & varTkSearch & Char(34))
         Width: =350
         X: =992
-        Y: =176
+        Y: =171
         ZIndex: =33
 
     tkTable As image:
@@ -911,36 +911,36 @@ TicketsScreen As screen:
 
 
     tkViewTrack As image:
-        Height: =38
-        Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 38'><rect x='0.5' y='0.5' width='159' height='37' rx='18.5' fill='rgb(226,232,240)' fill-opacity='0.6' stroke='rgb(203,213,225)'/></svg>")
+        Height: =40
+        Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 184 40'><rect x='0.5' y='0.5' width='183' height='39' rx='19.5' fill='rgb(241,245,249)' stroke='rgb(226,232,240)'/></svg>")
         Visible: =true
-        Width: =160
-        X: =1182
-        Y: =194
+        Width: =184
+        X: =1158
+        Y: =193
         ZIndex: =79
 
     tkViewList As modernButton:
         Appearance: =If(!varTkBoard, ButtonAppearance.Primary, ButtonAppearance.Secondary)
-        Height: =30
+        Height: =32
         Icon: ="TextBulletListLtr"
         OnSelect: =Set(varTkBoard, false)
-        Radius: =15
+        Radius: =16
         Text: ="List"
-        Width: =74
-        X: =1186
-        Y: =198
+        Width: =86
+        X: =1162
+        Y: =197
         ZIndex: =80
 
     tkViewBoard As modernButton:
         Appearance: =If(varTkBoard, ButtonAppearance.Primary, ButtonAppearance.Secondary)
-        Height: =30
+        Height: =32
         Icon: ="Board"
         OnSelect: =Set(varTkBoard, true)
-        Radius: =15
+        Radius: =16
         Text: ="Board"
-        Width: =74
-        X: =1264
-        Y: =198
+        Width: =86
+        X: =1252
+        Y: =197
         ZIndex: =81
 
     "tkCol1 As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
@@ -955,7 +955,7 @@ TicketsScreen As screen:
         ShowScrollbar: =true
         TemplateFill: =RGBA(0, 0, 0, 0)
         TemplatePadding: =0
-        TemplateSize: =98
+        TemplateSize: =128
         Visible: =varTkBoard
         Width: =248
         X: =28
@@ -963,14 +963,15 @@ TicketsScreen As screen:
         ZIndex: =55
 
         tkCard1 As htmlViewer:
-            Height: =98
+            Height: =128
             HtmlText: |-
                 =With(
                     {
                         r: ThisItem,
                         un: IsBlank(ThisItem.'Assigned to'.DisplayName),
                         who: Substitute(Substitute(Substitute(Coalesce(ThisItem.'Assigned to'.DisplayName, "Unassigned"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
-                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                        stt: Substitute(Coalesce(ThisItem.Status.Value, ""), "&", "&amp;")
                     },
                     With(
                         {
@@ -978,17 +979,22 @@ TicketsScreen As screen:
                             pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139"),
                             ini: If(un, "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))),
                             ab: If(r.Stg = "Done", "220,252,231", r.Days > 14, "254,226,226", r.Days > 7, "254,243,199", "241,245,249"),
-                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "51,65,85")
+                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "71,85,105")
                         },
-                        "<div style='margin:3px 6px 5px 2px;background:white;border:1px solid rgb(226,232,240);border-left:4px solid rgb(" & sc & ");border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,0.10);padding:7px 10px;height:72px;overflow:hidden;font-family:Segoe UI,sans-serif'>" &
-                        "<div style='display:flex;justify-content:space-between;align-items:center;height:18px'>" &
-                        "<span style='font-size:11px;color:rgb(100,116,139);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px'>" & Char(35) & r.ID & " <span style='color:rgb(" & sc & ");font-weight:600'>" & Coalesce(r.Status.Value, "") & "</span></span>" &
-                        "<span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.13);padding:1px 8px;border-radius:9px;white-space:nowrap'>" & UniChar(9679) & " " & Coalesce(r.Priority.Value, "None") & "</span></div>" &
-                        "<div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);line-height:16px;height:32px;overflow:hidden;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & t & "</div>" &
-                        "<div style='display:flex;align-items:center;margin-top:3px;height:20px'>" &
-                        "<span style='display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</span>" &
-                        "<span style='margin-left:6px;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & who & "</span>" &
-                        "<span style='font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></div></div>"
+                        "<div style='box-sizing:border-box;margin:4px 8px 6px 3px;height:118px;overflow:hidden;background:white;border:1px solid rgb(226,232,240);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,0.06),0 3px 8px rgba(15,23,42,0.05);font-family:Segoe UI,sans-serif'>" &
+                        "<div style='height:4px;background:rgb(" & sc & ")'></div>" &
+                        "<div style='padding:8px 11px 0 11px'>" &
+                        "<table style='width:100%;border-collapse:collapse'><tr>" &
+                        "<td style='font-size:11px;font-weight:600;color:rgb(100,116,139);padding:0'>" & Char(35) & r.ID & "</td>" &
+                        "<td style='text-align:right;padding:0'><span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.12);padding:2px 8px;border-radius:10px;white-space:nowrap'>" & Coalesce(r.Priority.Value, "No priority") & "</span></td>" &
+                        "</tr></table>" &
+                        "<div style='font-size:13px;font-weight:600;color:rgb(15,23,42);line-height:17px;height:34px;overflow:hidden;margin-top:5px'>" & t & "</div>" &
+                        "<div style='font-size:10.5px;color:rgb(" & sc & ");margin-top:4px;height:14px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & UniChar(9679) & " " & stt & "</div>" &
+                        "<table style='width:100%;border-collapse:collapse;margin-top:7px'><tr>" &
+                        "<td style='width:22px;padding:0'><div style='width:20px;height:20px;line-height:20px;border-radius:10px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</div></td>" &
+                        "<td style='padding:0 0 0 6px;font-size:11px;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & ";max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & who & "</td>" &
+                        "<td style='text-align:right;padding:0'><span style='font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></td>" &
+                        "</tr></table></div></div>"
                     )
                 )
             OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
@@ -1013,7 +1019,7 @@ TicketsScreen As screen:
         ShowScrollbar: =true
         TemplateFill: =RGBA(0, 0, 0, 0)
         TemplatePadding: =0
-        TemplateSize: =98
+        TemplateSize: =128
         Visible: =varTkBoard
         Width: =248
         X: =294
@@ -1021,14 +1027,15 @@ TicketsScreen As screen:
         ZIndex: =56
 
         tkCard2 As htmlViewer:
-            Height: =98
+            Height: =128
             HtmlText: |-
                 =With(
                     {
                         r: ThisItem,
                         un: IsBlank(ThisItem.'Assigned to'.DisplayName),
                         who: Substitute(Substitute(Substitute(Coalesce(ThisItem.'Assigned to'.DisplayName, "Unassigned"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
-                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                        stt: Substitute(Coalesce(ThisItem.Status.Value, ""), "&", "&amp;")
                     },
                     With(
                         {
@@ -1036,17 +1043,22 @@ TicketsScreen As screen:
                             pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139"),
                             ini: If(un, "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))),
                             ab: If(r.Stg = "Done", "220,252,231", r.Days > 14, "254,226,226", r.Days > 7, "254,243,199", "241,245,249"),
-                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "51,65,85")
+                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "71,85,105")
                         },
-                        "<div style='margin:3px 6px 5px 2px;background:white;border:1px solid rgb(226,232,240);border-left:4px solid rgb(" & sc & ");border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,0.10);padding:7px 10px;height:72px;overflow:hidden;font-family:Segoe UI,sans-serif'>" &
-                        "<div style='display:flex;justify-content:space-between;align-items:center;height:18px'>" &
-                        "<span style='font-size:11px;color:rgb(100,116,139);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px'>" & Char(35) & r.ID & " <span style='color:rgb(" & sc & ");font-weight:600'>" & Coalesce(r.Status.Value, "") & "</span></span>" &
-                        "<span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.13);padding:1px 8px;border-radius:9px;white-space:nowrap'>" & UniChar(9679) & " " & Coalesce(r.Priority.Value, "None") & "</span></div>" &
-                        "<div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);line-height:16px;height:32px;overflow:hidden;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & t & "</div>" &
-                        "<div style='display:flex;align-items:center;margin-top:3px;height:20px'>" &
-                        "<span style='display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</span>" &
-                        "<span style='margin-left:6px;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & who & "</span>" &
-                        "<span style='font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></div></div>"
+                        "<div style='box-sizing:border-box;margin:4px 8px 6px 3px;height:118px;overflow:hidden;background:white;border:1px solid rgb(226,232,240);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,0.06),0 3px 8px rgba(15,23,42,0.05);font-family:Segoe UI,sans-serif'>" &
+                        "<div style='height:4px;background:rgb(" & sc & ")'></div>" &
+                        "<div style='padding:8px 11px 0 11px'>" &
+                        "<table style='width:100%;border-collapse:collapse'><tr>" &
+                        "<td style='font-size:11px;font-weight:600;color:rgb(100,116,139);padding:0'>" & Char(35) & r.ID & "</td>" &
+                        "<td style='text-align:right;padding:0'><span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.12);padding:2px 8px;border-radius:10px;white-space:nowrap'>" & Coalesce(r.Priority.Value, "No priority") & "</span></td>" &
+                        "</tr></table>" &
+                        "<div style='font-size:13px;font-weight:600;color:rgb(15,23,42);line-height:17px;height:34px;overflow:hidden;margin-top:5px'>" & t & "</div>" &
+                        "<div style='font-size:10.5px;color:rgb(" & sc & ");margin-top:4px;height:14px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & UniChar(9679) & " " & stt & "</div>" &
+                        "<table style='width:100%;border-collapse:collapse;margin-top:7px'><tr>" &
+                        "<td style='width:22px;padding:0'><div style='width:20px;height:20px;line-height:20px;border-radius:10px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</div></td>" &
+                        "<td style='padding:0 0 0 6px;font-size:11px;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & ";max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & who & "</td>" &
+                        "<td style='text-align:right;padding:0'><span style='font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></td>" &
+                        "</tr></table></div></div>"
                     )
                 )
             OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
@@ -1071,7 +1083,7 @@ TicketsScreen As screen:
         ShowScrollbar: =true
         TemplateFill: =RGBA(0, 0, 0, 0)
         TemplatePadding: =0
-        TemplateSize: =98
+        TemplateSize: =128
         Visible: =varTkBoard
         Width: =248
         X: =560
@@ -1079,14 +1091,15 @@ TicketsScreen As screen:
         ZIndex: =57
 
         tkCard3 As htmlViewer:
-            Height: =98
+            Height: =128
             HtmlText: |-
                 =With(
                     {
                         r: ThisItem,
                         un: IsBlank(ThisItem.'Assigned to'.DisplayName),
                         who: Substitute(Substitute(Substitute(Coalesce(ThisItem.'Assigned to'.DisplayName, "Unassigned"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
-                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                        stt: Substitute(Coalesce(ThisItem.Status.Value, ""), "&", "&amp;")
                     },
                     With(
                         {
@@ -1094,17 +1107,22 @@ TicketsScreen As screen:
                             pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139"),
                             ini: If(un, "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))),
                             ab: If(r.Stg = "Done", "220,252,231", r.Days > 14, "254,226,226", r.Days > 7, "254,243,199", "241,245,249"),
-                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "51,65,85")
+                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "71,85,105")
                         },
-                        "<div style='margin:3px 6px 5px 2px;background:white;border:1px solid rgb(226,232,240);border-left:4px solid rgb(" & sc & ");border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,0.10);padding:7px 10px;height:72px;overflow:hidden;font-family:Segoe UI,sans-serif'>" &
-                        "<div style='display:flex;justify-content:space-between;align-items:center;height:18px'>" &
-                        "<span style='font-size:11px;color:rgb(100,116,139);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px'>" & Char(35) & r.ID & " <span style='color:rgb(" & sc & ");font-weight:600'>" & Coalesce(r.Status.Value, "") & "</span></span>" &
-                        "<span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.13);padding:1px 8px;border-radius:9px;white-space:nowrap'>" & UniChar(9679) & " " & Coalesce(r.Priority.Value, "None") & "</span></div>" &
-                        "<div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);line-height:16px;height:32px;overflow:hidden;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & t & "</div>" &
-                        "<div style='display:flex;align-items:center;margin-top:3px;height:20px'>" &
-                        "<span style='display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</span>" &
-                        "<span style='margin-left:6px;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & who & "</span>" &
-                        "<span style='font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></div></div>"
+                        "<div style='box-sizing:border-box;margin:4px 8px 6px 3px;height:118px;overflow:hidden;background:white;border:1px solid rgb(226,232,240);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,0.06),0 3px 8px rgba(15,23,42,0.05);font-family:Segoe UI,sans-serif'>" &
+                        "<div style='height:4px;background:rgb(" & sc & ")'></div>" &
+                        "<div style='padding:8px 11px 0 11px'>" &
+                        "<table style='width:100%;border-collapse:collapse'><tr>" &
+                        "<td style='font-size:11px;font-weight:600;color:rgb(100,116,139);padding:0'>" & Char(35) & r.ID & "</td>" &
+                        "<td style='text-align:right;padding:0'><span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.12);padding:2px 8px;border-radius:10px;white-space:nowrap'>" & Coalesce(r.Priority.Value, "No priority") & "</span></td>" &
+                        "</tr></table>" &
+                        "<div style='font-size:13px;font-weight:600;color:rgb(15,23,42);line-height:17px;height:34px;overflow:hidden;margin-top:5px'>" & t & "</div>" &
+                        "<div style='font-size:10.5px;color:rgb(" & sc & ");margin-top:4px;height:14px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & UniChar(9679) & " " & stt & "</div>" &
+                        "<table style='width:100%;border-collapse:collapse;margin-top:7px'><tr>" &
+                        "<td style='width:22px;padding:0'><div style='width:20px;height:20px;line-height:20px;border-radius:10px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</div></td>" &
+                        "<td style='padding:0 0 0 6px;font-size:11px;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & ";max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & who & "</td>" &
+                        "<td style='text-align:right;padding:0'><span style='font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></td>" &
+                        "</tr></table></div></div>"
                     )
                 )
             OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
@@ -1129,7 +1147,7 @@ TicketsScreen As screen:
         ShowScrollbar: =true
         TemplateFill: =RGBA(0, 0, 0, 0)
         TemplatePadding: =0
-        TemplateSize: =98
+        TemplateSize: =128
         Visible: =varTkBoard
         Width: =248
         X: =826
@@ -1137,14 +1155,15 @@ TicketsScreen As screen:
         ZIndex: =58
 
         tkCard4 As htmlViewer:
-            Height: =98
+            Height: =128
             HtmlText: |-
                 =With(
                     {
                         r: ThisItem,
                         un: IsBlank(ThisItem.'Assigned to'.DisplayName),
                         who: Substitute(Substitute(Substitute(Coalesce(ThisItem.'Assigned to'.DisplayName, "Unassigned"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
-                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                        stt: Substitute(Coalesce(ThisItem.Status.Value, ""), "&", "&amp;")
                     },
                     With(
                         {
@@ -1152,17 +1171,22 @@ TicketsScreen As screen:
                             pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139"),
                             ini: If(un, "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))),
                             ab: If(r.Stg = "Done", "220,252,231", r.Days > 14, "254,226,226", r.Days > 7, "254,243,199", "241,245,249"),
-                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "51,65,85")
+                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "71,85,105")
                         },
-                        "<div style='margin:3px 6px 5px 2px;background:white;border:1px solid rgb(226,232,240);border-left:4px solid rgb(" & sc & ");border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,0.10);padding:7px 10px;height:72px;overflow:hidden;font-family:Segoe UI,sans-serif'>" &
-                        "<div style='display:flex;justify-content:space-between;align-items:center;height:18px'>" &
-                        "<span style='font-size:11px;color:rgb(100,116,139);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px'>" & Char(35) & r.ID & " <span style='color:rgb(" & sc & ");font-weight:600'>" & Coalesce(r.Status.Value, "") & "</span></span>" &
-                        "<span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.13);padding:1px 8px;border-radius:9px;white-space:nowrap'>" & UniChar(9679) & " " & Coalesce(r.Priority.Value, "None") & "</span></div>" &
-                        "<div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);line-height:16px;height:32px;overflow:hidden;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & t & "</div>" &
-                        "<div style='display:flex;align-items:center;margin-top:3px;height:20px'>" &
-                        "<span style='display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</span>" &
-                        "<span style='margin-left:6px;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & who & "</span>" &
-                        "<span style='font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></div></div>"
+                        "<div style='box-sizing:border-box;margin:4px 8px 6px 3px;height:118px;overflow:hidden;background:white;border:1px solid rgb(226,232,240);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,0.06),0 3px 8px rgba(15,23,42,0.05);font-family:Segoe UI,sans-serif'>" &
+                        "<div style='height:4px;background:rgb(" & sc & ")'></div>" &
+                        "<div style='padding:8px 11px 0 11px'>" &
+                        "<table style='width:100%;border-collapse:collapse'><tr>" &
+                        "<td style='font-size:11px;font-weight:600;color:rgb(100,116,139);padding:0'>" & Char(35) & r.ID & "</td>" &
+                        "<td style='text-align:right;padding:0'><span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.12);padding:2px 8px;border-radius:10px;white-space:nowrap'>" & Coalesce(r.Priority.Value, "No priority") & "</span></td>" &
+                        "</tr></table>" &
+                        "<div style='font-size:13px;font-weight:600;color:rgb(15,23,42);line-height:17px;height:34px;overflow:hidden;margin-top:5px'>" & t & "</div>" &
+                        "<div style='font-size:10.5px;color:rgb(" & sc & ");margin-top:4px;height:14px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & UniChar(9679) & " " & stt & "</div>" &
+                        "<table style='width:100%;border-collapse:collapse;margin-top:7px'><tr>" &
+                        "<td style='width:22px;padding:0'><div style='width:20px;height:20px;line-height:20px;border-radius:10px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</div></td>" &
+                        "<td style='padding:0 0 0 6px;font-size:11px;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & ";max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & who & "</td>" &
+                        "<td style='text-align:right;padding:0'><span style='font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></td>" &
+                        "</tr></table></div></div>"
                     )
                 )
             OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
@@ -1187,7 +1211,7 @@ TicketsScreen As screen:
         ShowScrollbar: =true
         TemplateFill: =RGBA(0, 0, 0, 0)
         TemplatePadding: =0
-        TemplateSize: =98
+        TemplateSize: =128
         Visible: =varTkBoard
         Width: =248
         X: =1092
@@ -1195,14 +1219,15 @@ TicketsScreen As screen:
         ZIndex: =59
 
         tkCard5 As htmlViewer:
-            Height: =98
+            Height: =128
             HtmlText: |-
                 =With(
                     {
                         r: ThisItem,
                         un: IsBlank(ThisItem.'Assigned to'.DisplayName),
                         who: Substitute(Substitute(Substitute(Coalesce(ThisItem.'Assigned to'.DisplayName, "Unassigned"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
-                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                        t: Substitute(Substitute(Substitute(Coalesce(ThisItem.Title, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"),
+                        stt: Substitute(Coalesce(ThisItem.Status.Value, ""), "&", "&amp;")
                     },
                     With(
                         {
@@ -1210,17 +1235,22 @@ TicketsScreen As screen:
                             pc: Switch(r.PR, 1, "220,38,38", 2, "217,119,6", 3, "37,99,235", "100,116,139"),
                             ini: If(un, "?", Upper(Left(who, 1) & If(IsBlank(Find(" ", who)), "", Mid(who, Find(" ", who) + 1, 1)))),
                             ab: If(r.Stg = "Done", "220,252,231", r.Days > 14, "254,226,226", r.Days > 7, "254,243,199", "241,245,249"),
-                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "51,65,85")
+                            af: If(r.Stg = "Done", "21,128,61", r.Days > 14, "185,28,28", r.Days > 7, "180,83,9", "71,85,105")
                         },
-                        "<div style='margin:3px 6px 5px 2px;background:white;border:1px solid rgb(226,232,240);border-left:4px solid rgb(" & sc & ");border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,0.10);padding:7px 10px;height:72px;overflow:hidden;font-family:Segoe UI,sans-serif'>" &
-                        "<div style='display:flex;justify-content:space-between;align-items:center;height:18px'>" &
-                        "<span style='font-size:11px;color:rgb(100,116,139);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px'>" & Char(35) & r.ID & " <span style='color:rgb(" & sc & ");font-weight:600'>" & Coalesce(r.Status.Value, "") & "</span></span>" &
-                        "<span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.13);padding:1px 8px;border-radius:9px;white-space:nowrap'>" & UniChar(9679) & " " & Coalesce(r.Priority.Value, "None") & "</span></div>" &
-                        "<div style='font-size:12.5px;font-weight:600;color:rgb(15,23,42);line-height:16px;height:32px;overflow:hidden;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & t & "</div>" &
-                        "<div style='display:flex;align-items:center;margin-top:3px;height:20px'>" &
-                        "<span style='display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</span>" &
-                        "<span style='margin-left:6px;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & "'>" & who & "</span>" &
-                        "<span style='font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></div></div>"
+                        "<div style='box-sizing:border-box;margin:4px 8px 6px 3px;height:118px;overflow:hidden;background:white;border:1px solid rgb(226,232,240);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,0.06),0 3px 8px rgba(15,23,42,0.05);font-family:Segoe UI,sans-serif'>" &
+                        "<div style='height:4px;background:rgb(" & sc & ")'></div>" &
+                        "<div style='padding:8px 11px 0 11px'>" &
+                        "<table style='width:100%;border-collapse:collapse'><tr>" &
+                        "<td style='font-size:11px;font-weight:600;color:rgb(100,116,139);padding:0'>" & Char(35) & r.ID & "</td>" &
+                        "<td style='text-align:right;padding:0'><span style='font-size:10px;font-weight:600;color:rgb(" & pc & ");background:rgba(" & pc & ",0.12);padding:2px 8px;border-radius:10px;white-space:nowrap'>" & Coalesce(r.Priority.Value, "No priority") & "</span></td>" &
+                        "</tr></table>" &
+                        "<div style='font-size:13px;font-weight:600;color:rgb(15,23,42);line-height:17px;height:34px;overflow:hidden;margin-top:5px'>" & t & "</div>" &
+                        "<div style='font-size:10.5px;color:rgb(" & sc & ");margin-top:4px;height:14px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & UniChar(9679) & " " & stt & "</div>" &
+                        "<table style='width:100%;border-collapse:collapse;margin-top:7px'><tr>" &
+                        "<td style='width:22px;padding:0'><div style='width:20px;height:20px;line-height:20px;border-radius:10px;text-align:center;font-size:9px;font-weight:700;background:" & If(un, "rgb(254,243,199);color:rgb(180,83,9)", "rgb(219,234,254);color:rgb(29,78,216)") & "'>" & ini & "</div></td>" &
+                        "<td style='padding:0 0 0 6px;font-size:11px;color:" & If(un, "rgb(180,83,9)", "rgb(51,65,85)") & ";max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & who & "</td>" &
+                        "<td style='text-align:right;padding:0'><span style='font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgb(" & ab & ");color:rgb(" & af & ")'>" & r.Days & "d</span></td>" &
+                        "</tr></table></div></div>"
                     )
                 )
             OnSelect: =Set(varTkSel, LookUp('Tijuana DC Requests', ID = ThisItem.ID))
