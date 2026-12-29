@@ -205,6 +205,7 @@ QueueScreen As screen:
                     )
                 )
             );
+            If(IsBlank(varOpenAt), Set(varOpenAt, Now()));
             Set(varQuQuick, false);
             // Build the queue for the selected person ("Unassigned" = tickets with nobody assigned)
             Set(varQPerson, Coalesce(varQPerson, First(colTeam).Who, "Unassigned"));
