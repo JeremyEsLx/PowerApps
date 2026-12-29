@@ -143,6 +143,7 @@
     "MonthlySummaryScreen",
     "WaitingOnScreen",
     "FiltersScreen",
+    "TicketsScreen",
     "TeamScreen",
     "QueueScreen"
   ]

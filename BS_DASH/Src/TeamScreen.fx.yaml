@@ -70,6 +70,25 @@ TeamScreen As screen:
         Y: =35
         ZIndex: =5
 
+    tmTab0 As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =10
+        Text: ="Tickets"
+        Width: =86
+        X: =290
+        Y: =16
+        ZIndex: =199
+
     tmTab1 As label:
         Align: =Align.Center
         Color: =RGBA(255, 255, 255, 1)
@@ -82,7 +101,7 @@ TeamScreen As screen:
         Size: =10
         Text: ="Team"
         Width: =86
-        X: =290
+        X: =380
         Y: =16
         ZIndex: =6
 
@@ -101,7 +120,7 @@ TeamScreen As screen:
         Size: =10
         Text: ="Queue"
         Width: =86
-        X: =380
+        X: =470
         Y: =16
         ZIndex: =7
 
@@ -110,7 +129,7 @@ TeamScreen As screen:
         Height: =3
         Text: =""
         Width: =56
-        X: =305
+        X: =395
         Y: =61
         ZIndex: =8
 

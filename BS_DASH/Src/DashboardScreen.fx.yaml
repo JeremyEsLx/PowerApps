@@ -736,7 +736,7 @@ DashboardScreen As screen:
         Height: =24
         HoverColor: =RGBA(255, 255, 255, 1)
         HoverFill: =RGBA(51, 65, 85, 1)
-        OnSelect: =Navigate(TeamScreen, ScreenTransition.None)
+        OnSelect: =Navigate(TicketsScreen, ScreenTransition.None)
         Size: =10
         Text: ="Team & Queues"
         Width: =110
