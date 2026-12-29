@@ -161,7 +161,8 @@ TicketsScreen As screen:
     tkBtnRefresh As modernButton:
         Height: =36
         OnSelect: |-
-            =If(
+            =Set(varTkBusy, !Coalesce(varTkQuick, false) && !Coalesce(varTkViewOnly, false));
+            If(
                 !Coalesce(varTkViewOnly, false),
                 If(
                     !Coalesce(varTkQuick, false),
@@ -318,7 +319,8 @@ TicketsScreen As screen:
             );
             Set(varTkPage, 1);
             Set(varTkBPg, 1);
-            Set(varTkBMax, Max(1, RoundUp(Max(ForAll(["New", "In progress", "Pending business", "Enhancement", "Done"], CountRows(Filter(colTkView, Stg = Value))), Value) / 4, 0)))
+            Set(varTkBMax, Max(1, RoundUp(Max(ForAll(["New", "In progress", "Pending business", "Enhancement", "Done"], CountRows(Filter(colTkView, Stg = Value))), Value) / 4, 0)));
+            Set(varTkBusy, false)
         Text: ="Refresh"
         Icon: ="ArrowClockwise"
         Width: =100
@@ -1249,8 +1251,8 @@ TicketsScreen As screen:
     tkSkel As image:
         Height: =448
         Image: |-
-            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 448'><defs><linearGradient id='sk' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(226,232,240)'/><stop offset='0.5' stop-color='rgb(248,250,252)'/><stop offset='1' stop-color='rgb(226,232,240)'/><animate attributeName='x1' values='-1;1' dur='1.6s' repeatCount='indefinite'/><animate attributeName='x2' values='0;2' dur='1.6s' repeatCount='indefinite'/></linearGradient></defs><rect x='0' y='0' width='1318' height='32' rx='12' fill='url(#sk)'/><rect x='12' y='44' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='78' width='725' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='112' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='146' width='725' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='180' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='214' width='725' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='248' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='282' width='725' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='316' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='350' width='725' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='384' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='509' y='202' width='300' height='44' rx='22' fill='white' stroke='rgb(226,232,240)'/><circle cx='541' cy='224' r='9' fill='none' stroke='rgb(219,234,254)' stroke-width='3'/><circle cx='541' cy='224' r='9' fill='none' stroke='rgb(37,99,235)' stroke-width='3' stroke-dasharray='16 57' stroke-linecap='round'><animateTransform attributeName='transform' type='rotate' from='0 541 224' to='360 541 224' dur='0.9s' repeatCount='indefinite'/></circle><text x='559' y='228' font-family='Segoe UI' font-size='12' font-weight='600' fill='rgb(51,65,85)'>Loading tickets from SharePoint...</text></svg>")
-        Visible: =IsBlank(varOpenAt)
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 448'><defs><linearGradient id='sk' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(226,232,240)'/><stop offset='0.5' stop-color='rgb(248,250,252)'/><stop offset='1' stop-color='rgb(226,232,240)'/><animate attributeName='x1' values='-1;1' dur='1.6s' repeatCount='indefinite'/><animate attributeName='x2' values='0;2' dur='1.6s' repeatCount='indefinite'/></linearGradient></defs><rect x='0' y='0' width='1318' height='448' rx='12' fill='rgb(241,245,249)'/><rect x='0' y='0' width='1318' height='32' rx='12' fill='url(#sk)'/><rect x='12' y='44' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='78' width='725' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='112' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='146' width='725' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='180' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='214' width='725' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='248' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='282' width='725' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='316' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='350' width='725' height='18' rx='12' fill='url(#sk)'/><rect x='12' y='384' width='949' height='18' rx='12' fill='url(#sk)'/><rect x='509' y='202' width='300' height='44' rx='22' fill='white' stroke='rgb(226,232,240)'/><circle cx='541' cy='224' r='9' fill='none' stroke='rgb(219,234,254)' stroke-width='3'/><circle cx='541' cy='224' r='9' fill='none' stroke='rgb(37,99,235)' stroke-width='3' stroke-dasharray='16 57' stroke-linecap='round'><animateTransform attributeName='transform' type='rotate' from='0 541 224' to='360 541 224' dur='0.9s' repeatCount='indefinite'/></circle><text x='559' y='228' font-family='Segoe UI' font-size='12' font-weight='600' fill='rgb(51,65,85)'>Loading tickets from SharePoint...</text></svg>")
+        Visible: =IsBlank(varOpenAt) || Coalesce(varTkBusy, false)
         Width: =1318
         X: =24
         Y: =240

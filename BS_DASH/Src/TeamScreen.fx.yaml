@@ -149,7 +149,8 @@ TeamScreen As screen:
     tmBtnRefresh As modernButton:
         Height: =36
         OnSelect: |-
-            =If(
+            =Set(varTmBusy, !Coalesce(varTmQuick, false));
+            If(
                 !Coalesce(varTmQuick, false),
                 ClearCollect(
                     colTickets,
@@ -238,7 +239,8 @@ TeamScreen As screen:
                     SortOrder.Ascending
                 )
             );
-            Set(varTmPage, 1)
+            Set(varTmPage, 1);
+            Set(varTmBusy, false)
         Text: ="Refresh"
         Icon: ="ArrowClockwise"
         Width: =100
@@ -291,7 +293,7 @@ TeamScreen As screen:
         DelayItemLoading: =true
         Fill: =RGBA(0, 0, 0, 0)
         Height: =516
-        Items: =colTeam
+        Items: =Switch(Coalesce(varTmSort, "act"), "open", SortByColumns(colTeam, "Open", SortOrder.Descending, "Who", SortOrder.Ascending), "res", SortByColumns(colTeam, "Res30", SortOrder.Descending, "Who", SortOrder.Ascending), "name", SortByColumns(colTeam, "Who", SortOrder.Ascending), SortByColumns(colTeam, "Last", SortOrder.Descending, "Who", SortOrder.Ascending))
         Layout: =Layout.Vertical
         LoadingSpinner: =LoadingSpinner.None
         ShowNavigation: =false
@@ -309,63 +311,64 @@ TeamScreen As screen:
             Height: =160
             Image: |-
                 =With(
-                    {p: ThisItem, cx: 0, cy: 0, avg: Max(1, Average(colTeam, Open)), mx: Max(1, Max(colTeam, Open))},
-                    "data:image/svg+xml;utf8," &
-                    EncodeUrl(
-                        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 316 160'><g font-family='Segoe UI'>" &
-                                        With(
-                                            {
-                                                nm: Substitute(p.Who, "&", "+"),
-                                                o: Filter(colOpenAll, 'Assigned to'.DisplayName = p.Who),
-                                                la: If(IsBlank(p.Last), "-", DateDiff(p.Last, Now(), TimeUnit.Days) = 0, "today", DateDiff(p.Last, Now(), TimeUnit.Days) & "d ago"),
-                                                med: If(IsBlank(p.MedH), "-", p.MedH >= 48, Round(p.MedH / 24, 1) & "d", p.MedH & "h"),
-                                                ld: If(p.Open >= avg * 1.5 && p.Open >= 5, 4, p.Open >= avg * 1.1, 3, p.Open < avg * 0.6, 1, 2)
-                                            },
-                                            With(
-                                                {
-                                                    c1: CountRows(Filter(o, Priority.Value = "Critical")),
-                                                    c2: CountRows(Filter(o, Priority.Value = "High")),
-                                                    c3: CountRows(Filter(o, Priority.Value = "Medium")),
-                                                    lc: Switch(ld, 4, "220,38,38", 3, "217,119,6", 1, "22,163,74", "37,99,235"),
-                                                    lt: Switch(ld, 4, "Overloaded", 3, "Busy", 1, "Light", "Balanced"),
-                                                    av: Switch(Mod(Len(nm), 6), 0, "37,99,235", 1, "124,58,237", 2, "13,148,136", 3, "219,39,119", 4, "8,145,178", "79,70,229"),
-                                                    dash: Round(150.8 * Min(1, p.Open / mx), 1)
-                                                },
-                                                With(
-                                                    {c4: Max(0, CountRows(o) - c1 - c2 - c3), tot: Max(1, CountRows(o))},
-                                                    "<rect x='" & (cx + 0.5) & "' y='" & (cy + 0.5) & "' width='315' height='159' rx='14' fill='white' stroke='rgb(226,232,240)'/>" &
-                                                    "<circle cx='" & (cx + 42) & "' cy='" & (cy + 44) & "' r='24' fill='none' stroke='rgb(241,245,249)' stroke-width='5'/>" &
-                                                    "<circle cx='" & (cx + 42) & "' cy='" & (cy + 44) & "' r='24' fill='none' stroke='rgb(" & lc & ")' stroke-width='5' stroke-linecap='round' stroke-dasharray='" & dash & " 151' transform='rotate(-90 " & (cx + 42) & " " & (cy + 44) & ")'/>" &
-                                                    "<circle cx='" & (cx + 42) & "' cy='" & (cy + 44) & "' r='18' fill='rgb(" & av & ")'/>" &
-                                                    "<text x='" & (cx + 42) & "' y='" & (cy + 49) & "' text-anchor='middle' font-size='13' font-weight='bold' fill='white'>" & Upper(Left(nm, 1) & If(IsBlank(Find(" ", nm)), "", Mid(nm, Find(" ", nm) + 1, 1))) & "</text>" &
-                                                    "<text x='" & (cx + 78) & "' y='" & (cy + 34) & "' font-size='14' font-weight='bold' fill='rgb(15,23,42)'>" & Left(nm, 21) & "</text>" &
-                                                    "<rect x='" & (cx + 78) & "' y='" & (cy + 43) & "' width='" & (Len(lt) * 6 + 16) & "' height='18' rx='9' fill='rgb(" & lc & ")' fill-opacity='0.13'/>" &
-                                                    "<text x='" & (cx + 86) & "' y='" & (cy + 56) & "' font-size='10' font-weight='bold' fill='rgb(" & lc & ")'>" & lt & "</text>" &
-                                                    "<text x='" & (cx + 78 + Len(lt) * 6 + 24) & "' y='" & (cy + 56) & "' font-size='10' fill='rgb(100,116,139)'>active " & la & "</text>" &
-                                                    "<text x='" & (cx + 300) & "' y='" & (cy + 40) & "' text-anchor='end' font-size='26' font-weight='bold' fill='rgb(15,23,42)'>" & p.Open & "</text>" &
-                                                    "<text x='" & (cx + 300) & "' y='" & (cy + 56) & "' text-anchor='end' font-size='10' fill='rgb(100,116,139)'>open</text>" &
-                                                    "<rect x='" & (cx + 16) & "' y='" & (cy + 76) & "' width='283' height='8' rx='4' fill='rgb(241,245,249)'/>" &
-                                                    "<rect x='" & (cx + 16) & "' y='" & (cy + 76) & "' width='" & Round(283 * c1 / tot, 1) & "' height='8' fill='rgb(220,38,38)'/>" &
-                                                    "<rect x='" & (cx + 16 + Round(283 * c1 / tot, 1)) & "' y='" & (cy + 76) & "' width='" & Round(283 * c2 / tot, 1) & "' height='8' fill='rgb(217,119,6)'/>" &
-                                                    "<rect x='" & (cx + 16 + Round(283 * (c1 + c2) / tot, 1)) & "' y='" & (cy + 76) & "' width='" & Round(283 * c3 / tot, 1) & "' height='8' fill='rgb(37,99,235)'/>" &
-                                                    "<rect x='" & (cx + 16 + Round(283 * (c1 + c2 + c3) / tot, 1)) & "' y='" & (cy + 76) & "' width='" & Round(283 * c4 / tot, 1) & "' height='8' fill='rgb(148,163,184)'/>" &
-                                                    "<text x='" & (cx + 16) & "' y='" & (cy + 99) & "' font-size='10' fill='rgb(100,116,139)'><tspan fill='rgb(220,38,38)' font-weight='bold'>" & c1 & "</tspan> crit   <tspan fill='rgb(217,119,6)' font-weight='bold'>" & c2 & "</tspan> high   <tspan fill='rgb(37,99,235)' font-weight='bold'>" & c3 & "</tspan> med   <tspan font-weight='bold'>" & c4 & "</tspan> low</text>" &
-                                                    "<text x='" & (cx + 300) & "' y='" & (cy + 99) & "' text-anchor='end' font-size='10' fill='rgb(100,116,139)'>Oldest open " & If(IsBlank(p.Oldest), "-", p.Oldest & "d") & "</text>" &
-                                                    Concat(
-                                                        Table(
-                                                            {k: 0, v: Text(p.Urgent), l: "Crit + High", c: If(p.Urgent > 0, "220,38,38", "15,23,42")},
-                                                            {k: 1, v: Text(p.WaitReq), l: "Waiting req.", c: If(p.WaitReq > 0, "217,119,6", "15,23,42")},
-                                                            {k: 2, v: Text(p.Res30), l: "Resolved 30d", c: "22,163,74"},
-                                                            {k: 3, v: med, l: "Median fix", c: "15,23,42"}
-                                                        ),
-                                                        "<rect x='" & (cx + 16 + k * 72) & "' y='" & (cy + 110) & "' width='66' height='38' rx='8' fill='rgb(248,250,252)'/>" &
-                                                        "<text x='" & (cx + 24 + k * 72) & "' y='" & (cy + 128) & "' font-size='15' font-weight='bold' fill='rgb(" & c & ")'>" & v & "</text>" &
-                                                        "<text x='" & (cx + 24 + k * 72) & "' y='" & (cy + 142) & "' font-size='9' fill='rgb(100,116,139)'>" & l & "</text>"
-                                                    )
-                                                )
-                                            )
-                        ) &
-                        "</g></svg>"
+                    {p: ThisItem, mx: Max(1, Max(colTeam, Open))},
+                    With(
+                        {
+                            nm: Substitute(p.Who, "&", "+"),
+                            o: Filter(colOpenAll, 'Assigned to'.DisplayName = p.Who),
+                            ad: If(IsBlank(p.Last), -1, DateDiff(p.Last, Now(), TimeUnit.Days)),
+                            med: If(IsBlank(p.MedH), "-", p.MedH >= 48, Round(p.MedH / 24, 1) & "d", p.MedH & "h")
+                        },
+                        With(
+                            {
+                                c1: CountRows(Filter(o, Priority.Value = "Critical")),
+                                c2: CountRows(Filter(o, Priority.Value = "High")),
+                                c3: CountRows(Filter(o, Priority.Value = "Medium")),
+                                av: Switch(Mod(Len(nm), 6), 0, "37,99,235", 1, "124,58,237", 2, "13,148,136", 3, "219,39,119", 4, "8,145,178", "79,70,229"),
+                                dc: If(ad < 0, "148,163,184", ad <= 1, "22,163,74", ad <= 7, "217,119,6", "148,163,184"),
+                                la: If(ad < 0, "no activity yet", ad = 0, "active today", "active " & ad & "d ago"),
+                                dash: Round(150.8 * Min(1, p.Open / mx), 1)
+                            },
+                            With(
+                                {c4: Max(0, CountRows(o) - c1 - c2 - c3)},
+                                "data:image/svg+xml;utf8," &
+                                EncodeUrl(
+                                    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 316 160'><g font-family='Segoe UI'>" &
+                                    "<rect x='0.5' y='0.5' width='315' height='159' rx='14' fill='white' stroke='rgb(226,232,240)'/>" &
+                                    "<circle cx='42' cy='42' r='24' fill='none' stroke='rgb(241,245,249)' stroke-width='5'/>" &
+                                    "<circle cx='42' cy='42' r='24' fill='none' stroke='rgb(" & av & ")' stroke-opacity='0.55' stroke-width='5' stroke-linecap='round' stroke-dasharray='" & dash & " 151' transform='rotate(-90 42 42)'/>" &
+                                    "<circle cx='42' cy='42' r='18' fill='rgb(" & av & ")'/>" &
+                                    "<text x='42' y='47' text-anchor='middle' font-size='13' font-weight='bold' fill='white'>" & Upper(Left(nm, 1) & If(IsBlank(Find(" ", nm)), "", Mid(nm, Find(" ", nm) + 1, 1))) & "</text>" &
+                                    "<circle cx='58' cy='58' r='5.5' fill='rgb(" & dc & ")' stroke='white' stroke-width='2'/>" &
+                                    "<text x='78' y='34' font-size='14' font-weight='bold' fill='rgb(15,23,42)'>" & Left(nm, 21) & "</text>" &
+                                    "<text x='78' y='53' font-size='10' fill='rgb(100,116,139)'><tspan fill='rgb(" & dc & ")' font-weight='bold'>" & la & "</tspan>   oldest open " & If(IsBlank(p.Oldest), "-", p.Oldest & "d") & "</text>" &
+                                    "<text x='300' y='38' text-anchor='end' font-size='26' font-weight='bold' fill='rgb(15,23,42)'>" & p.Open & "</text>" &
+                                    "<text x='300' y='54' text-anchor='end' font-size='10' fill='rgb(100,116,139)'>open</text>" &
+                                    Concat(
+                                        Table(
+                                            {k: 0, v: c1, l: "Crit", c: "220,38,38"},
+                                            {k: 1, v: c2, l: "High", c: "217,119,6"},
+                                            {k: 2, v: c3, l: "Med", c: "37,99,235"},
+                                            {k: 3, v: c4, l: "Low", c: "100,116,139"}
+                                        ),
+                                        "<rect x='" & (16 + k * 72) & "' y='72' width='66' height='22' rx='11' fill='rgb(" & If(v > 0, c, "203,213,225") & ")' fill-opacity='" & If(v > 0, "0.12", "0.25") & "'/>" &
+                                        "<circle cx='" & (29 + k * 72) & "' cy='83' r='3.5' fill='rgb(" & If(v > 0, c, "148,163,184") & ")'/>" &
+                                        "<text x='" & (38 + k * 72) & "' y='87' font-size='11' fill='rgb(" & If(v > 0, c, "148,163,184") & ")'><tspan font-weight='bold'>" & v & "</tspan> " & l & "</text>"
+                                    ) &
+                                    Concat(
+                                        Table(
+                                            {k: 0, v: Text(p.WaitReq), l: "Waiting req.", c: If(p.WaitReq > 0, "217,119,6", "15,23,42")},
+                                            {k: 1, v: Text(p.Res30), l: "Resolved 30d", c: "22,163,74"},
+                                            {k: 2, v: med, l: "Median fix", c: "15,23,42"}
+                                        ),
+                                        "<rect x='" & (16 + k * 96) & "' y='106' width='90' height='40' rx='9' fill='rgb(248,250,252)' stroke='rgb(241,245,249)'/>" &
+                                        "<text x='" & (26 + k * 96) & "' y='125' font-size='15' font-weight='bold' fill='rgb(" & c & ")'>" & v & "</text>" &
+                                        "<text x='" & (26 + k * 96) & "' y='139' font-size='9' fill='rgb(100,116,139)'>" & l & "</text>"
+                                    ) &
+                                    "</g></svg>"
+                                )
+                            )
+                        )
                     )
                 )
             OnSelect: =Set(varQPerson, ThisItem.Who); Navigate(QueueScreen, ScreenTransition.None)
@@ -405,18 +408,50 @@ TeamScreen As screen:
         FontWeight: =FontWeight.Semibold
         Height: =36
         Size: =10
-        Text: =CountRows(colTeam) & If(CountRows(colTeam) = 1, " person", " people") & ", busiest first  |  scroll to see everyone, click a tile to open their queue"
+        Text: =CountRows(colTeam) & If(CountRows(colTeam) = 1, " person", " people") & ", " & Switch(Coalesce(varTmSort, "act"), "open", "most open first", "res", "most resolved first", "name", "by name", "most recently active first") & "  |  click a tile to open their queue"
         Width: =700
         X: =120
         Y: =712
         ZIndex: =27
 
 
+    tmSortCap As label:
+        Align: =Align.Right
+        Color: =RGBA(100, 116, 139, 1)
+        Font: =App.Theme.Font
+        Height: =32
+        Size: =10
+        Text: ="Sort by"
+        Width: =92
+        X: =1040
+        Y: =714
+        ZIndex: =201
+
+    tmSort As modernDropdown:
+        Color: =RGBA(15, 23, 42, 1)
+        Radius: =10
+        BorderThickness: =1
+        BorderColor: =RGBA(203, 213, 225, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        AccessibleLabel: ="Sort people"
+        Default: |-
+            =Switch(Coalesce(varTmSort, "act"), "open", {Value: "Most open", K: "open"}, "res", {Value: "Most resolved (30d)", K: "res"}, "name", {Value: "Name A-Z", K: "name"}, {Value: "Recent activity", K: "act"})
+        Height: =36
+        ItemDisplayText: =ThisItem.Value
+        Items: |-
+            =Table({Value: "Recent activity", K: "act"}, {Value: "Most open", K: "open"}, {Value: "Most resolved (30d)", K: "res"}, {Value: "Name A-Z", K: "name"})
+        OnChange: =Set(varTmSort, Self.Selected.K)
+        ValidationState: =ValidationState.None
+        Width: =200
+        X: =1142
+        Y: =712
+        ZIndex: =202
+
     tmSkel As image:
         Height: =504
         Image: |-
-            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 504'><defs><linearGradient id='sk' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(226,232,240)'/><stop offset='0.5' stop-color='rgb(248,250,252)'/><stop offset='1' stop-color='rgb(226,232,240)'/><animate attributeName='x1' values='-1;1' dur='1.6s' repeatCount='indefinite'/><animate attributeName='x2' values='0;2' dur='1.6s' repeatCount='indefinite'/></linearGradient></defs><rect x='0' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='334' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='668' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='1003' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='0' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='334' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='668' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='1003' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='0' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='334' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='668' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='1003' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='509' y='230' width='300' height='44' rx='22' fill='white' stroke='rgb(226,232,240)'/><circle cx='541' cy='252' r='9' fill='none' stroke='rgb(219,234,254)' stroke-width='3'/><circle cx='541' cy='252' r='9' fill='none' stroke='rgb(37,99,235)' stroke-width='3' stroke-dasharray='16 57' stroke-linecap='round'><animateTransform attributeName='transform' type='rotate' from='0 541 252' to='360 541 252' dur='0.9s' repeatCount='indefinite'/></circle><text x='559' y='256' font-family='Segoe UI' font-size='12' font-weight='600' fill='rgb(51,65,85)'>Loading the team...</text></svg>")
-        Visible: =IsBlank(varOpenAt)
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 504'><defs><linearGradient id='sk' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(226,232,240)'/><stop offset='0.5' stop-color='rgb(248,250,252)'/><stop offset='1' stop-color='rgb(226,232,240)'/><animate attributeName='x1' values='-1;1' dur='1.6s' repeatCount='indefinite'/><animate attributeName='x2' values='0;2' dur='1.6s' repeatCount='indefinite'/></linearGradient></defs><rect x='0' y='0' width='1318' height='504' rx='12' fill='rgb(241,245,249)'/><rect x='0' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='334' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='668' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='1003' y='0' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='0' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='334' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='668' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='1003' y='172' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='0' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='334' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='668' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='1003' y='344' width='315' height='159' rx='12' fill='url(#sk)'/><rect x='509' y='230' width='300' height='44' rx='22' fill='white' stroke='rgb(226,232,240)'/><circle cx='541' cy='252' r='9' fill='none' stroke='rgb(219,234,254)' stroke-width='3'/><circle cx='541' cy='252' r='9' fill='none' stroke='rgb(37,99,235)' stroke-width='3' stroke-dasharray='16 57' stroke-linecap='round'><animateTransform attributeName='transform' type='rotate' from='0 541 252' to='360 541 252' dur='0.9s' repeatCount='indefinite'/></circle><text x='559' y='256' font-family='Segoe UI' font-size='12' font-weight='600' fill='rgb(51,65,85)'>Loading the team...</text></svg>")
+        Visible: =IsBlank(varOpenAt) || Coalesce(varTmBusy, false)
         Width: =1318
         X: =24
         Y: =192
