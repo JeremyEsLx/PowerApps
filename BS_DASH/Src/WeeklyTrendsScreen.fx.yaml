@@ -930,7 +930,7 @@ WeeklyTrendsScreen As screen:
                     // Resolution rate footer note
                     "<text x='16' y='274' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>Resolved within 24h: " &
                     If(
-                        Sum(Weeks, Total) = 0,
+                        Coalesce(Sum(Weeks, Total), 0) <= 0,
                         "0%",
                         Round((Sum(Weeks, Under24) / Sum(Weeks, Total)) * 100, 0) & "%"
                     ) & "</text>" &
