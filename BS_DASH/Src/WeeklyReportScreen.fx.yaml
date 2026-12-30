@@ -709,7 +709,7 @@ WeeklyReportScreen As screen:
         Height: =134
         HtmlText: |-
             =With(
-                {r: LookUp('BS Weekly Notes', WeekKey = (varRptYear * 100 + varWeek))},
+                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
                 With(
                     {t: Substitute(Coalesce(r.Projects, ""), Char(13), "")},
                     "<div style='font-family:Segoe UI;font-size:12px;color:rgb(15,23,42);line-height:17px;padding:8px 14px'>" &
@@ -767,8 +767,8 @@ WeeklyReportScreen As screen:
         Default: |-
             =With(
                 {
-                    c: LookUp('BS Weekly Notes', WeekKey = (varRptYear * 100 + varWeek)),
-                    p: First(Sort(Filter('BS Weekly Notes', WeekKey < (varRptYear * 100 + varWeek)), WeekKey, SortOrder.Descending))
+                    c: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00"))),
+                    p: First(Filter(Sort('BS Weekly Notes', Title, SortOrder.Descending), IfError(Value(Left(Title, 4)) * 100 + Value(Right(Title, 2)), 0) < varRptYear * 100 + varWeek))
                 },
                 Coalesce(c.Projects, p.Projects, "")
             )
@@ -804,12 +804,12 @@ WeeklyReportScreen As screen:
         Icon: ="Save"
         OnSelect: |-
             =With(
-                {r: LookUp('BS Weekly Notes', WeekKey = (varRptYear * 100 + varWeek))},
+                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
                 If(
                     IsError(
                         If(
                             IsBlank(r),
-                            Patch('BS Weekly Notes', Defaults('BS Weekly Notes'), {Title: varRptYear & "-W" & Text(varWeek, "00"), WeekKey: (varRptYear * 100 + varWeek), Projects: wrProjInput.Text}),
+                            Patch('BS Weekly Notes', Defaults('BS Weekly Notes'), {Title: (varRptYear & "-W" & Text(varWeek, "00")), Projects: wrProjInput.Text}),
                             Patch('BS Weekly Notes', r, {Projects: wrProjInput.Text})
                         )
                     ),
@@ -855,7 +855,7 @@ WeeklyReportScreen As screen:
         Height: =134
         HtmlText: |-
             =With(
-                {r: LookUp('BS Weekly Notes', WeekKey = (varRptYear * 100 + varWeek))},
+                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
                 With(
                     {t: Substitute(Coalesce(r.Spike, ""), Char(13), "")},
                     "<div style='font-family:Segoe UI;font-size:12px;color:rgb(15,23,42);line-height:17px;padding:8px 14px'>" &
@@ -913,8 +913,8 @@ WeeklyReportScreen As screen:
         Default: |-
             =With(
                 {
-                    c: LookUp('BS Weekly Notes', WeekKey = (varRptYear * 100 + varWeek)),
-                    p: First(Sort(Filter('BS Weekly Notes', WeekKey < (varRptYear * 100 + varWeek)), WeekKey, SortOrder.Descending))
+                    c: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00"))),
+                    p: First(Filter(Sort('BS Weekly Notes', Title, SortOrder.Descending), IfError(Value(Left(Title, 4)) * 100 + Value(Right(Title, 2)), 0) < varRptYear * 100 + varWeek))
                 },
                 Coalesce(c.Spike, p.Spike, "")
             )
@@ -950,12 +950,12 @@ WeeklyReportScreen As screen:
         Icon: ="Save"
         OnSelect: |-
             =With(
-                {r: LookUp('BS Weekly Notes', WeekKey = (varRptYear * 100 + varWeek))},
+                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
                 If(
                     IsError(
                         If(
                             IsBlank(r),
-                            Patch('BS Weekly Notes', Defaults('BS Weekly Notes'), {Title: varRptYear & "-W" & Text(varWeek, "00"), WeekKey: (varRptYear * 100 + varWeek), Spike: wrSpikeInput.Text}),
+                            Patch('BS Weekly Notes', Defaults('BS Weekly Notes'), {Title: (varRptYear & "-W" & Text(varWeek, "00")), Spike: wrSpikeInput.Text}),
                             Patch('BS Weekly Notes', r, {Spike: wrSpikeInput.Text})
                         )
                     ),
@@ -1001,7 +1001,7 @@ WeeklyReportScreen As screen:
         Height: =132
         HtmlText: |-
             =With(
-                {r: LookUp('BS Weekly Notes', WeekKey = (varRptYear * 100 + varWeek))},
+                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
                 With(
                     {t: Substitute(Coalesce(r.Kaizens, ""), Char(13), "")},
                     "<div style='font-family:Segoe UI;font-size:12px;color:rgb(15,23,42);line-height:17px;padding:8px 14px'>" &
@@ -1059,8 +1059,8 @@ WeeklyReportScreen As screen:
         Default: |-
             =With(
                 {
-                    c: LookUp('BS Weekly Notes', WeekKey = (varRptYear * 100 + varWeek)),
-                    p: First(Sort(Filter('BS Weekly Notes', WeekKey < (varRptYear * 100 + varWeek)), WeekKey, SortOrder.Descending))
+                    c: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00"))),
+                    p: First(Filter(Sort('BS Weekly Notes', Title, SortOrder.Descending), IfError(Value(Left(Title, 4)) * 100 + Value(Right(Title, 2)), 0) < varRptYear * 100 + varWeek))
                 },
                 Coalesce(c.Kaizens, p.Kaizens, "")
             )
@@ -1096,12 +1096,12 @@ WeeklyReportScreen As screen:
         Icon: ="Save"
         OnSelect: |-
             =With(
-                {r: LookUp('BS Weekly Notes', WeekKey = (varRptYear * 100 + varWeek))},
+                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
                 If(
                     IsError(
                         If(
                             IsBlank(r),
-                            Patch('BS Weekly Notes', Defaults('BS Weekly Notes'), {Title: varRptYear & "-W" & Text(varWeek, "00"), WeekKey: (varRptYear * 100 + varWeek), Kaizens: wrKaizenInput.Text}),
+                            Patch('BS Weekly Notes', Defaults('BS Weekly Notes'), {Title: (varRptYear & "-W" & Text(varWeek, "00")), Kaizens: wrKaizenInput.Text}),
                             Patch('BS Weekly Notes', r, {Kaizens: wrKaizenInput.Text})
                         )
                     ),
