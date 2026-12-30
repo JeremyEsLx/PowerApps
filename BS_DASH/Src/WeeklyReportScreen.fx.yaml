@@ -730,7 +730,6 @@ WeeklyReportScreen As screen:
                 ) &
                 "</div>"
             )
-        OnSelect: =Set(varWrEdit, "proj"); Reset(wrProjInput)
         Padding: =0
         PaddingBottom: =0
         PaddingLeft: =0
@@ -839,7 +838,6 @@ WeeklyReportScreen As screen:
                 ) &
                 "</div>"
             )
-        OnSelect: =Set(varWrEdit, "spike"); Reset(wrSpikeInput)
         Padding: =0
         PaddingBottom: =0
         PaddingLeft: =0
@@ -948,7 +946,6 @@ WeeklyReportScreen As screen:
                 ) &
                 "</div>"
             )
-        OnSelect: =Set(varWrEdit, "kaizen"); Reset(wrKaizenInput)
         Padding: =0
         PaddingBottom: =0
         PaddingLeft: =0
@@ -1017,4 +1014,55 @@ WeeklyReportScreen As screen:
         X: =1258
         Y: =718
         ZIndex: =114
+
+    wrProjHit As label:
+        BorderThickness: =0
+        Color: =RGBA(0, 0, 0, 0)
+        DisabledFill: =RGBA(0, 0, 0, 0)
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =134
+        HoverFill: =RGBA(37, 99, 235, 0.04)
+        OnSelect: =Set(varWrEdit, "proj"); Reset(wrProjInput)
+        PressedFill: =RGBA(37, 99, 235, 0.08)
+        Text: =""
+        Tooltip: ="Click to write the projects"
+        Visible: =Coalesce(varWrEdit, "") <> "proj"
+        Width: =640
+        X: =701
+        Y: =251
+        ZIndex: =115
+
+    wrSpikeHit As label:
+        BorderThickness: =0
+        Color: =RGBA(0, 0, 0, 0)
+        DisabledFill: =RGBA(0, 0, 0, 0)
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =134
+        HoverFill: =RGBA(37, 99, 235, 0.04)
+        OnSelect: =Set(varWrEdit, "spike"); Reset(wrSpikeInput)
+        PressedFill: =RGBA(37, 99, 235, 0.08)
+        Text: =""
+        Tooltip: ="Click to write the attention points"
+        Visible: =Coalesce(varWrEdit, "") <> "spike"
+        Width: =640
+        X: =701
+        Y: =435
+        ZIndex: =116
+
+    wrKaizenHit As label:
+        BorderThickness: =0
+        Color: =RGBA(0, 0, 0, 0)
+        DisabledFill: =RGBA(0, 0, 0, 0)
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =132
+        HoverFill: =RGBA(37, 99, 235, 0.04)
+        OnSelect: =Set(varWrEdit, "kaizen"); Reset(wrKaizenInput)
+        PressedFill: =RGBA(37, 99, 235, 0.08)
+        Text: =""
+        Tooltip: ="Click to write the kaizens"
+        Visible: =Coalesce(varWrEdit, "") <> "kaizen"
+        Width: =640
+        X: =701
+        Y: =619
+        ZIndex: =117
 
