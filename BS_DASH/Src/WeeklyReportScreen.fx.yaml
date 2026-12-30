@@ -691,87 +691,64 @@ WeeklyReportScreen As screen:
         Y: =618
         ZIndex: =20
 
-    wrProjEdit As modernButton:
-        Appearance: =ButtonAppearance.Secondary
-        Height: =24
-        Icon: ="Edit"
-        OnSelect: =Set(varWrEdit, "proj"); Reset(wrProjInput)
-        Radius: =12
-        Text: ="Edit"
-        Tooltip: ="Edit the notes for this week"
-        Visible: =Coalesce(varWrEdit, "") = ""
-        Width: =72
-        X: =1264
-        Y: =222
-        ZIndex: =100
-
     wrProjView As htmlViewer:
         Height: =134
         HtmlText: |-
             =With(
-                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
-                With(
-                    {t: Substitute(Coalesce(r.Projects, ""), Char(13), "")},
-                    "<div style='font-family:Segoe UI;font-size:12px;color:rgb(15,23,42);line-height:17px;padding:8px 14px'>" &
-                    If(
-                        IsBlank(Trim(t)),
-                        "<div style='color:rgb(148,163,184);padding-top:34px;text-align:center'>No notes for week " & varWeek & " yet - click Edit to add them</div>",
-                        Concat(
-                            Split(t, Char(10)) As ln,
+                {t: Substitute(Coalesce(varWrProj, ""), Char(13), "")},
+                "<div style='font-family:Segoe UI;font-size:12px;color:rgb(15,23,42);line-height:17px;padding:8px 14px'>" &
+                If(
+                    IsBlank(Trim(t)),
+                    "<div style='color:rgb(148,163,184);padding-top:34px;text-align:center'>Click here to write</div>",
+                    Concat(
+                        Split(t, Char(10)) As ln,
+                        With(
+                            {x: Trim(ln.Value)},
                             With(
-                                {x: Trim(ln.Value)},
+                                {b: StartsWith(x, "- ") || StartsWith(x, "* ") || StartsWith(x, "• ")},
                                 With(
-                                    {b: StartsWith(x, "- ") || StartsWith(x, "* ") || StartsWith(x, "• ")},
+                                    {y: Substitute(Substitute(Substitute(Substitute(If(b, Mid(x, 3), x), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "-&gt;", "&rarr;")},
                                     With(
-                                        {y: Substitute(Substitute(Substitute(Substitute(If(b, Mid(x, 3), x), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "-&gt;", "&rarr;")},
+                                        {pp: Split(y, "**")},
                                         With(
-                                            {pp: Split(y, "**")},
-                                            With(
-                                                {f: Concat(Sequence(CountRows(pp)) As q, If(Mod(q.Value, 2) = 0, "<b>" & Index(pp, q.Value).Value & "</b>", Index(pp, q.Value).Value))},
+                                            {f: Concat(Sequence(CountRows(pp)) As q, If(Mod(q.Value, 2) = 0, "<b>" & Index(pp, q.Value).Value & "</b>", Index(pp, q.Value).Value))},
+                                            If(
+                                                x = "",
+                                                "<div style='height:6px'></div>",
                                                 If(
-                                                    x = "",
-                                                    "<div style='height:6px'></div>",
-                                                    If(
-                                                        b,
-                                                        "<table style='border-collapse:collapse;margin:2px 0'><tr><td style='vertical-align:top;width:16px;padding:0'>&bull;</td><td style='padding:0'>" & f & "</td></tr></table>",
-                                                        "<div style='margin:2px 0'>" & f & "</div>"
-                                                    )
+                                                    b,
+                                                    "<table style='border-collapse:collapse;margin:2px 0'><tr><td style='vertical-align:top;width:16px;padding:0'>&bull;</td><td style='padding:0'>" & f & "</td></tr></table>",
+                                                    "<div style='margin:2px 0'>" & f & "</div>"
                                                 )
                                             )
                                         )
                                     )
                                 )
                             )
-                        ) &
-                        "<div style='color:rgb(148,163,184);font-size:10px;margin-top:6px;text-align:right'>Last saved by " & r.'Modified By'.DisplayName & " on " & Text(r.Modified, "mm/dd/yyyy hh:mm AM/PM") & "</div>"
-                    ) &
-                    "</div>"
-                )
+                        )
+                    )
+                ) &
+                "</div>"
             )
+        OnSelect: =Set(varWrEdit, "proj"); Reset(wrProjInput)
         Padding: =0
         PaddingBottom: =0
         PaddingLeft: =0
         PaddingRight: =0
         PaddingTop: =0
+        Tooltip: ="Click to write the projects"
         Visible: =Coalesce(varWrEdit, "") <> "proj"
         Width: =640
         X: =701
         Y: =251
-        ZIndex: =101
+        ZIndex: =100
 
     wrProjInput As modernTextInput:
-        AccessibleLabel: ="Projects notes"
+        AccessibleLabel: ="Projects"
         BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
         Color: =RGBA(15, 23, 42, 1)
-        Default: |-
-            =With(
-                {
-                    c: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00"))),
-                    p: First(Filter(Sort('BS Weekly Notes', Title, SortOrder.Descending), IfError(Value(Left(Title, 4)) * 100 + Value(Right(Title, 2)), 0) < varRptYear * 100 + varWeek))
-                },
-                Coalesce(c.Projects, p.Projects, "")
-            )
+        Default: =Coalesce(varWrProj, "")
         Fill: =RGBA(255, 255, 255, 1)
         Height: =92
         Placeholder: |-
@@ -783,7 +760,7 @@ WeeklyReportScreen As screen:
         Width: =626
         X: =708
         Y: =256
-        ZIndex: =102
+        ZIndex: =101
 
     wrProjHint As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -796,34 +773,20 @@ WeeklyReportScreen As screen:
         Width: =440
         X: =708
         Y: =352
-        ZIndex: =103
+        ZIndex: =102
 
-    wrProjSave As modernButton:
+    wrProjDone As modernButton:
         Appearance: =ButtonAppearance.Primary
         Height: =28
-        Icon: ="Save"
-        OnSelect: |-
-            =With(
-                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
-                If(
-                    IsError(
-                        If(
-                            IsBlank(r),
-                            Patch('BS Weekly Notes', Defaults('BS Weekly Notes'), {Title: (varRptYear & "-W" & Text(varWeek, "00")), Projects: wrProjInput.Text}),
-                            Patch('BS Weekly Notes', r, {Projects: wrProjInput.Text})
-                        )
-                    ),
-                    Notify("Could not save the notes. Check that the BS Weekly Notes list is added to the app.", NotificationType.Error),
-                    Set(varWrEdit, ""); Notify("Projects saved for week " & varWeek, NotificationType.Success)
-                )
-            )
+        Icon: ="Checkmark"
+        OnSelect: =Set(varWrProj, wrProjInput.Text); Set(varWrEdit, "")
         Radius: =14
-        Text: ="Save"
+        Text: ="Done"
         Visible: =Coalesce(varWrEdit, "") = "proj"
         Width: =80
         X: =1172
         Y: =352
-        ZIndex: =104
+        ZIndex: =103
 
     wrProjCancel As modernButton:
         Appearance: =ButtonAppearance.Secondary
@@ -835,89 +798,66 @@ WeeklyReportScreen As screen:
         Width: =80
         X: =1258
         Y: =352
-        ZIndex: =105
-
-    wrSpikeEdit As modernButton:
-        Appearance: =ButtonAppearance.Secondary
-        Height: =24
-        Icon: ="Edit"
-        OnSelect: =Set(varWrEdit, "spike"); Reset(wrSpikeInput)
-        Radius: =12
-        Text: ="Edit"
-        Tooltip: ="Edit the notes for this week"
-        Visible: =Coalesce(varWrEdit, "") = ""
-        Width: =72
-        X: =1264
-        Y: =406
-        ZIndex: =106
+        ZIndex: =104
 
     wrSpikeView As htmlViewer:
         Height: =134
         HtmlText: |-
             =With(
-                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
-                With(
-                    {t: Substitute(Coalesce(r.Spike, ""), Char(13), "")},
-                    "<div style='font-family:Segoe UI;font-size:12px;color:rgb(15,23,42);line-height:17px;padding:8px 14px'>" &
-                    If(
-                        IsBlank(Trim(t)),
-                        "<div style='color:rgb(148,163,184);padding-top:34px;text-align:center'>No notes for week " & varWeek & " yet - click Edit to add them</div>",
-                        Concat(
-                            Split(t, Char(10)) As ln,
+                {t: Substitute(Coalesce(varWrSpike, ""), Char(13), "")},
+                "<div style='font-family:Segoe UI;font-size:12px;color:rgb(15,23,42);line-height:17px;padding:8px 14px'>" &
+                If(
+                    IsBlank(Trim(t)),
+                    "<div style='color:rgb(148,163,184);padding-top:34px;text-align:center'>Click here to write</div>",
+                    Concat(
+                        Split(t, Char(10)) As ln,
+                        With(
+                            {x: Trim(ln.Value)},
                             With(
-                                {x: Trim(ln.Value)},
+                                {b: StartsWith(x, "- ") || StartsWith(x, "* ") || StartsWith(x, "• ")},
                                 With(
-                                    {b: StartsWith(x, "- ") || StartsWith(x, "* ") || StartsWith(x, "• ")},
+                                    {y: Substitute(Substitute(Substitute(Substitute(If(b, Mid(x, 3), x), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "-&gt;", "&rarr;")},
                                     With(
-                                        {y: Substitute(Substitute(Substitute(Substitute(If(b, Mid(x, 3), x), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "-&gt;", "&rarr;")},
+                                        {pp: Split(y, "**")},
                                         With(
-                                            {pp: Split(y, "**")},
-                                            With(
-                                                {f: Concat(Sequence(CountRows(pp)) As q, If(Mod(q.Value, 2) = 0, "<b>" & Index(pp, q.Value).Value & "</b>", Index(pp, q.Value).Value))},
+                                            {f: Concat(Sequence(CountRows(pp)) As q, If(Mod(q.Value, 2) = 0, "<b>" & Index(pp, q.Value).Value & "</b>", Index(pp, q.Value).Value))},
+                                            If(
+                                                x = "",
+                                                "<div style='height:6px'></div>",
                                                 If(
-                                                    x = "",
-                                                    "<div style='height:6px'></div>",
-                                                    If(
-                                                        b,
-                                                        "<table style='border-collapse:collapse;margin:2px 0'><tr><td style='vertical-align:top;width:16px;padding:0'>&bull;</td><td style='padding:0'>" & f & "</td></tr></table>",
-                                                        "<div style='margin:2px 0'>" & f & "</div>"
-                                                    )
+                                                    b,
+                                                    "<table style='border-collapse:collapse;margin:2px 0'><tr><td style='vertical-align:top;width:16px;padding:0'>&bull;</td><td style='padding:0'>" & f & "</td></tr></table>",
+                                                    "<div style='margin:2px 0'>" & f & "</div>"
                                                 )
                                             )
                                         )
                                     )
                                 )
                             )
-                        ) &
-                        "<div style='color:rgb(148,163,184);font-size:10px;margin-top:6px;text-align:right'>Last saved by " & r.'Modified By'.DisplayName & " on " & Text(r.Modified, "mm/dd/yyyy hh:mm AM/PM") & "</div>"
-                    ) &
-                    "</div>"
-                )
+                        )
+                    )
+                ) &
+                "</div>"
             )
+        OnSelect: =Set(varWrEdit, "spike"); Reset(wrSpikeInput)
         Padding: =0
         PaddingBottom: =0
         PaddingLeft: =0
         PaddingRight: =0
         PaddingTop: =0
+        Tooltip: ="Click to write the attention points"
         Visible: =Coalesce(varWrEdit, "") <> "spike"
         Width: =640
         X: =701
         Y: =435
-        ZIndex: =107
+        ZIndex: =105
 
     wrSpikeInput As modernTextInput:
-        AccessibleLabel: ="Spike notes"
+        AccessibleLabel: ="Attention points"
         BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
         Color: =RGBA(15, 23, 42, 1)
-        Default: |-
-            =With(
-                {
-                    c: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00"))),
-                    p: First(Filter(Sort('BS Weekly Notes', Title, SortOrder.Descending), IfError(Value(Left(Title, 4)) * 100 + Value(Right(Title, 2)), 0) < varRptYear * 100 + varWeek))
-                },
-                Coalesce(c.Spike, p.Spike, "")
-            )
+        Default: =Coalesce(varWrSpike, "")
         Fill: =RGBA(255, 255, 255, 1)
         Height: =92
         Placeholder: |-
@@ -929,7 +869,7 @@ WeeklyReportScreen As screen:
         Width: =626
         X: =708
         Y: =440
-        ZIndex: =108
+        ZIndex: =106
 
     wrSpikeHint As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -942,34 +882,20 @@ WeeklyReportScreen As screen:
         Width: =440
         X: =708
         Y: =536
-        ZIndex: =109
+        ZIndex: =107
 
-    wrSpikeSave As modernButton:
+    wrSpikeDone As modernButton:
         Appearance: =ButtonAppearance.Primary
         Height: =28
-        Icon: ="Save"
-        OnSelect: |-
-            =With(
-                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
-                If(
-                    IsError(
-                        If(
-                            IsBlank(r),
-                            Patch('BS Weekly Notes', Defaults('BS Weekly Notes'), {Title: (varRptYear & "-W" & Text(varWeek, "00")), Spike: wrSpikeInput.Text}),
-                            Patch('BS Weekly Notes', r, {Spike: wrSpikeInput.Text})
-                        )
-                    ),
-                    Notify("Could not save the notes. Check that the BS Weekly Notes list is added to the app.", NotificationType.Error),
-                    Set(varWrEdit, ""); Notify("Attention points saved for week " & varWeek, NotificationType.Success)
-                )
-            )
+        Icon: ="Checkmark"
+        OnSelect: =Set(varWrSpike, wrSpikeInput.Text); Set(varWrEdit, "")
         Radius: =14
-        Text: ="Save"
+        Text: ="Done"
         Visible: =Coalesce(varWrEdit, "") = "spike"
         Width: =80
         X: =1172
         Y: =536
-        ZIndex: =110
+        ZIndex: =108
 
     wrSpikeCancel As modernButton:
         Appearance: =ButtonAppearance.Secondary
@@ -981,89 +907,66 @@ WeeklyReportScreen As screen:
         Width: =80
         X: =1258
         Y: =536
-        ZIndex: =111
-
-    wrKaizenEdit As modernButton:
-        Appearance: =ButtonAppearance.Secondary
-        Height: =24
-        Icon: ="Edit"
-        OnSelect: =Set(varWrEdit, "kaizen"); Reset(wrKaizenInput)
-        Radius: =12
-        Text: ="Edit"
-        Tooltip: ="Edit the notes for this week"
-        Visible: =Coalesce(varWrEdit, "") = ""
-        Width: =72
-        X: =1264
-        Y: =590
-        ZIndex: =112
+        ZIndex: =109
 
     wrKaizenView As htmlViewer:
         Height: =132
         HtmlText: |-
             =With(
-                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
-                With(
-                    {t: Substitute(Coalesce(r.Kaizens, ""), Char(13), "")},
-                    "<div style='font-family:Segoe UI;font-size:12px;color:rgb(15,23,42);line-height:17px;padding:8px 14px'>" &
-                    If(
-                        IsBlank(Trim(t)),
-                        "<div style='color:rgb(148,163,184);padding-top:34px;text-align:center'>No notes for week " & varWeek & " yet - click Edit to add them</div>",
-                        Concat(
-                            Split(t, Char(10)) As ln,
+                {t: Substitute(Coalesce(varWrKaizen, ""), Char(13), "")},
+                "<div style='font-family:Segoe UI;font-size:12px;color:rgb(15,23,42);line-height:17px;padding:8px 14px'>" &
+                If(
+                    IsBlank(Trim(t)),
+                    "<div style='color:rgb(148,163,184);padding-top:34px;text-align:center'>Click here to write</div>",
+                    Concat(
+                        Split(t, Char(10)) As ln,
+                        With(
+                            {x: Trim(ln.Value)},
                             With(
-                                {x: Trim(ln.Value)},
+                                {b: StartsWith(x, "- ") || StartsWith(x, "* ") || StartsWith(x, "• ")},
                                 With(
-                                    {b: StartsWith(x, "- ") || StartsWith(x, "* ") || StartsWith(x, "• ")},
+                                    {y: Substitute(Substitute(Substitute(Substitute(If(b, Mid(x, 3), x), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "-&gt;", "&rarr;")},
                                     With(
-                                        {y: Substitute(Substitute(Substitute(Substitute(If(b, Mid(x, 3), x), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "-&gt;", "&rarr;")},
+                                        {pp: Split(y, "**")},
                                         With(
-                                            {pp: Split(y, "**")},
-                                            With(
-                                                {f: Concat(Sequence(CountRows(pp)) As q, If(Mod(q.Value, 2) = 0, "<b>" & Index(pp, q.Value).Value & "</b>", Index(pp, q.Value).Value))},
+                                            {f: Concat(Sequence(CountRows(pp)) As q, If(Mod(q.Value, 2) = 0, "<b>" & Index(pp, q.Value).Value & "</b>", Index(pp, q.Value).Value))},
+                                            If(
+                                                x = "",
+                                                "<div style='height:6px'></div>",
                                                 If(
-                                                    x = "",
-                                                    "<div style='height:6px'></div>",
-                                                    If(
-                                                        b,
-                                                        "<table style='border-collapse:collapse;margin:2px 0'><tr><td style='vertical-align:top;width:16px;padding:0'>&bull;</td><td style='padding:0'>" & f & "</td></tr></table>",
-                                                        "<div style='margin:2px 0'>" & f & "</div>"
-                                                    )
+                                                    b,
+                                                    "<table style='border-collapse:collapse;margin:2px 0'><tr><td style='vertical-align:top;width:16px;padding:0'>&bull;</td><td style='padding:0'>" & f & "</td></tr></table>",
+                                                    "<div style='margin:2px 0'>" & f & "</div>"
                                                 )
                                             )
                                         )
                                     )
                                 )
                             )
-                        ) &
-                        "<div style='color:rgb(148,163,184);font-size:10px;margin-top:6px;text-align:right'>Last saved by " & r.'Modified By'.DisplayName & " on " & Text(r.Modified, "mm/dd/yyyy hh:mm AM/PM") & "</div>"
-                    ) &
-                    "</div>"
-                )
+                        )
+                    )
+                ) &
+                "</div>"
             )
+        OnSelect: =Set(varWrEdit, "kaizen"); Reset(wrKaizenInput)
         Padding: =0
         PaddingBottom: =0
         PaddingLeft: =0
         PaddingRight: =0
         PaddingTop: =0
+        Tooltip: ="Click to write the kaizens"
         Visible: =Coalesce(varWrEdit, "") <> "kaizen"
         Width: =640
         X: =701
         Y: =619
-        ZIndex: =113
+        ZIndex: =110
 
     wrKaizenInput As modernTextInput:
-        AccessibleLabel: ="Kaizens notes"
+        AccessibleLabel: ="Kaizens"
         BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
         Color: =RGBA(15, 23, 42, 1)
-        Default: |-
-            =With(
-                {
-                    c: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00"))),
-                    p: First(Filter(Sort('BS Weekly Notes', Title, SortOrder.Descending), IfError(Value(Left(Title, 4)) * 100 + Value(Right(Title, 2)), 0) < varRptYear * 100 + varWeek))
-                },
-                Coalesce(c.Kaizens, p.Kaizens, "")
-            )
+        Default: =Coalesce(varWrKaizen, "")
         Fill: =RGBA(255, 255, 255, 1)
         Height: =90
         Placeholder: |-
@@ -1075,7 +978,7 @@ WeeklyReportScreen As screen:
         Width: =626
         X: =708
         Y: =624
-        ZIndex: =114
+        ZIndex: =111
 
     wrKaizenHint As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -1088,34 +991,20 @@ WeeklyReportScreen As screen:
         Width: =440
         X: =708
         Y: =718
-        ZIndex: =115
+        ZIndex: =112
 
-    wrKaizenSave As modernButton:
+    wrKaizenDone As modernButton:
         Appearance: =ButtonAppearance.Primary
         Height: =28
-        Icon: ="Save"
-        OnSelect: |-
-            =With(
-                {r: LookUp('BS Weekly Notes', Title = (varRptYear & "-W" & Text(varWeek, "00")))},
-                If(
-                    IsError(
-                        If(
-                            IsBlank(r),
-                            Patch('BS Weekly Notes', Defaults('BS Weekly Notes'), {Title: (varRptYear & "-W" & Text(varWeek, "00")), Kaizens: wrKaizenInput.Text}),
-                            Patch('BS Weekly Notes', r, {Kaizens: wrKaizenInput.Text})
-                        )
-                    ),
-                    Notify("Could not save the notes. Check that the BS Weekly Notes list is added to the app.", NotificationType.Error),
-                    Set(varWrEdit, ""); Notify("Kaizens saved for week " & varWeek, NotificationType.Success)
-                )
-            )
+        Icon: ="Checkmark"
+        OnSelect: =Set(varWrKaizen, wrKaizenInput.Text); Set(varWrEdit, "")
         Radius: =14
-        Text: ="Save"
+        Text: ="Done"
         Visible: =Coalesce(varWrEdit, "") = "kaizen"
         Width: =80
         X: =1172
         Y: =718
-        ZIndex: =116
+        ZIndex: =113
 
     wrKaizenCancel As modernButton:
         Appearance: =ButtonAppearance.Secondary
@@ -1127,5 +1016,5 @@ WeeklyReportScreen As screen:
         Width: =80
         X: =1258
         Y: =718
-        ZIndex: =117
+        ZIndex: =114
 
