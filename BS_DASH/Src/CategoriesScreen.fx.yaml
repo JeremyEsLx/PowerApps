@@ -355,7 +355,7 @@ CategoriesScreen As screen:
                                 Open: CountRows(Opn),
                                 ResT: CountRows(Dn),
                                 In24: CountRows(Filter(Dn, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours) <= 24)),
-                                AvgH: If(CountRows(Dn) = 0, Blank(), Round(Average(Dn, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), 1)),
+                                AvgH: If(CountRows(Dn) = 0, Blank(), Round(IfError(Average(Dn, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), Blank()), 1)),
                                 Pieces: Sum(g.Grouped, Coalesce('Qty affected pieces', 0)),
                                 L28: CountRows(Filter(g.Grouped, Created >= DateAdd(Today(), -28, TimeUnit.Days))),
                                 P28: CountRows(Filter(g.Grouped, Created >= DateAdd(Today(), -56, TimeUnit.Days) && Created < DateAdd(Today(), -28, TimeUnit.Days))),
@@ -431,7 +431,7 @@ CategoriesScreen As screen:
                                                         nm: Substitute(Substitute(Left(r.CatName, 42), "&", "&amp;"), "<", "&lt;"),
                                                         ar: Substitute(Substitute(Left(r.TopArea, 16), "&", "&amp;"), "<", "&lt;"),
                                                         d: r.L28 - r.P28,
-                                                        sw: Min(80, Max(2, Round((r.Total / MaxT) * 80, 1)))
+                                                        sw: Min(80, Max(2, Round((r.Total / Max(1, MaxT)) * 80, 1)))
                                                     },
                                                     // Row background: amber for No category, light stripes for the rest
                                                     If(
@@ -450,11 +450,11 @@ CategoriesScreen As screen:
                                                     // Share of all loaded tickets
                                                     "<rect x='330' y='" & (y + 13) & "' width='80' height='8' rx='4' fill='rgb(226,232,240)'/>" &
                                                     "<rect x='330' y='" & (y + 13) & "' width='" & sw & "' height='8' rx='4' fill='" & If(pin, "rgb(217,119,6)", "rgb(13,148,136)") & "'/>" &
-                                                    "<text x='416' y='" & (y + 21) & "' font-size='10' fill='rgb(100,116,139)'>" & Round((r.Total / AllN) * 100, 1) & "%</text>" &
+                                                    "<text x='416' y='" & (y + 21) & "' font-size='10' fill='rgb(100,116,139)'>" & Round((r.Total / Max(1, AllN)) * 100, 1) & "%</text>" &
                                                     "<g font-size='12'>" &
                                                     "<text x='520' y='" & (y + 21) & "' text-anchor='end' font-weight='bold' fill='rgb(15,23,42)'>" & r.Total & "</text>" &
                                                     "<text x='585' y='" & (y + 21) & "' text-anchor='end' fill='" & If(r.Open > 0, "rgb(217,119,6)", "rgb(148,163,184)") & "'>" & r.Open & "</text>" &
-                                                    "<text x='660' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & If(r.ResT = 0, "-", Round((r.In24 / r.ResT) * 100, 0) & "%") & "</text>" &
+                                                    "<text x='660' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & If(r.ResT = 0, "-", Round((r.In24 / Max(1, r.ResT)) * 100, 0) & "%") & "</text>" &
                                                     "<text x='740' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & If(IsBlank(r.AvgH), "-", r.AvgH & "h") & "</text>" &
                                                     "<text x='830' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & Text(r.Pieces, "#,##0") & "</text>" &
                                                     "<text x='905' y='" & (y + 21) & "' text-anchor='end' font-weight='bold' fill='rgb(15,23,42)'>" & r.L28 & "</text>" &
@@ -504,7 +504,7 @@ CategoriesScreen As screen:
                                 Open: CountRows(Opn),
                                 ResT: CountRows(Dn),
                                 In24: CountRows(Filter(Dn, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours) <= 24)),
-                                AvgH: If(CountRows(Dn) = 0, Blank(), Round(Average(Dn, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), 1)),
+                                AvgH: If(CountRows(Dn) = 0, Blank(), Round(IfError(Average(Dn, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), Blank()), 1)),
                                 Pieces: Sum(g.Grouped, Coalesce('Qty affected pieces', 0)),
                                 L28: CountRows(Filter(g.Grouped, Created >= DateAdd(Today(), -28, TimeUnit.Days))),
                                 P28: CountRows(Filter(g.Grouped, Created >= DateAdd(Today(), -56, TimeUnit.Days) && Created < DateAdd(Today(), -28, TimeUnit.Days))),
@@ -559,7 +559,7 @@ CategoriesScreen As screen:
                                                             nm: Substitute(Substitute(Left(r.CatName, 42), "&", "&amp;"), "<", "&lt;"),
                                                             ar: Substitute(Substitute(Left(r.TopArea, 16), "&", "&amp;"), "<", "&lt;"),
                                                             d: r.L28 - r.P28,
-                                                            sw: Min(80, Max(2, Round((r.Total / MaxT) * 80, 1)))
+                                                            sw: Min(80, Max(2, Round((r.Total / Max(1, MaxT)) * 80, 1)))
                                                         },
                                                         // Row background: amber for No category, light stripes for the rest
                                                         If(
@@ -578,11 +578,11 @@ CategoriesScreen As screen:
                                                         // Share of all loaded tickets
                                                         "<rect x='330' y='" & (y + 13) & "' width='80' height='8' rx='4' fill='rgb(226,232,240)'/>" &
                                                         "<rect x='330' y='" & (y + 13) & "' width='" & sw & "' height='8' rx='4' fill='" & If(pin, "rgb(217,119,6)", "rgb(13,148,136)") & "'/>" &
-                                                        "<text x='416' y='" & (y + 21) & "' font-size='10' fill='rgb(100,116,139)'>" & Round((r.Total / AllN) * 100, 1) & "%</text>" &
+                                                        "<text x='416' y='" & (y + 21) & "' font-size='10' fill='rgb(100,116,139)'>" & Round((r.Total / Max(1, AllN)) * 100, 1) & "%</text>" &
                                                         "<g font-size='12'>" &
                                                         "<text x='520' y='" & (y + 21) & "' text-anchor='end' font-weight='bold' fill='rgb(15,23,42)'>" & r.Total & "</text>" &
                                                         "<text x='585' y='" & (y + 21) & "' text-anchor='end' fill='" & If(r.Open > 0, "rgb(217,119,6)", "rgb(148,163,184)") & "'>" & r.Open & "</text>" &
-                                                        "<text x='660' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & If(r.ResT = 0, "-", Round((r.In24 / r.ResT) * 100, 0) & "%") & "</text>" &
+                                                        "<text x='660' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & If(r.ResT = 0, "-", Round((r.In24 / Max(1, r.ResT)) * 100, 0) & "%") & "</text>" &
                                                         "<text x='740' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & If(IsBlank(r.AvgH), "-", r.AvgH & "h") & "</text>" &
                                                         "<text x='830' y='" & (y + 21) & "' text-anchor='end' fill='rgb(15,23,42)'>" & Text(r.Pieces, "#,##0") & "</text>" &
                                                         "<text x='905' y='" & (y + 21) & "' text-anchor='end' font-weight='bold' fill='rgb(15,23,42)'>" & r.L28 & "</text>" &

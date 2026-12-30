@@ -548,7 +548,7 @@ QueueScreen As screen:
                             Concat(
                                 W,
                                 With(
-                                    {h: Round(C / M * 110, 0), x: 24 + (I - 1) * 49 + 8},
+                                    {h: Round(C / Max(1, M) * 110, 0), x: 24 + (I - 1) * 49 + 8},
                                     "<rect x='" & x & "' y='" & (186 - h) & "' width='32' height='" & h & "' fill='rgb(" & If(I = 8, "37,99,235", "13,148,136") & ")'/>" &
                                     "<text x='" & (x + 16) & "' y='" & (180 - h) & "' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(15,23,42)'>" & C & "</text>" &
                                     "<text x='" & (x + 16) & "' y='204' text-anchor='middle' font-size='9' fill='rgb(100,116,139)'>" & Text(St, "mm/dd") & "</text>"

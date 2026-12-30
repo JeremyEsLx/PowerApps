@@ -402,7 +402,7 @@ WeeklyReportScreen As screen:
                         {
                             MaxB: Max(10, Max(Weeks, A), Max(Weeks, B)),
                             MaxC: Max(10, Max(Weeks, CA), Max(Weeks, CB)),
-                            St: 580 / W
+                            St: 580 / Max(1, W)
                         },
                         "data:image/svg+xml;utf8," &
                         EncodeUrl(
@@ -420,8 +420,8 @@ WeeklyReportScreen As screen:
                                     {
                                         bx: 40 + ((N - 1) * St) + (St * 0.1),
                                         bw: Max(2, St * 0.38),
-                                        ha: Round((A / MaxB) * 230, 1),
-                                        hb: Round((B / MaxB) * 230, 1)
+                                        ha: Round((A / Max(1, MaxB)) * 230, 1),
+                                        hb: Round((B / Max(1, MaxB)) * 230, 1)
                                     },
                                     "<rect x='" & Round(bx, 1) & "' y='" & (280 - ha) & "' width='" & Round(bw, 1) & "' height='" & ha & "' fill='rgb(68,114,196)'/>" &
                                     "<rect x='" & Round(bx + bw, 1) & "' y='" & (280 - hb) & "' width='" & Round(bw, 1) & "' height='" & hb & "' fill='rgb(237,125,49)'/>" &
@@ -434,10 +434,10 @@ WeeklyReportScreen As screen:
                                 )
                             ) &
                             "<polyline fill='none' stroke='rgb(91,155,213)' stroke-width='2' points='" &
-                            Concat(Weeks, Round(40 + ((N - 0.5) * St), 1) & "," & Round(280 - ((CA / MaxC) * 230), 1) & " ") &
+                            Concat(Weeks, Round(40 + ((N - 0.5) * St), 1) & "," & Round(280 - ((CA / Max(1, MaxC)) * 230), 1) & " ") &
                             "'/>" &
                             "<polyline fill='none' stroke='rgb(255,0,0)' stroke-width='2' points='" &
-                            Concat(Weeks, Round(40 + ((N - 0.5) * St), 1) & "," & Round(280 - ((CB / MaxC) * 230), 1) & " ") &
+                            Concat(Weeks, Round(40 + ((N - 0.5) * St), 1) & "," & Round(280 - ((CB / Max(1, MaxC)) * 230), 1) & " ") &
                             "'/>" &
                             "<rect x='200' y='308' width='10' height='10' fill='rgb(68,114,196)'/>" &
                             "<text x='214' y='317' font-family='Segoe UI' font-size='10' fill='rgb(89,89,89)'>" & Y1 & "</text>" &
@@ -505,15 +505,15 @@ WeeklyReportScreen As screen:
                                                 },
                                                 With(
                                                     {
-                                                        h: Round((n / T) * 200, 1),
-                                                        y0: Round(250 - (((below + n) / T) * 200), 1)
+                                                        h: Round((n / Max(1, T)) * 200, 1),
+                                                        y0: Round(250 - (((below + n) / Max(1, T)) * 200), 1)
                                                     },
                                                     If(
                                                         n > 0,
                                                         "<rect x='" & bx & "' y='" & y0 & "' width='80' height='" & h & "' fill='" & b.C & "'/>" &
                                                         If(
                                                             h >= 9,
-                                                            "<text x='" & (bx + 40) & "' y='" & Round(y0 + (h / 2) + 3.5, 1) & "' text-anchor='middle' font-family='Segoe UI' font-size='" & If(h >= 20, 10, 8) & "' font-weight='bold' fill='rgb(255,255,255)'>" & Round((n / T) * 100, 0) & "%</text>",
+                                                            "<text x='" & (bx + 40) & "' y='" & Round(y0 + (h / 2) + 3.5, 1) & "' text-anchor='middle' font-family='Segoe UI' font-size='" & If(h >= 20, 10, 8) & "' font-weight='bold' fill='rgb(255,255,255)'>" & Round((n / Max(1, T)) * 100, 0) & "%</text>",
                                                             ""
                                                         ),
                                                         ""
@@ -571,7 +571,7 @@ WeeklyReportScreen As screen:
                                 "<text x='" & (X + (Wd / 2)) & "' y='35' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(255,255,255)'>" & H & "</text>" &
                                 "<rect x='" & X & "' y='42' width='" & Wd & "' height='21' fill='rgb(255,255,255)' stroke='rgb(0,0,0)' stroke-width='1'/>" &
                                 "<text x='" & (X + (Wd / 2)) & "' y='57' text-anchor='middle' font-family='Segoe UI' font-size='11' fill='rgb(0,0,0)'>" &
-                                If(D = 0 || N = 0, "N/A", Round((N / D) * 100, 0) & "% (" & N & ")") & "</text>"
+                                If(D = 0 || N = 0, "N/A", Round((N / Max(1, D)) * 100, 0) & "% (" & N & ")") & "</text>"
                             ) &
                             "</svg>"
                         )

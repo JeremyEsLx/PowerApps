@@ -316,7 +316,7 @@ TeamWorkloadScreen As screen:
                                         AvgHours: If(
                                             CountRows(Done) = 0,
                                             Blank(),
-                                            Round(Average(Done, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), 1)
+                                            Round(IfError(Average(Done, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), Blank()), 1)
                                         )
                                     }
                                 )
@@ -331,7 +331,7 @@ TeamWorkloadScreen As screen:
                     {
                         MaxT: Max(1, Max(People, Total)),
                         UDone: CountRows(Filter(U, Status.Value = "Resolved" || Status.Value = "Closed")),
-                        UPct: If(CountRows(colTickets) = 0, 0, Round(CountRows(U) / CountRows(colTickets) * 100, 0))
+                        UPct: If(CountRows(colTickets) = 0, 0, Round(CountRows(U) / Max(1, CountRows(colTickets)) * 100, 0))
                     },
                     "data:image/svg+xml;utf8," &
                     EncodeUrl(
@@ -350,8 +350,8 @@ TeamWorkloadScreen As screen:
                                 {p: Index(People, Value), y: 58 + (Value * 31)},
                                 With(
                                     {
-                                        wr: Round((p.Resolved / MaxT) * 280, 1),
-                                        wa: Round((p.Active / MaxT) * 280, 1),
+                                        wr: Round((p.Resolved / Max(1, MaxT)) * 280, 1),
+                                        wa: Round((p.Active / Max(1, MaxT)) * 280, 1),
                                         nm: Substitute(Left(p.Who, 28), "&", "&amp;")
                                     },
                                     "<text x='16' y='" & (y + 14) & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & nm & "</text>" &
@@ -418,7 +418,7 @@ TeamWorkloadScreen As screen:
                         Concat(
                             Cells,
                             With(
-                                {t: C / MaxC},
+                                {t: C / Max(1, MaxC)},
                                 "<rect x='" & (48 + (Hr * 24)) & "' y='" & (60 + (Day * 44)) & "' width='22' height='40' rx='3' fill='" &
                                 If(
                                     C = 0,
@@ -529,7 +529,7 @@ TeamWorkloadScreen As screen:
                                                         bx: 200 + (Value * 42) + 6
                                                     },
                                                     With(
-                                                        {h: If(c = 0, 2, Max(3, Round((c / MaxW) * 18, 1)))},
+                                                        {h: If(c = 0, 2, Max(3, Round((c / Max(1, MaxW)) * 18, 1)))},
                                                         "<rect x='" & bx & "' y='" & (y + 26 - h) & "' width='30' height='" & h & "' rx='2' fill='" &
                                                         If(c = 0, "rgb(226,232,240)", "rgb(13,148,136)") & "'/>" &
                                                         If(
@@ -621,8 +621,8 @@ TeamWorkloadScreen As screen:
                                     {r: Index(Rows, Value), y: 28 + (Value * 32)},
                                     With(
                                         {
-                                            wc: Round((r.Crit / MaxT) * 340, 1),
-                                            wh: Round((r.High / MaxT) * 340, 1),
+                                            wc: Round((r.Crit / Max(1, MaxT)) * 340, 1),
+                                            wh: Round((r.High / Max(1, MaxT)) * 340, 1),
                                             nm: Substitute(Left(r.AreaName, 26), "&", "&amp;")
                                         },
                                         "<text x='16' y='" & (y + 17) & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & nm & "</text>" &

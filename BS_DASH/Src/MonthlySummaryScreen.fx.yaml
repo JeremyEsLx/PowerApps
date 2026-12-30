@@ -411,12 +411,12 @@ MonthlySummaryScreen As screen:
                                         AvgH: If(
                                             CountRows(Filter(Cr, !IsBlank(Hrs))) = 0,
                                             Blank(),
-                                            Round(Average(Filter(Cr, !IsBlank(Hrs)), Hrs), 1)
+                                            Round(IfError(Average(Filter(Cr, !IsBlank(Hrs)), Hrs), Blank()), 1)
                                         ),
                                         P24: If(
                                             CountRows(Cr) = 0,
                                             Blank(),
-                                            Round((CountRows(Filter(Cr, !IsBlank(Hrs) && Hrs <= 24)) / CountRows(Cr)) * 100, 0)
+                                            Round((CountRows(Filter(Cr, !IsBlank(Hrs) && Hrs <= 24)) / Max(1, CountRows(Cr))) * 100, 0)
                                         )
                                     }
                                 )
@@ -554,8 +554,8 @@ MonthlySummaryScreen As screen:
                                 With(
                                     {
                                         gx: 50 + ((M - 1) * 65),
-                                        ha: If(IsBlank(A), 0, Round((A / MaxV) * 380, 1)),
-                                        hb: If(IsBlank(B), 0, Round((B / MaxV) * 380, 1))
+                                        ha: If(IsBlank(A), 0, Round((A / Max(1, MaxV)) * 380, 1)),
+                                        hb: If(IsBlank(B), 0, Round((B / Max(1, MaxV)) * 380, 1))
                                     },
                                     If(
                                         ha > 0,
@@ -577,11 +577,11 @@ MonthlySummaryScreen As screen:
                             "<polyline fill='none' stroke='rgb(30,41,59)' stroke-width='2' points='" &
                             Concat(
                                 Filter(Months, !IsBlank(O)),
-                                (50 + ((M - 1) * 65) + 32) & "," & Round(470 - ((O / MaxV) * 380), 1) & " "
+                                (50 + ((M - 1) * 65) + 32) & "," & Round(470 - ((O / Max(1, MaxV)) * 380), 1) & " "
                             ) & "'/>" &
                             Concat(
                                 Filter(Months, !IsBlank(O)),
-                                "<circle cx='" & (50 + ((M - 1) * 65) + 32) & "' cy='" & Round(470 - ((O / MaxV) * 380), 1) & "' r='3.5' fill='rgb(30,41,59)'/>"
+                                "<circle cx='" & (50 + ((M - 1) * 65) + 32) & "' cy='" & Round(470 - ((O / Max(1, MaxV)) * 380), 1) & "' r='3.5' fill='rgb(30,41,59)'/>"
                             ) &
                             "<rect x='230' y='506' width='12' height='12' rx='2' fill='rgb(147,197,253)'/>" &
                             "<text x='248' y='516' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>" & (Y - 1) & " created</text>" &
@@ -627,7 +627,7 @@ MonthlySummaryScreen As screen:
                                             AvgH: If(
                                                 CountRows(Filter(g.G, !IsBlank(Hrs))) = 0,
                                                 Blank(),
-                                                Round(Average(Filter(g.G, !IsBlank(Hrs)), Hrs), 1)
+                                                Round(IfError(Average(Filter(g.G, !IsBlank(Hrs)), Hrs), Blank()), 1)
                                             )
                                         }
                                     ),
@@ -647,7 +647,7 @@ MonthlySummaryScreen As screen:
                                             AvgH: If(
                                                 CountRows(Filter(g.G, !IsBlank(Hrs))) = 0,
                                                 Blank(),
-                                                Round(Average(Filter(g.G, !IsBlank(Hrs)), Hrs), 1)
+                                                Round(IfError(Average(Filter(g.G, !IsBlank(Hrs)), Hrs), Blank()), 1)
                                             )
                                         }
                                     ),

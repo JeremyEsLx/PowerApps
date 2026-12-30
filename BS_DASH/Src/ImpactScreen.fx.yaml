@@ -447,8 +447,8 @@ ImpactScreen As screen:
                                 {c: Index(Named, Value), y: 54 + (Value * 40)},
                                 With(
                                     {
-                                        wd: Round(((c.Total - c.OpenCnt) / MaxT) * 420, 1),
-                                        wo: Round((c.OpenCnt / MaxT) * 420, 1),
+                                        wd: Round(((c.Total - c.OpenCnt) / Max(1, MaxT)) * 420, 1),
+                                        wo: Round((c.OpenCnt / Max(1, MaxT)) * 420, 1),
                                         nm: Substitute(Substitute(Left(c.CatName, 50), "&", "&amp;"), "<", "&lt;")
                                     },
                                     "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & nm & "</text>" &
@@ -520,7 +520,7 @@ ImpactScreen As screen:
                                             AvgH: If(
                                                 CountRows(Done) = 0,
                                                 Blank(),
-                                                Round(Average(Done, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), 1)
+                                                Round(IfError(Average(Done, DateDiff(Created, 'Closure Date & Time', TimeUnit.Hours)), Blank()), 1)
                                             ),
                                             Pieces: Sum(g.G, Coalesce('Qty affected pieces', 0)),
                                             TopArea: First(

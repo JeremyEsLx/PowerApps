@@ -329,7 +329,7 @@ TeamScreen As screen:
                                 av: Switch(Mod(Len(nm), 6), 0, "37,99,235", 1, "124,58,237", 2, "13,148,136", 3, "219,39,119", 4, "8,145,178", "79,70,229"),
                                 dc: If(ad < 0, "148,163,184", ad <= 1, "22,163,74", ad <= 7, "217,119,6", "148,163,184"),
                                 la: If(ad < 0, "no activity yet", ad = 0, "active today", "active " & ad & "d ago"),
-                                dash: Round(150.8 * Min(1, p.Open / mx), 1)
+                                dash: Round(150.8 * Min(1, p.Open / Max(1, mx)), 1)
                             },
                             With(
                                 {c4: Max(0, CountRows(o) - c1 - c2 - c3)},

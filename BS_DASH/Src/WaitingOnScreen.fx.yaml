@@ -428,7 +428,7 @@ WaitingOnScreen As screen:
                                             With(
                                                 {n: CountRows(Filter(R, Days >= b.Lo && Days <= b.Hi)), below: CountRows(Filter(R, Days < b.Lo))},
                                                 With(
-                                                    {w: Round((n / MaxN) * 360, 1), x0: Round(140 + ((below / MaxN) * 360), 1)},
+                                                    {w: Round((n / Max(1, MaxN)) * 360, 1), x0: Round(140 + ((below / Max(1, MaxN)) * 360), 1)},
                                                     If(
                                                         n > 0,
                                                         "<rect x='" & x0 & "' y='" & (y - 12) & "' width='" & w & "' height='22' fill='" & b.C & "'/>" &
@@ -491,7 +491,7 @@ WaitingOnScreen As screen:
                                 {
                                     Who: g.Who,
                                     Tot: CountRows(g.G),
-                                    AvgD: Round(Average(g.G, Days), 1),
+                                    AvgD: Round(IfError(Average(g.G, Days), Blank()), 1),
                                     Old15: CountRows(Filter(g.G, Days >= 15)),
                                     Rows: g.G
                                 }

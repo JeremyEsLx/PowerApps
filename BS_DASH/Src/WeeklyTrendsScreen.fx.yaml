@@ -546,8 +546,8 @@ WeeklyTrendsScreen As screen:
                                 With(
                                     {
                                         gx: 40 + (I * 99),
-                                        ho: Round((Opened / MaxBar) * 140, 1),
-                                        hr: Round((Resolved / MaxBar) * 140, 1)
+                                        ho: Round((Opened / Max(1, MaxBar)) * 140, 1),
+                                        hr: Round((Resolved / Max(1, MaxBar)) * 140, 1)
                                     },
                                     "<rect x='" & (gx + 20) & "' y='" & (236 - ho) & "' width='28' height='" & ho & "' rx='3' fill='rgb(217,119,6)'/>" &
                                     "<rect x='" & (gx + 52) & "' y='" & (236 - hr) & "' width='28' height='" & hr & "' rx='3' fill='rgb(13,148,136)'/>" &
@@ -557,12 +557,12 @@ WeeklyTrendsScreen As screen:
                                 )
                             ) &
                             "<polyline fill='none' stroke='rgb(30,41,59)' stroke-width='2' points='" &
-                            Concat(Weeks, (40 + (I * 99) + 50) & "," & Round(236 - ((StillOpen / MaxOpen) * 140), 1) & " ") &
+                            Concat(Weeks, (40 + (I * 99) + 50) & "," & Round(236 - ((StillOpen / Max(1, MaxOpen)) * 140), 1) & " ") &
                             "'/>" &
                             Concat(
                                 Weeks,
                                 With(
-                                    {cx: 40 + (I * 99) + 50, cy: Round(236 - ((StillOpen / MaxOpen) * 140), 1)},
+                                    {cx: 40 + (I * 99) + 50, cy: Round(236 - ((StillOpen / Max(1, MaxOpen)) * 140), 1)},
                                     "<circle cx='" & cx & "' cy='" & cy & "' r='4' fill='rgb(30,41,59)' stroke='rgb(255,255,255)' stroke-width='2'/>" &
                                     "<rect x='" & (cx - 15) & "' y='" & (cy - 25) & "' width='30' height='16' rx='8' fill='rgb(30,41,59)'/>" &
                                     "<text x='" & cx & "' y='" & (cy - 13) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" & StillOpen & "</text>"
@@ -628,8 +628,8 @@ WeeklyTrendsScreen As screen:
                                 With(
                                     {
                                         gx: 18 + (I * 57),
-                                        ho: Round((Opened / MaxV) * 140, 1),
-                                        hr: Round((Resolved / MaxV) * 140, 1)
+                                        ho: Round((Opened / Max(1, MaxV)) * 140, 1),
+                                        hr: Round((Resolved / Max(1, MaxV)) * 140, 1)
                                     },
                                     If(
                                         D = Today(),
@@ -756,10 +756,10 @@ WeeklyTrendsScreen As screen:
                                 {
                                     x: 100 + (i * 199),
                                     w: 110,
-                                    h1: If(row.Total = 0, 0, (row.Under24 / row.Total) * 170),
-                                    h2: If(row.Total = 0, 0, (row.From24To48 / row.Total) * 170),
-                                    h3: If(row.Total = 0, 0, (row.Over48 / row.Total) * 170),
-                                    h4: If(row.Total = 0, 0, (row.StillOpen / row.Total) * 170)
+                                    h1: If(row.Total = 0, 0, (row.Under24 / Max(1, row.Total)) * 170),
+                                    h2: If(row.Total = 0, 0, (row.From24To48 / Max(1, row.Total)) * 170),
+                                    h3: If(row.Total = 0, 0, (row.Over48 / Max(1, row.Total)) * 170),
+                                    h4: If(row.Total = 0, 0, (row.StillOpen / Max(1, row.Total)) * 170)
                                 },
                                 "<text x='" & (x + 55) & "' y='70' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(51,65,85)'>Total " & row.Total & "</text>" &
             
@@ -767,7 +767,7 @@ WeeklyTrendsScreen As screen:
                                 If(
                                     h1 >= 18,
                                     "<text x='" & (x + 55) & "' y='" & (248 - h1 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
-                                    row.Under24 & " (" & If(row.Total = 0, 0, Round((row.Under24 / row.Total) * 100, 0)) & "%)</text>",
+                                    row.Under24 & " (" & If(row.Total = 0, 0, Round((row.Under24 / Max(1, row.Total)) * 100, 0)) & "%)</text>",
                                     ""
                                 ) &
             
@@ -775,7 +775,7 @@ WeeklyTrendsScreen As screen:
                                 If(
                                     h2 >= 18,
                                     "<text x='" & (x + 55) & "' y='" & (248 - h1 - h2 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
-                                    row.From24To48 & " (" & If(row.Total = 0, 0, Round((row.From24To48 / row.Total) * 100, 0)) & "%)</text>",
+                                    row.From24To48 & " (" & If(row.Total = 0, 0, Round((row.From24To48 / Max(1, row.Total)) * 100, 0)) & "%)</text>",
                                     ""
                                 ) &
             
@@ -783,7 +783,7 @@ WeeklyTrendsScreen As screen:
                                 If(
                                     h3 >= 18,
                                     "<text x='" & (x + 55) & "' y='" & (248 - h1 - h2 - h3 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
-                                    row.Over48 & " (" & If(row.Total = 0, 0, Round((row.Over48 / row.Total) * 100, 0)) & "%)</text>",
+                                    row.Over48 & " (" & If(row.Total = 0, 0, Round((row.Over48 / Max(1, row.Total)) * 100, 0)) & "%)</text>",
                                     ""
                                 ) &
             
@@ -791,7 +791,7 @@ WeeklyTrendsScreen As screen:
                                 If(
                                     h4 >= 18,
                                     "<text x='" & (x + 55) & "' y='" & (248 - h1 - h2 - h3 - h4 / 2 + 4) & "' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(255,255,255)'>" &
-                                    row.StillOpen & " (" & If(row.Total = 0, 0, Round((row.StillOpen / row.Total) * 100, 0)) & "%)</text>",
+                                    row.StillOpen & " (" & If(row.Total = 0, 0, Round((row.StillOpen / Max(1, row.Total)) * 100, 0)) & "%)</text>",
                                     ""
                                 ) &
             
@@ -932,7 +932,7 @@ WeeklyTrendsScreen As screen:
                     If(
                         Coalesce(Sum(Weeks, Total), 0) <= 0,
                         "0%",
-                        Round((Sum(Weeks, Under24) / Sum(Weeks, Total)) * 100, 0) & "%"
+                        Round((Sum(Weeks, Under24) / Max(1, Sum(Weeks, Total))) * 100, 0) & "%"
                     ) & "</text>" &
                     "</svg>"
                 )

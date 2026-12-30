@@ -305,9 +305,9 @@ DashboardScreen As screen:
                                     {r: Index(Ar, Value), x0: Round(36 + ((Value - 1) * Slot) + ((Slot - Bw) / 2), 1)},
                                     With(
                                         {
-                                            h1: Round((r.B1 / MaxT) * 130, 1),
-                                            h2: Round((r.B2 / MaxT) * 130, 1),
-                                            h3: Round((r.B3 / MaxT) * 130, 1)
+                                            h1: Round((r.B1 / Max(1, MaxT)) * 130, 1),
+                                            h2: Round((r.B2 / Max(1, MaxT)) * 130, 1),
+                                            h3: Round((r.B3 / Max(1, MaxT)) * 130, 1)
                                         },
                                         If(h1 > 0, "<rect x='" & x0 & "' y='" & (210 - h1) & "' width='" & Bw & "' height='" & h1 & "' fill='rgb(22,163,74)'/>", "") &
                                         If(h2 > 0, "<rect x='" & x0 & "' y='" & (210 - h1 - h2) & "' width='" & Bw & "' height='" & h2 & "' fill='rgb(249,115,22)'/>", "") &
@@ -374,12 +374,12 @@ DashboardScreen As screen:
                                 "<text x='34' y='" & (254 - (Value * 95)) & "' text-anchor='end' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & Round((TopV * Value) / 2, 0) & "</text>"
                             ) &
                             "<polygon fill='rgb(37,99,235)' fill-opacity='0.12' points='40,250 " &
-                            Concat(Pts, Round(40 + ((I * 372) / 29), 1) & "," & Round(250 - ((N / TopV) * 190), 1) & " ") &
+                            Concat(Pts, Round(40 + ((I * 372) / 29), 1) & "," & Round(250 - ((N / Max(1, TopV)) * 190), 1) & " ") &
                             "412,250'/>" &
                             "<polyline fill='none' stroke='rgb(37,99,235)' stroke-width='2.5' stroke-linejoin='round' points='" &
-                            Concat(Pts, Round(40 + ((I * 372) / 29), 1) & "," & Round(250 - ((N / TopV) * 190), 1) & " ") & "'/>" &
-                            "<circle cx='412' cy='" & Round(250 - ((Cur / TopV) * 190), 1) & "' r='4' fill='rgb(37,99,235)'/>" &
-                            "<text x='406' y='" & Round(240 - ((Cur / TopV) * 190), 1) & "' text-anchor='end' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(37,99,235)'>" & Cur & "</text>" &
+                            Concat(Pts, Round(40 + ((I * 372) / 29), 1) & "," & Round(250 - ((N / Max(1, TopV)) * 190), 1) & " ") & "'/>" &
+                            "<circle cx='412' cy='" & Round(250 - ((Cur / Max(1, TopV)) * 190), 1) & "' r='4' fill='rgb(37,99,235)'/>" &
+                            "<text x='406' y='" & Round(240 - ((Cur / Max(1, TopV)) * 190), 1) & "' text-anchor='end' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(37,99,235)'>" & Cur & "</text>" &
                             Concat(
                                 Filter(Pts, (Mod(I, 7) = 0 && I <= 21) || I = 29),
                                 "<text x='" & Round(40 + ((I * 372) / 29), 1) & "' y='270' text-anchor='" & If(I = 0, "start", I = 29, "end", "middle") &
@@ -424,7 +424,7 @@ DashboardScreen As screen:
                     "data:image/svg+xml;utf8," &
                     EncodeUrl(
                         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 290'>" &
-                        "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & If(Tot = 0, "How fast we close", Round((First(Bk).N / Tot) * 100, 0) & "% closed within 24 hours") & "</text>" &
+                        "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & If(Tot = 0, "How fast we close", Round((First(Bk).N / Max(1, Tot)) * 100, 0) & "% closed within 24 hours") & "</text>" &
                         "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets resolved in the last 30 days (" & Tot & "), by time to resolve</text>" &
                         "<circle cx='110' cy='165' r='78' fill='none' stroke='rgb(241,245,249)' stroke-width='28'/>" &
                         If(
@@ -436,7 +436,7 @@ DashboardScreen As screen:
                                     If(
                                         b.N > 0,
                                         "<circle cx='110' cy='165' r='78' fill='none' stroke='" & b.C & "' stroke-width='28' stroke-dasharray='" &
-                                        Round((b.N / Tot) * 490.09, 2) & " 490.09' stroke-dashoffset='" & Round(-((before / Tot) * 490.09), 2) &
+                                        Round((b.N / Max(1, Tot)) * 490.09, 2) & " 490.09' stroke-dashoffset='" & Round(-((before / Max(1, Tot)) * 490.09), 2) &
                                         "' transform='rotate(-90 110 165)'/>",
                                         ""
                                     )
@@ -445,7 +445,7 @@ DashboardScreen As screen:
                             ""
                         ) &
                         "<text x='110' y='170' text-anchor='middle' font-family='Segoe UI' font-size='30' font-weight='bold' fill='rgb(22,163,74)'>" &
-                        If(Tot = 0, "-", Round((First(Bk).N / Tot) * 100, 0) & "%") & "</text>" &
+                        If(Tot = 0, "-", Round((First(Bk).N / Max(1, Tot)) * 100, 0) & "%") & "</text>" &
                         "<text x='110' y='190' text-anchor='middle' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>within 24 hours</text>" &
                         Concat(
                             Sequence(5),
@@ -454,7 +454,7 @@ DashboardScreen As screen:
                                 "<rect x='222' y='" & (ly - 10) & "' width='12' height='12' rx='2' fill='" & b.C & "'/>" &
                                 "<text x='240' y='" & ly & "' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>" & b.L & "</text>" &
                                 "<text x='412' y='" & ly & "' text-anchor='end' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & b.N &
-                                "<tspan font-weight='normal' fill='rgb(100,116,139)' font-size='10'> (" & If(Tot = 0, 0, Round((b.N / Tot) * 100, 0)) & "%)</tspan></text>"
+                                "<tspan font-weight='normal' fill='rgb(100,116,139)' font-size='10'> (" & If(Tot = 0, 0, Round((b.N / Max(1, Tot)) * 100, 0)) & "%)</tspan></text>"
                             )
                         ) &
                         "</svg>"
@@ -491,13 +491,13 @@ DashboardScreen As screen:
                         "data:image/svg+xml;utf8," &
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 290'>" &
-                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & With({Cw: Coalesce(Last(Wk8).P, 0), Pw: Coalesce(Index(Wk8, 7).P, 0)}, If(Pw <= 0, Text(Cw, "#,##0") & " pieces affected so far this week", Text(Cw, "#,##0") & " pieces this week, " & If(Cw >= Pw, "up ", "down ") & Round((Abs(Cw - Pw) / Pw) * 100, 0) & "% vs last week")) & "</text>" &
+                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & With({Cw: Coalesce(Last(Wk8).P, 0), Pw: Coalesce(Index(Wk8, 7).P, 0)}, If(Pw <= 0, Text(Cw, "#,##0") & " pieces affected so far this week", Text(Cw, "#,##0") & " pieces this week, " & If(Cw >= Pw, "up ", "down ") & Round((Abs(Cw - Pw) / Max(1, Pw)) * 100, 0) & "% vs last week")) & "</text>" &
                             "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Qty affected pieces, by week the ticket was created (Mon-Sun)</text>" &
                             "<line x1='30' x2='414' y1='246' y2='246' stroke='rgb(203,213,225)' stroke-width='1'/>" &
                             Concat(
                                 Wk8,
                                 With(
-                                    {bx: 30 + ((I - 1) * 48), h: Round((P / MaxP) * 160, 1)},
+                                    {bx: 30 + ((I - 1) * 48), h: Round((P / Max(1, MaxP)) * 160, 1)},
                                     If(
                                         P > 0,
                                         "<rect x='" & (bx + 8) & "' y='" & (246 - h) & "' width='32' height='" & h & "' rx='3' fill='" &
@@ -677,7 +677,7 @@ DashboardScreen As screen:
                         "data:image/svg+xml;utf8," &
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 254'>" &
-                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & With({nL: CountRows(Filter(Act, System.Value = "AFS 1 LUP")), nD: CountRows(Filter(Act, System.Value = "AFS 1 DWP"))}, If(nL = nD, "LUP and DWP even at " & nL & " active", If(nL > nD, "LUP", "DWP") & " holds " & If(AllN = 0, 0, Round((Max(nL, nD) / AllN) * 100, 0)) & "% of active tickets")) & "</text>" &
+                            "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & With({nL: CountRows(Filter(Act, System.Value = "AFS 1 LUP")), nD: CountRows(Filter(Act, System.Value = "AFS 1 DWP"))}, If(nL = nD, "LUP and DWP even at " & nL & " active", If(nL > nD, "LUP", "DWP") & " holds " & If(AllN = 0, 0, Round((Max(nL, nD) / Max(1, AllN)) * 100, 0)) & "% of active tickets")) & "</text>" &
                             "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open tickets per system, split by days since created" &
                             If(OtherN > 0, " (" & OtherN & " with no system)", "") & "</text>" &
                             Concat(
@@ -695,13 +695,13 @@ DashboardScreen As screen:
                                             },
                                             With(
                                                 {
-                                                    w1: Round((b1 / MaxS) * 300, 1),
-                                                    w2: Round((b2 / MaxS) * 300, 1),
-                                                    w3: Round((b3 / MaxS) * 300, 1)
+                                                    w1: Round((b1 / Max(1, MaxS)) * 300, 1),
+                                                    w2: Round((b2 / Max(1, MaxS)) * 300, 1),
+                                                    w3: Round((b3 / Max(1, MaxS)) * 300, 1)
                                                 },
                                                 "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='14' font-weight='bold' fill='" & sy.C & "'>" & sy.L & "</text>" &
                                                 "<text x='412' y='" & y & "' text-anchor='end' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'><tspan font-size='18' font-weight='bold' fill='rgb(15,23,42)'>" & n &
-                                                "</tspan>  " & If(AllN = 0, 0, Round((n / AllN) * 100, 0)) & "% of active</text>" &
+                                                "</tspan>  " & If(AllN = 0, 0, Round((n / Max(1, AllN)) * 100, 0)) & "% of active</text>" &
                                                 "<rect x='16' y='" & (y + 10) & "' width='300' height='24' rx='4' fill='rgb(241,245,249)'/>" &
                                                 If(w1 > 0, "<rect x='16' y='" & (y + 10) & "' width='" & w1 & "' height='24' fill='rgb(22,163,74)'/>" & If(w1 >= 20, "<text x='" & (16 + (w1 / 2)) & "' y='" & (y + 27) & "' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(255,255,255)'>" & b1 & "</text>", ""), "") &
                                                 If(w2 > 0, "<rect x='" & (16 + w1) & "' y='" & (y + 10) & "' width='" & w2 & "' height='24' fill='rgb(249,115,22)'/>" & If(w2 >= 20, "<text x='" & (16 + w1 + (w2 / 2)) & "' y='" & (y + 27) & "' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='bold' fill='rgb(255,255,255)'>" & b2 & "</text>", ""), "") &
