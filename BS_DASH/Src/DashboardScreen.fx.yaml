@@ -287,7 +287,7 @@ DashboardScreen As screen:
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 872 254'>" &
                             "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & If(IsEmpty(Ar), "No active tickets by area", Substitute(Substitute(First(Ar).Nm, "&", "&amp;"), "<", "&lt;") & " leads with " & First(Ar).Tot & " active tickets") & "</text>" &
-                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open tickets per area, split by days since created (last " & Coalesce(varRangeDays, gblDays) & " days)</text>" &
+                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets still open in each area, split by how many days they have been open. A big 15+ days part = old backlog to chase.</text>" &
                             "<rect x='600' y='18' width='12' height='12' rx='2' fill='rgb(22,163,74)'/>" &
                             "<text x='618' y='28' font-family='Segoe UI' font-size='11' fill='rgb(51,65,85)'>0-7 days</text>" &
                             "<rect x='690' y='18' width='12' height='12' rx='2' fill='rgb(249,115,22)'/>" &
@@ -365,7 +365,7 @@ DashboardScreen As screen:
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 290'>" &
                             "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & If(Chg > 0, "Backlog up " & Chg & " in 30 days", Chg < 0, "Backlog down " & Abs(Chg) & " in 30 days", "Backlog flat over 30 days") & "</text>" &
-                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open at the end of each day  |  today <tspan font-weight='bold' fill='rgb(15,23,42)'>" & Cur &
+                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets still open at the end of each day  |  today <tspan font-weight='bold' fill='rgb(15,23,42)'>" & Cur &
                             "</tspan>  |  vs 30 days ago <tspan font-weight='bold' fill='" &
                             If(Chg > 0, "rgb(220,38,38)", Chg < 0, "rgb(22,163,74)", "rgb(100,116,139)") & "'>" & If(Chg > 0, "+", "") & Chg & "</tspan></text>" &
                             Concat(
@@ -425,7 +425,7 @@ DashboardScreen As screen:
                     EncodeUrl(
                         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 290'>" &
                         "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & If(Tot = 0, "How fast we close", Round((First(Bk).N / Max(1, Tot)) * 100, 0) & "% closed within 24 hours") & "</text>" &
-                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Tickets resolved in the last 30 days (" & Tot & "), by time to resolve</text>" &
+                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Time to close for the " & Tot & " tickets closed in the last 30 days</text>" &
                         "<circle cx='110' cy='165' r='78' fill='none' stroke='rgb(241,245,249)' stroke-width='28'/>" &
                         If(
                             Tot > 0,
@@ -492,7 +492,7 @@ DashboardScreen As screen:
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 290'>" &
                             "<text x='16' y='28' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>" & With({Cw: Coalesce(Last(Wk8).P, 0), Pw: Coalesce(Index(Wk8, 7).P, 0)}, If(Pw <= 0, Text(Cw, "#,##0") & " pieces affected so far this week", Text(Cw, "#,##0") & " pieces this week, " & If(Cw >= Pw, "up ", "down ") & Round((Abs(Cw - Pw) / Max(1, Pw)) * 100, 0) & "% vs last week")) & "</text>" &
-                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Qty affected pieces, by week the ticket was created (Mon-Sun)</text>" &
+                            "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Affected pieces reported per week (Mon-Sun). Taller bar = more impact</text>" &
                             "<line x1='30' x2='414' y1='246' y2='246' stroke='rgb(203,213,225)' stroke-width='1'/>" &
                             Concat(
                                 Wk8,
