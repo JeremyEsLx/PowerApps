@@ -349,7 +349,7 @@ ImpactScreen As screen:
                 EncodeUrl(
                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 352'>" &
                     "<text x='16' y='30' font-family='Segoe UI' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Urgent: most pieces affected</text>" &
-                    "<text x='16' y='48' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>The 5 open tickets with the most affected pieces. Fixing these helps operations the most.</text>" &
+                    "<text x='16' y='48' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>Open tickets with the most affected pieces - work these first.</text>" &
                     With(
                         {u: Filter(colTickets, Status.Value <> "Closed" && Status.Value <> "Resolved" && Coalesce('Qty affected pieces', 0) > 0)},
                         "<text x='744' y='52' text-anchor='end' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>" & CountRows(u) & " unresolved  |  <tspan font-weight='bold' fill='rgb(220,38,38)'>" & Text(Sum(u, 'Qty affected pieces'), "#,##0") & " pieces</tspan></text>"
@@ -371,7 +371,7 @@ ImpactScreen As screen:
                                     cat: Substitute(Substitute(Left(Coalesce(r.'Support Category'.Value, "-"), 20), "&", "&amp;"), "<", "&lt;"),
                                     who: Substitute(Left(Coalesce(r.'Assigned to'.DisplayName, "(Unassigned)"), 22), "&", "&amp;"),
                                     info: Substitute(
-                                        Coalesce(r.Priority.Value, "No priority") & "  |  " & Coalesce(r.Area.Value, "No area") & "  |  " & DateDiff(r.Created, Today(), TimeUnit.Days) & " days open",
+                                        Coalesce(r.Priority.Value, "No priority") & "  |  " & Coalesce(r.Area.Value, "No area") & "  |  " & DateDiff(r.Created, Today(), TimeUnit.Days) & If(DateDiff(r.Created, Today(), TimeUnit.Days) = 1, " day open", " days open"),
                                         "&",
                                         "&amp;"
                                     )
@@ -427,7 +427,7 @@ ImpactScreen As screen:
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 352' font-family='Segoe UI'>" &
                             "<text x='16' y='30' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Pieces affected by support category</text>" &
-                            "<text x='16' y='48' font-size='11' fill='rgb(100,116,139)'>Total Qty affected pieces per category (top 8), last " & Coalesce(varRangeDays, gblDays) & " days. Longer bar = bigger impact.</text>" &
+                            "<text x='16' y='48' font-size='11' fill='rgb(100,116,139)'>Top 8 categories, last " & Coalesce(varRangeDays, gblDays) & " days</text>" &
                             If(
                                 CountRows(Top) = 0,
                                 "<text x='270' y='190' text-anchor='middle' font-size='12' fill='rgb(100,116,139)'>" & If(IsBlank(varTicketsAt), "Loading...", "No pieces recorded for categorised tickets") & "</text>",
@@ -438,17 +438,17 @@ ImpactScreen As screen:
                                         With(
                                             {w: Max(3, Round((c.Pieces / Max(1, MaxP)) * 400, 1)), nm: Substitute(Substitute(Substitute(Substitute(If(Len(c.CatName) > 44, Left(c.CatName, 43) & "...", c.CatName), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "'", "&apos;")},
                                             "<text x='16' y='" & (y + 11) & "' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & nm & "</text>" &
-                                            "<text x='420' y='" & (y + 11) & "' text-anchor='end' font-size='10' fill='rgb(100,116,139)'>" & c.Total & If(c.Total = 1, " ticket", " tickets") & If(c.OpenCnt > 0, ", " & c.OpenCnt & " open", "") & "</text>" &
+                                            "<text x='420' y='" & (y + 11) & "' text-anchor='end' font-size='10' fill='rgb(148,163,184)'>" & c.Total & If(c.Total = 1, " ticket", " tickets") & If(c.OpenCnt > 0, "  &#183;  " & c.OpenCnt & " open", "") & "</text>" &
                                             "<rect x='16' y='" & (y + 17) & "' width='404' height='9' rx='4.5' fill='rgb(241,245,249)'/>" &
                                             "<rect x='16' y='" & (y + 17) & "' width='" & w & "' height='9' rx='4.5' fill='" & If(Value = 1, "rgb(220,38,38)", Value <= 3, "rgb(234,88,12)", "rgb(217,119,6)") & "'/>" &
                                             "<text x='524' y='" & (y + 20) & "' text-anchor='end' font-size='14' font-weight='bold' fill='rgb(15,23,42)'>" & Text(c.Pieces, "#,##0") & "</text>" &
-                                            "<text x='524' y='" & (y + 31) & "' text-anchor='end' font-size='9' fill='rgb(100,116,139)'>" & Round((c.Pieces / AllP) * 100, 0) & "% of all</text>"
+                                            "<text x='524' y='" & (y + 31) & "' text-anchor='end' font-size='9' fill='rgb(148,163,184)'>" & Round((c.Pieces / AllP) * 100, 0) & "% of all</text>"
                                         )
                                     )
                                 )
                             ) &
                             "<line x1='16' x2='524' y1='326' y2='326' stroke='rgb(226,232,240)'/>" &
-                            "<text x='16' y='342' font-size='10.5' fill='rgb(100,116,139)'>No category: " & Text(NoP, "#,##0") & " pieces in " & CountRows(NoCat) & " tickets (" & Round((CountRows(NoCat) / Max(1, CountRows(colTickets))) * 100, 0) & "% of tickets) - not shown above.</text>" &
+                            "<text x='16' y='342' font-size='10.5' fill='rgb(148,163,184)'>Not shown: no category  &#183;  " & Text(NoP, "#,##0") & " pieces  &#183;  " & CountRows(NoCat) & " tickets (" & Round((CountRows(NoCat) / Max(1, CountRows(colTickets))) * 100, 0) & "%)</text>" &
                             "</svg>"
                         )
                     )
@@ -495,10 +495,10 @@ ImpactScreen As screen:
                         EncodeUrl(
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 652 304' font-family='Segoe UI'>" &
                             "<text x='16' y='30' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>What is getting worse (or better)</text>" &
-                            "<text x='16' y='48' font-size='11' fill='rgb(100,116,139)'>Tickets per category: last 4 weeks vs the 4 weeks before. Biggest changes first.</text>" &
+                            "<text x='16' y='48' font-size='11' fill='rgb(100,116,139)'>Last 4 weeks vs the 4 weeks before</text>" &
                             "<text x='398' y='66' text-anchor='end' font-size='10' fill='rgb(22,163,74)'>fewer</text>" &
                             "<text x='410' y='66' font-size='10' fill='rgb(220,38,38)'>more</text>" &
-                            "<text x='636' y='66' text-anchor='end' font-size='10' fill='rgb(100,116,139)'>now vs before</text>" &
+                            "<text x='636' y='66' text-anchor='end' font-size='10' fill='rgb(148,163,184)'>now vs before</text>" &
                             If(
                                 CountRows(Rows) = 0,
                                 "<text x='326' y='170' text-anchor='middle' font-size='12' fill='rgb(100,116,139)'>" & If(IsBlank(varTicketsAt), "Loading...", "No change between the two periods") & "</text>",
@@ -523,7 +523,9 @@ ImpactScreen As screen:
                                     )
                                 )
                             ) &
-                            "<text x='16' y='296' font-size='10' fill='rgb(100,116,139)'>Red = more tickets than before (look into it). Green = fewer. Tickets with no category are not counted.</text>" &
+                            "<rect x='16' y='287' width='10' height='10' rx='2' fill='rgb(220,38,38)'/><text x='31' y='296' font-size='10' fill='rgb(71,85,105)'>More tickets</text>" &
+                            "<rect x='110' y='287' width='10' height='10' rx='2' fill='rgb(22,163,74)'/><text x='125' y='296' font-size='10' fill='rgb(71,85,105)'>Fewer tickets</text>" &
+                            "<text x='636' y='296' text-anchor='end' font-size='10' fill='rgb(148,163,184)'>No category not counted</text>" &
                             "</svg>"
                         )
                     )
@@ -568,12 +570,12 @@ ImpactScreen As screen:
                             EncodeUrl(
                                 "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 652 304' font-family='Segoe UI'>" &
                                 "<text x='16' y='30' font-size='15' font-weight='bold' fill='rgb(30,41,59)'>Recurring problems (last 8 weeks)</text>" &
-                                "<text x='16' y='48' font-size='11' fill='rgb(100,116,139)'>Tickets per week for the 8 busiest categories. A full dark row = a problem that keeps coming back.</text>" &
+                                "<text x='16' y='48' font-size='11' fill='rgb(100,116,139)'>Tickets per week, 8 busiest categories</text>" &
                                 Concat(
                                     Sequence(8),
                                     "<text x='" & (204 + (Value - 1) * 45 + 21) & "' y='68' text-anchor='middle' font-size='9.5' fill='" & If(Value = 8, "rgb(37,99,235)' font-weight='bold", "rgb(100,116,139)") & "'>" & If(Value = 8, "This wk", Text(DateAdd(W0, -7 * (8 - Value), TimeUnit.Days), "mm/dd")) & "</text>"
                                 ) &
-                                "<text x='636' y='68' text-anchor='end' font-size='9.5' fill='rgb(100,116,139)'>weeks hit</text>" &
+                                "<text x='636' y='68' text-anchor='end' font-size='9.5' fill='rgb(148,163,184)'>weeks hit</text>" &
                                 If(
                                     CountRows(Rows) = 0,
                                     "<text x='326' y='170' text-anchor='middle' font-size='12' fill='rgb(100,116,139)'>" & If(IsBlank(varTicketsAt), "Loading...", "No categorised tickets in the last 8 weeks") & "</text>",
@@ -605,7 +607,11 @@ ImpactScreen As screen:
                                         )
                                     )
                                 ) &
-                                "<text x='16' y='296' font-size='10' fill='rgb(100,116,139)'>Darker = more tickets that week. Red badge = tickets in 6 or more of the 8 weeks: a good kaizen candidate.</text>" &
+                                "<text x='16' y='296' font-size='10' fill='rgb(71,85,105)'>Fewer</text>" &
+                                "<rect x='50' y='287' width='14' height='10' rx='2' fill='rgb(13,148,136)' fill-opacity='0.2'/><rect x='66' y='287' width='14' height='10' rx='2' fill='rgb(13,148,136)' fill-opacity='0.5'/><rect x='82' y='287' width='14' height='10' rx='2' fill='rgb(13,148,136)' fill-opacity='0.8'/><rect x='98' y='287' width='14' height='10' rx='2' fill='rgb(13,148,136)'/>" &
+                                "<text x='118' y='296' font-size='10' fill='rgb(71,85,105)'>More tickets</text>" &
+                                "<rect x='470' y='286' width='34' height='13' rx='6.5' fill='rgb(254,226,226)'/><text x='487' y='296' text-anchor='middle' font-size='9' font-weight='bold' fill='rgb(185,28,28)'>6/8</text>" &
+                                "<text x='510' y='296' font-size='10' fill='rgb(71,85,105)'>= recurring, kaizen candidate</text>" &
                                 "</svg>"
                             )
                         )

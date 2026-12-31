@@ -995,7 +995,7 @@ TicketsScreen As screen:
             PressedFill: =RGBA(239, 246, 255, 1)
             Radius: =12
             Tooltip: ="Open ticket " & ThisItem.ID & " - click for details"
-            Width: =Parent.TemplateWidth - 11
+            Width: =Parent.TemplateWidth - 22
             X: =3
             Y: =5
             ZIndex: =1
@@ -1089,7 +1089,7 @@ TicketsScreen As screen:
             PressedFill: =RGBA(239, 246, 255, 1)
             Radius: =12
             Tooltip: ="Open ticket " & ThisItem.ID & " - click for details"
-            Width: =Parent.TemplateWidth - 11
+            Width: =Parent.TemplateWidth - 22
             X: =3
             Y: =5
             ZIndex: =1
@@ -1183,7 +1183,7 @@ TicketsScreen As screen:
             PressedFill: =RGBA(239, 246, 255, 1)
             Radius: =12
             Tooltip: ="Open ticket " & ThisItem.ID & " - click for details"
-            Width: =Parent.TemplateWidth - 11
+            Width: =Parent.TemplateWidth - 22
             X: =3
             Y: =5
             ZIndex: =1
@@ -1277,7 +1277,7 @@ TicketsScreen As screen:
             PressedFill: =RGBA(239, 246, 255, 1)
             Radius: =12
             Tooltip: ="Open ticket " & ThisItem.ID & " - click for details"
-            Width: =Parent.TemplateWidth - 11
+            Width: =Parent.TemplateWidth - 22
             X: =3
             Y: =5
             ZIndex: =1
