@@ -350,8 +350,7 @@ CategoryHeatScreen As screen:
         BorderColor: =RGBA(203, 213, 225, 1)
         BorderThickness: =1
         Color: =RGBA(15, 23, 42, 1)
-        Default: |-
-            ={Value: varChCat}
+        Default: =LookUp(colChCats, Value = varChCat)
         Fill: =RGBA(255, 255, 255, 1)
         Height: =36
         ItemDisplayText: =ThisItem.Value & "  (" & ThisItem.N & ")"
