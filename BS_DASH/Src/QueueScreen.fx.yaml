@@ -72,7 +72,7 @@ QueueScreen As screen:
         ZIndex: =5
 
     quSub As label:
-        Tooltip: ="Refreshes automatically every 10 minutes"
+        Tooltip: ="Refreshes automatically every 30 minutes"
         Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
         Height: =18
@@ -328,7 +328,7 @@ QueueScreen As screen:
         Height: =10
         OnTimerEnd: |-
             =Set(varClock, Now());
-            If(!IsBlank(varOpenAt) && DateDiff(varOpenAt, Now(), TimeUnit.Minutes) >= 10 && IsBlank(varQTicket), Select(quBtnRefresh))
+            If(!IsBlank(varOpenAt) && DateDiff(varOpenAt, Now(), TimeUnit.Minutes) >= 30 && IsBlank(varQTicket), Select(quBtnRefresh))
         Repeat: =true
         Visible: =false
         Width: =10

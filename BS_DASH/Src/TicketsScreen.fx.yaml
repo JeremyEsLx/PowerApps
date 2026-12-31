@@ -8,6 +8,8 @@ TicketsScreen As screen:
         If(IsBlank(varTkSort), Set(varTkSort, "new"));
         If(IsBlank(varTkBoard), Set(varTkBoard, false));
         If(IsBlank(varTkBPg), Set(varTkBPg, 1));
+        If(IsBlank(varTkGroup), Set(varTkGroup, "status"));
+        If(IsBlank(varTkCatOff), Set(varTkCatOff, 0));
         Set(varTkDd, 0);
         Set(varTkQuick, !IsEmpty(colOpenAll) && !IsEmpty(colTicketsAll) && !IsEmpty(colTeam));
         Set(varTkViewOnly, false);
@@ -83,7 +85,7 @@ TicketsScreen As screen:
         ZIndex: =5
 
     tkSub As label:
-        Tooltip: ="Refreshes automatically every 10 minutes"
+        Tooltip: ="Refreshes automatically every 30 minutes"
         Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
         Height: =18
@@ -320,6 +322,8 @@ TicketsScreen As screen:
             Set(varTkPage, 1);
             Set(varTkBPg, 1);
             Set(varTkBMax, Max(1, RoundUp(Max(ForAll(["New", "In progress", "Pending business", "Enhancement", "Done"], CountRows(Filter(colTkView, Stg = Value))), Value) / 4, 0)));
+            ClearCollect(colTkCats, SortByColumns(ForAll(GroupBy(AddColumns(Filter(colTkView, Stg <> "Done"), Cg, Coalesce('Support Category'.Value, "No category")), Cg, G) As cg, {K: cg.Cg, N: CountRows(cg.G)}), "N", SortOrder.Descending));
+            Set(varTkCatOff, Max(0, Min(Coalesce(varTkCatOff, 0), CountRows(colTkCats) - 4)));
             Set(varTkBusy, false)
         Text: ="Refresh"
         Icon: ="ArrowClockwise"
@@ -790,9 +794,9 @@ TicketsScreen As screen:
         Font: =App.Theme.Font
         Height: =36
         Size: =9
-        Text: =If(varTkBoard, "Board view - one column per stage, scroll inside a column to see every ticket. Click a card to see its details. Refreshes by itself every 10 minutes.", "Click a ticket to see all its details and comments. Stages list every open ticket (any age). Search also finds resolved tickets from the last " & Coalesce(varRangeDays, gblDays) & " days, and any ticket by its number.")
-        Width: =970
-        X: =372
+        Text: =If(varTkBoard, If(varTkGroup = "cat", "One column per support category, busiest first. Use the arrows to move through them. Click a card for details.", "One column per stage. Scroll inside a column to see every ticket. Click a card for details.") & " Refreshes by itself every 30 minutes.", "Click a ticket to see all its details and comments. Stages list every open ticket (any age). Search also finds resolved tickets from the last " & Coalesce(varRangeDays, gblDays) & " days, and any ticket by its number.")
+        Width: =If(varTkBoard, 842, 970)
+        X: =If(varTkBoard, 500, 372)
         Y: =702
         ZIndex: =51
 
@@ -802,68 +806,51 @@ TicketsScreen As screen:
             ="data:image/svg+xml;utf8," &
             EncodeUrl(
                 "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1318 448'><g font-family='Segoe UI'>" &
-                With(
-                    {L: CountRows(Filter(colTkView, Stg = "New"))},
-                    "<rect x='0.5' y='0.5' width='317' height='447' rx='14' fill='rgb(248,250,252)' stroke='rgb(226,232,240)'/>" &
-                    "<circle cx='18' cy='22' r='5' fill='rgb(37,99,235)'/>" &
-                    "<text x='30' y='27' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>New</text>" &
-                    "<rect x='268' y='12' width='38' height='20' rx='10' fill='rgb(37,99,235)' fill-opacity='0.14'/>" &
-                    "<text x='287' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(37,99,235)'>" & L & "</text>" &
-                    "<rect x='12' y='38' width='294' height='3' rx='1.5' fill='rgb(37,99,235)' fill-opacity='0.55'/>" &
+                Concat(
                     If(
-                        L = 0,
-                        "<circle cx='159.0' cy='130' r='22' fill='white' stroke='rgb(226,232,240)'/>" &
-                        "<path d='M149.0 130 l7 7 l13 -14' fill='none' stroke='rgb(37,99,235)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>" &
-                        "<text x='159.0' y='176' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", "Nothing here") & "</text>",
-                        ""
-                    )
-                ) &
-                With(
-                    {L: CountRows(Filter(colTkView, Stg = "In progress"))},
-                    "<rect x='333.5' y='0.5' width='317' height='447' rx='14' fill='rgb(248,250,252)' stroke='rgb(226,232,240)'/>" &
-                    "<circle cx='351' cy='22' r='5' fill='rgb(124,58,237)'/>" &
-                    "<text x='363' y='27' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>In progress</text>" &
-                    "<rect x='601' y='12' width='38' height='20' rx='10' fill='rgb(124,58,237)' fill-opacity='0.14'/>" &
-                    "<text x='620' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(124,58,237)'>" & L & "</text>" &
-                    "<rect x='345' y='38' width='294' height='3' rx='1.5' fill='rgb(124,58,237)' fill-opacity='0.55'/>" &
-                    If(
-                        L = 0,
-                        "<circle cx='492.0' cy='130' r='22' fill='white' stroke='rgb(226,232,240)'/>" &
-                        "<path d='M482.0 130 l7 7 l13 -14' fill='none' stroke='rgb(124,58,237)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>" &
-                        "<text x='492.0' y='176' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", "Nothing here") & "</text>",
-                        ""
-                    )
-                ) &
-                With(
-                    {L: CountRows(Filter(colTkView, Stg = "Pending business"))},
-                    "<rect x='666.5' y='0.5' width='317' height='447' rx='14' fill='rgb(248,250,252)' stroke='rgb(226,232,240)'/>" &
-                    "<circle cx='684' cy='22' r='5' fill='rgb(217,119,6)'/>" &
-                    "<text x='696' y='27' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>Pending business</text>" &
-                    "<rect x='934' y='12' width='38' height='20' rx='10' fill='rgb(217,119,6)' fill-opacity='0.14'/>" &
-                    "<text x='953' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(217,119,6)'>" & L & "</text>" &
-                    "<rect x='678' y='38' width='294' height='3' rx='1.5' fill='rgb(217,119,6)' fill-opacity='0.55'/>" &
-                    If(
-                        L = 0,
-                        "<circle cx='825.0' cy='130' r='22' fill='white' stroke='rgb(226,232,240)'/>" &
-                        "<path d='M815.0 130 l7 7 l13 -14' fill='none' stroke='rgb(217,119,6)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>" &
-                        "<text x='825.0' y='176' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", "Nothing here") & "</text>",
-                        ""
-                    )
-                ) &
-                With(
-                    {L: CountRows(Filter(colTkView, Stg = "Enhancement"))},
-                    "<rect x='1000.5' y='0.5' width='317' height='447' rx='14' fill='rgb(248,250,252)' stroke='rgb(226,232,240)'/>" &
-                    "<circle cx='1018' cy='22' r='5' fill='rgb(13,148,136)'/>" &
-                    "<text x='1030' y='27' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>Enhancement</text>" &
-                    "<rect x='1268' y='12' width='38' height='20' rx='10' fill='rgb(13,148,136)' fill-opacity='0.14'/>" &
-                    "<text x='1287' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(13,148,136)'>" & L & "</text>" &
-                    "<rect x='1012' y='38' width='294' height='3' rx='1.5' fill='rgb(13,148,136)' fill-opacity='0.55'/>" &
-                    If(
-                        L = 0,
-                        "<circle cx='1159.0' cy='130' r='22' fill='white' stroke='rgb(226,232,240)'/>" &
-                        "<path d='M1149.0 130 l7 7 l13 -14' fill='none' stroke='rgb(13,148,136)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>" &
-                        "<text x='1159.0' y='176' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", "Nothing here") & "</text>",
-                        ""
+                        varTkGroup = "cat",
+                        ForAll(
+                            Sequence(4) As q,
+                            With(
+                                {has: CountRows(colTkCats) >= varTkCatOff + q.Value},
+                                With(
+                                    {k: If(has, Index(colTkCats, varTkCatOff + q.Value).K, "")},
+                                    {
+                                        I: q.Value,
+                                        E: has,
+                                        T: With({e: Substitute(Substitute(Substitute(k, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")}, If(Len(k) > 30, Left(e, 29) & "…", e)),
+                                        N: If(has, Index(colTkCats, varTkCatOff + q.Value).N, 0),
+                                        C: If(!has, "203,213,225", k = "No category", "100,116,139", Index(["37,99,235", "124,58,237", "217,119,6", "13,148,136", "219,39,119", "8,145,178"], Mod(varTkCatOff + q.Value - 1, 6) + 1).Value)
+                                    }
+                                )
+                            )
+                        ),
+                        Table(
+                            {I: 1, E: true, T: "New", N: CountRows(Filter(colTkView, Stg = "New")), C: "37,99,235"},
+                            {I: 2, E: true, T: "In progress", N: CountRows(Filter(colTkView, Stg = "In progress")), C: "124,58,237"},
+                            {I: 3, E: true, T: "Pending business", N: CountRows(Filter(colTkView, Stg = "Pending business")), C: "217,119,6"},
+                            {I: 4, E: true, T: "Enhancement", N: CountRows(Filter(colTkView, Stg = "Enhancement")), C: "13,148,136"}
+                        )
+                    ),
+                    With(
+                        {x0: Switch(I, 1, 0, 2, 333, 3, 666, 1000)},
+                        "<rect x='" & (x0 + 0.5) & "' y='0.5' width='317' height='447' rx='14' fill='rgb(248,250,252)' stroke='rgb(226,232,240)'" & If(E, "", " stroke-dasharray='6 5'") & "/>" &
+                        If(
+                            E,
+                            "<circle cx='" & (x0 + 18) & "' cy='22' r='5' fill='rgb(" & C & ")'/>" &
+                            "<text x='" & (x0 + 30) & "' y='27' font-size='13' font-weight='bold' fill='rgb(15,23,42)'>" & T & "</text>" &
+                            "<rect x='" & (x0 + 268) & "' y='12' width='38' height='20' rx='10' fill='rgb(" & C & ")' fill-opacity='0.14'/>" &
+                            "<text x='" & (x0 + 287) & "' y='26' text-anchor='middle' font-size='11' font-weight='bold' fill='rgb(" & C & ")'>" & N & "</text>" &
+                            "<rect x='" & (x0 + 12) & "' y='38' width='294' height='3' rx='1.5' fill='rgb(" & C & ")' fill-opacity='0.55'/>" &
+                            If(
+                                N = 0,
+                                "<circle cx='" & (x0 + 159) & "' cy='130' r='22' fill='white' stroke='rgb(226,232,240)'/>" &
+                                "<path d='M" & (x0 + 149) & " 130 l7 7 l13 -14' fill='none' stroke='rgb(" & C & ")' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>" &
+                                "<text x='" & (x0 + 159) & "' y='176' text-anchor='middle' font-size='11' fill='rgb(100,116,139)'>" & If(IsBlank(varOpenAt), "Loading...", "Nothing here") & "</text>",
+                                ""
+                            ),
+                            "<text x='" & (x0 + 159) & "' y='176' text-anchor='middle' font-size='11' fill='rgb(148,163,184)'>No more categories</text>"
+                        )
                     )
                 ) &
                 "</g></svg>"
@@ -912,7 +899,16 @@ TicketsScreen As screen:
         DelayItemLoading: =false
         Fill: =RGBA(0, 0, 0, 0)
         Height: =398
-        Items: =Filter(colTkView, Stg = "New")
+        Items: |-
+            =If(
+                varTkGroup = "cat",
+                If(
+                    CountRows(colTkCats) >= varTkCatOff + 1,
+                    Filter(colTkView, Stg <> "Done" && Coalesce('Support Category'.Value, "No category") = Index(colTkCats, varTkCatOff + 1).K),
+                    Filter(colTkView, false)
+                ),
+                Filter(colTkView, Stg = "New")
+            )
         Layout: =Layout.Vertical
         LoadingSpinner: =LoadingSpinner.None
         ShowNavigation: =false
@@ -1006,7 +1002,16 @@ TicketsScreen As screen:
         DelayItemLoading: =false
         Fill: =RGBA(0, 0, 0, 0)
         Height: =398
-        Items: =Filter(colTkView, Stg = "In progress")
+        Items: |-
+            =If(
+                varTkGroup = "cat",
+                If(
+                    CountRows(colTkCats) >= varTkCatOff + 2,
+                    Filter(colTkView, Stg <> "Done" && Coalesce('Support Category'.Value, "No category") = Index(colTkCats, varTkCatOff + 2).K),
+                    Filter(colTkView, false)
+                ),
+                Filter(colTkView, Stg = "In progress")
+            )
         Layout: =Layout.Vertical
         LoadingSpinner: =LoadingSpinner.None
         ShowNavigation: =false
@@ -1100,7 +1105,16 @@ TicketsScreen As screen:
         DelayItemLoading: =false
         Fill: =RGBA(0, 0, 0, 0)
         Height: =398
-        Items: =Filter(colTkView, Stg = "Pending business")
+        Items: |-
+            =If(
+                varTkGroup = "cat",
+                If(
+                    CountRows(colTkCats) >= varTkCatOff + 3,
+                    Filter(colTkView, Stg <> "Done" && Coalesce('Support Category'.Value, "No category") = Index(colTkCats, varTkCatOff + 3).K),
+                    Filter(colTkView, false)
+                ),
+                Filter(colTkView, Stg = "Pending business")
+            )
         Layout: =Layout.Vertical
         LoadingSpinner: =LoadingSpinner.None
         ShowNavigation: =false
@@ -1194,7 +1208,16 @@ TicketsScreen As screen:
         DelayItemLoading: =false
         Fill: =RGBA(0, 0, 0, 0)
         Height: =398
-        Items: =Filter(colTkView, Stg = "Enhancement")
+        Items: |-
+            =If(
+                varTkGroup = "cat",
+                If(
+                    CountRows(colTkCats) >= varTkCatOff + 4,
+                    Filter(colTkView, Stg <> "Done" && Coalesce('Support Category'.Value, "No category") = Index(colTkCats, varTkCatOff + 4).K),
+                    Filter(colTkView, false)
+                ),
+                Filter(colTkView, Stg = "Enhancement")
+            )
         Layout: =Layout.Vertical
         LoadingSpinner: =LoadingSpinner.None
         ShowNavigation: =false
@@ -1283,13 +1306,84 @@ TicketsScreen As screen:
             ZIndex: =1
 
 
+    tkGrpTrack As image:
+        Height: =40
+        Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 228 40'><rect x='0.5' y='0.5' width='227' height='39' rx='19.5' fill='rgb(241,245,249)' stroke='rgb(226,232,240)'/></svg>")
+        Visible: =varTkBoard
+        Width: =228
+        X: =24
+        Y: =698
+        ZIndex: =83
+    tkGrpStage As modernButton:
+        Appearance: =If(varTkGroup <> "cat", ButtonAppearance.Primary, ButtonAppearance.Secondary)
+        Height: =32
+        OnSelect: =Set(varTkGroup, "status")
+        Radius: =16
+        Text: ="By stage"
+        Visible: =varTkBoard
+        Width: =106
+        X: =28
+        Y: =702
+        ZIndex: =84
+    tkGrpCat As modernButton:
+        Appearance: =If(varTkGroup = "cat", ButtonAppearance.Primary, ButtonAppearance.Secondary)
+        Height: =32
+        OnSelect: =Set(varTkGroup, "cat")
+        Radius: =16
+        Text: ="By category"
+        Visible: =varTkBoard
+        Width: =110
+        X: =138
+        Y: =702
+        ZIndex: =85
+    tkCatPrev As modernButton:
+        Appearance: =ButtonAppearance.Secondary
+        DisplayMode: =If(varTkCatOff > 0, DisplayMode.Edit, DisplayMode.Disabled)
+        Height: =32
+        Icon: ="ChevronLeft"
+        OnSelect: =Set(varTkCatOff, Max(0, varTkCatOff - 1))
+        Radius: =16
+        Text: =""
+        Tooltip: ="Previous category"
+        Visible: =varTkBoard && varTkGroup = "cat"
+        Width: =36
+        X: =266
+        Y: =702
+        ZIndex: =86
+    tkCatPos As label:
+        Align: =Align.Center
+        Color: =RGBA(51, 65, 85, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        Size: =10
+        Text: =If(IsEmpty(colTkCats), "No categories", (varTkCatOff + 1) & "-" & Min(varTkCatOff + 4, CountRows(colTkCats)) & " of " & CountRows(colTkCats) & " categories")
+        Visible: =varTkBoard && varTkGroup = "cat"
+        Width: =150
+        X: =304
+        Y: =702
+        ZIndex: =87
+    tkCatNext As modernButton:
+        Appearance: =ButtonAppearance.Secondary
+        DisplayMode: =If(varTkCatOff + 4 < CountRows(colTkCats), DisplayMode.Edit, DisplayMode.Disabled)
+        Height: =32
+        Icon: ="ChevronRight"
+        OnSelect: =Set(varTkCatOff, Min(Max(0, CountRows(colTkCats) - 4), varTkCatOff + 1))
+        Radius: =16
+        Text: =""
+        Tooltip: ="Next category"
+        Visible: =varTkBoard && varTkGroup = "cat"
+        Width: =36
+        X: =456
+        Y: =702
+        ZIndex: =88
     tkClock As timer:
         AutoStart: =true
         Duration: =30000
         Height: =10
         OnTimerEnd: |-
             =Set(varClock, Now());
-            If(!IsBlank(varOpenAt) && DateDiff(varOpenAt, Now(), TimeUnit.Minutes) >= 10 && IsBlank(varTkSel), Select(tkBtnRefresh))
+            If(!IsBlank(varOpenAt) && DateDiff(varOpenAt, Now(), TimeUnit.Minutes) >= 30 && IsBlank(varTkSel), Select(tkBtnRefresh))
         Repeat: =true
         Visible: =false
         Width: =10

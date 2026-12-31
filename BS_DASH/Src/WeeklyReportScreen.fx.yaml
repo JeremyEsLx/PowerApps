@@ -35,7 +35,7 @@ WeeklyReportScreen As screen:
         Font: =App.Theme.Font
         Height: =20
         Size: =9
-        Text: ="Screen 6/8  |  " & If(IsBlank(varYearAt), "Loading...", "Updated " & Text(varYearAt, "hh:mm AM/PM"))
+        Text: ="Screen 6/9  |  " & If(IsBlank(varYearAt), "Loading...", "Updated " & Text(varYearAt, "hh:mm AM/PM"))
         Tooltip: ="Weekly report - pick the week with the arrows"
         Width: =210
         X: =66
@@ -158,7 +158,7 @@ WeeklyReportScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Overview"
-        Width: =86
+        Width: =78
         X: =290
         Y: =16
         ZIndex: =62
@@ -179,7 +179,7 @@ WeeklyReportScreen As screen:
         Width: =118
         X: =163
         Y: =11
-        ZIndex: =92
+        ZIndex: =93
 
     wrTab2 As label:
         Align: =Align.Center
@@ -195,8 +195,8 @@ WeeklyReportScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Workload"
-        Width: =86
-        X: =380
+        Width: =78
+        X: =370
         Y: =16
         ZIndex: =63
 
@@ -214,8 +214,8 @@ WeeklyReportScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Trends"
-        Width: =86
-        X: =470
+        Width: =78
+        X: =450
         Y: =16
         ZIndex: =64
 
@@ -233,8 +233,8 @@ WeeklyReportScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Impact"
-        Width: =86
-        X: =560
+        Width: =78
+        X: =530
         Y: =16
         ZIndex: =65
 
@@ -252,8 +252,8 @@ WeeklyReportScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Category"
-        Width: =86
-        X: =650
+        Width: =78
+        X: =610
         Y: =16
         ZIndex: =66
 
@@ -268,8 +268,8 @@ WeeklyReportScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Weekly"
-        Width: =86
-        X: =740
+        Width: =78
+        X: =690
         Y: =16
         ZIndex: =67
 
@@ -287,8 +287,8 @@ WeeklyReportScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Monthly"
-        Width: =86
-        X: =830
+        Width: =78
+        X: =770
         Y: =16
         ZIndex: =68
 
@@ -306,10 +306,29 @@ WeeklyReportScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Waiting"
-        Width: =86
-        X: =920
+        Width: =78
+        X: =850
         Y: =16
         ZIndex: =69
+
+    wrTab9 As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(CategoryHeatScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =10
+        Text: ="Hours"
+        Width: =78
+        X: =930
+        Y: =16
+        ZIndex: =70
 
     wrLogo As label:
         Align: =Align.Center
@@ -333,9 +352,9 @@ WeeklyReportScreen As screen:
         Height: =3
         Text: =""
         Width: =56
-        X: =755
+        X: =701
         Y: =61
-        ZIndex: =70
+        ZIndex: =71
 
     wrLoading As label:
         Align: =Align.Center
@@ -350,7 +369,7 @@ WeeklyReportScreen As screen:
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =71
+        ZIndex: =72
 
     wrNavSwitch As image:
         Height: =30
@@ -740,7 +759,7 @@ WeeklyReportScreen As screen:
         Width: =640
         X: =701
         Y: =251
-        ZIndex: =100
+        ZIndex: =101
 
     wrProjInput As modernTextInput:
         AccessibleLabel: ="Projects"
@@ -759,7 +778,7 @@ WeeklyReportScreen As screen:
         Width: =626
         X: =708
         Y: =256
-        ZIndex: =101
+        ZIndex: =102
 
     wrProjHint As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -772,7 +791,7 @@ WeeklyReportScreen As screen:
         Width: =440
         X: =708
         Y: =352
-        ZIndex: =102
+        ZIndex: =103
 
     wrProjDone As modernButton:
         Appearance: =ButtonAppearance.Primary
@@ -785,7 +804,7 @@ WeeklyReportScreen As screen:
         Width: =80
         X: =1172
         Y: =352
-        ZIndex: =103
+        ZIndex: =104
 
     wrProjCancel As modernButton:
         Appearance: =ButtonAppearance.Secondary
@@ -797,7 +816,7 @@ WeeklyReportScreen As screen:
         Width: =80
         X: =1258
         Y: =352
-        ZIndex: =104
+        ZIndex: =105
 
     wrSpikeView As htmlViewer:
         Height: =134
@@ -848,7 +867,7 @@ WeeklyReportScreen As screen:
         Width: =640
         X: =701
         Y: =435
-        ZIndex: =105
+        ZIndex: =106
 
     wrSpikeInput As modernTextInput:
         AccessibleLabel: ="Attention points"
@@ -867,7 +886,7 @@ WeeklyReportScreen As screen:
         Width: =626
         X: =708
         Y: =440
-        ZIndex: =106
+        ZIndex: =107
 
     wrSpikeHint As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -880,7 +899,7 @@ WeeklyReportScreen As screen:
         Width: =440
         X: =708
         Y: =536
-        ZIndex: =107
+        ZIndex: =108
 
     wrSpikeDone As modernButton:
         Appearance: =ButtonAppearance.Primary
@@ -893,7 +912,7 @@ WeeklyReportScreen As screen:
         Width: =80
         X: =1172
         Y: =536
-        ZIndex: =108
+        ZIndex: =109
 
     wrSpikeCancel As modernButton:
         Appearance: =ButtonAppearance.Secondary
@@ -905,7 +924,7 @@ WeeklyReportScreen As screen:
         Width: =80
         X: =1258
         Y: =536
-        ZIndex: =109
+        ZIndex: =110
 
     wrKaizenView As htmlViewer:
         Height: =132
@@ -956,7 +975,7 @@ WeeklyReportScreen As screen:
         Width: =640
         X: =701
         Y: =619
-        ZIndex: =110
+        ZIndex: =111
 
     wrKaizenInput As modernTextInput:
         AccessibleLabel: ="Kaizens"
@@ -975,7 +994,7 @@ WeeklyReportScreen As screen:
         Width: =626
         X: =708
         Y: =624
-        ZIndex: =111
+        ZIndex: =112
 
     wrKaizenHint As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -988,7 +1007,7 @@ WeeklyReportScreen As screen:
         Width: =440
         X: =708
         Y: =718
-        ZIndex: =112
+        ZIndex: =113
 
     wrKaizenDone As modernButton:
         Appearance: =ButtonAppearance.Primary
@@ -1001,7 +1020,7 @@ WeeklyReportScreen As screen:
         Width: =80
         X: =1172
         Y: =718
-        ZIndex: =113
+        ZIndex: =114
 
     wrKaizenCancel As modernButton:
         Appearance: =ButtonAppearance.Secondary
@@ -1013,7 +1032,7 @@ WeeklyReportScreen As screen:
         Width: =80
         X: =1258
         Y: =718
-        ZIndex: =114
+        ZIndex: =115
 
     wrProjHit As label:
         BorderThickness: =0
@@ -1030,7 +1049,7 @@ WeeklyReportScreen As screen:
         Width: =640
         X: =701
         Y: =251
-        ZIndex: =115
+        ZIndex: =116
 
     wrSpikeHit As label:
         BorderThickness: =0
@@ -1047,7 +1066,7 @@ WeeklyReportScreen As screen:
         Width: =640
         X: =701
         Y: =435
-        ZIndex: =116
+        ZIndex: =117
 
     wrKaizenHit As label:
         BorderThickness: =0
@@ -1064,5 +1083,17 @@ WeeklyReportScreen As screen:
         Width: =640
         X: =701
         Y: =619
-        ZIndex: =117
+        ZIndex: =118
+
+    wrAutoRefresh As timer:
+        AutoStart: =true
+        Duration: =60000
+        Height: =10
+        OnTimerEnd: =If(!IsBlank(varYearAt) && DateDiff(varYearAt, Now(), TimeUnit.Minutes) >= 30, Select(wrBtnRefresh))
+        Repeat: =true
+        Visible: =false
+        Width: =10
+        X: =0
+        Y: =0
+        ZIndex: =119
 

@@ -33,7 +33,7 @@ WeeklyTrendsScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Overview"
-        Width: =86
+        Width: =78
         X: =290
         Y: =16
         ZIndex: =63
@@ -54,7 +54,7 @@ WeeklyTrendsScreen As screen:
         Width: =118
         X: =163
         Y: =11
-        ZIndex: =93
+        ZIndex: =94
 
     wtBtnFilters As label:
         Align: =Align.Center
@@ -72,7 +72,7 @@ WeeklyTrendsScreen As screen:
         Width: =110
         X: =1120
         Y: =14
-        ZIndex: =92
+        ZIndex: =93
 
     wtTab2 As label:
         Align: =Align.Center
@@ -88,8 +88,8 @@ WeeklyTrendsScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Workload"
-        Width: =86
-        X: =380
+        Width: =78
+        X: =370
         Y: =16
         ZIndex: =64
 
@@ -104,8 +104,8 @@ WeeklyTrendsScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Trends"
-        Width: =86
-        X: =470
+        Width: =78
+        X: =450
         Y: =16
         ZIndex: =65
 
@@ -123,8 +123,8 @@ WeeklyTrendsScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Impact"
-        Width: =86
-        X: =560
+        Width: =78
+        X: =530
         Y: =16
         ZIndex: =66
 
@@ -142,8 +142,8 @@ WeeklyTrendsScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Category"
-        Width: =86
-        X: =650
+        Width: =78
+        X: =610
         Y: =16
         ZIndex: =67
 
@@ -161,8 +161,8 @@ WeeklyTrendsScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Weekly"
-        Width: =86
-        X: =740
+        Width: =78
+        X: =690
         Y: =16
         ZIndex: =68
 
@@ -180,8 +180,8 @@ WeeklyTrendsScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Monthly"
-        Width: =86
-        X: =830
+        Width: =78
+        X: =770
         Y: =16
         ZIndex: =69
 
@@ -199,10 +199,29 @@ WeeklyTrendsScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Waiting"
-        Width: =86
-        X: =920
+        Width: =78
+        X: =850
         Y: =16
         ZIndex: =70
+
+    wtTab9 As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(CategoryHeatScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =10
+        Text: ="Hours"
+        Width: =78
+        X: =930
+        Y: =16
+        ZIndex: =71
 
     wtLogo As label:
         Align: =Align.Center
@@ -226,9 +245,9 @@ WeeklyTrendsScreen As screen:
         Height: =3
         Text: =""
         Width: =56
-        X: =485
+        X: =461
         Y: =61
-        ZIndex: =71
+        ZIndex: =72
 
     wtLoading As image:
         Height: =672
@@ -238,7 +257,7 @@ WeeklyTrendsScreen As screen:
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =72
+        ZIndex: =73
 
     wtHeaderBar As label:
         Fill: =RGBA(30, 41, 59, 1)
@@ -365,7 +384,7 @@ WeeklyTrendsScreen As screen:
         Font: =App.Theme.Font
         Height: =20
         Size: =9
-        Text: ="Screen 3/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
+        Text: ="Screen 3/9  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
         Tooltip: ="Last 4 weeks - tickets created vs resolved, and how fast they get closed"
         Width: =210
         X: =66
@@ -941,4 +960,16 @@ WeeklyTrendsScreen As screen:
         X: =24
         Y: =468
         ZIndex: =24
+
+    wtAutoRefresh As timer:
+        AutoStart: =true
+        Duration: =60000
+        Height: =10
+        OnTimerEnd: =If(!IsBlank(varTicketsAt) && DateDiff(varTicketsAt, Now(), TimeUnit.Minutes) >= 30, Select(wtBtnRefresh))
+        Repeat: =true
+        Visible: =false
+        Width: =10
+        X: =0
+        Y: =0
+        ZIndex: =95
 

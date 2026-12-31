@@ -142,6 +142,7 @@
     "WeeklyReportScreen",
     "MonthlySummaryScreen",
     "WaitingOnScreen",
+    "CategoryHeatScreen",
     "FiltersScreen",
     "TicketsScreen",
     "TeamScreen",

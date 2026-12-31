@@ -53,7 +53,7 @@ ImpactScreen As screen:
         Font: =App.Theme.Font
         Height: =18
         Size: =9
-        Text: ="Screen 4/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
+        Text: ="Screen 4/9  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
         Tooltip: ="Urgent tickets, categories and repeat offenders"
         Width: =210
         X: =70
@@ -109,7 +109,7 @@ ImpactScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Overview"
-        Width: =86
+        Width: =78
         X: =290
         Y: =16
         ZIndex: =63
@@ -130,7 +130,7 @@ ImpactScreen As screen:
         Width: =118
         X: =163
         Y: =11
-        ZIndex: =93
+        ZIndex: =94
 
     imBtnFilters As label:
         Align: =Align.Center
@@ -148,7 +148,7 @@ ImpactScreen As screen:
         Width: =110
         X: =1120
         Y: =14
-        ZIndex: =92
+        ZIndex: =93
 
     imTab2 As label:
         Align: =Align.Center
@@ -164,8 +164,8 @@ ImpactScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Workload"
-        Width: =86
-        X: =380
+        Width: =78
+        X: =370
         Y: =16
         ZIndex: =64
 
@@ -183,8 +183,8 @@ ImpactScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Trends"
-        Width: =86
-        X: =470
+        Width: =78
+        X: =450
         Y: =16
         ZIndex: =65
 
@@ -199,8 +199,8 @@ ImpactScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Impact"
-        Width: =86
-        X: =560
+        Width: =78
+        X: =530
         Y: =16
         ZIndex: =66
 
@@ -218,8 +218,8 @@ ImpactScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Category"
-        Width: =86
-        X: =650
+        Width: =78
+        X: =610
         Y: =16
         ZIndex: =67
 
@@ -237,8 +237,8 @@ ImpactScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Weekly"
-        Width: =86
-        X: =740
+        Width: =78
+        X: =690
         Y: =16
         ZIndex: =68
 
@@ -256,8 +256,8 @@ ImpactScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Monthly"
-        Width: =86
-        X: =830
+        Width: =78
+        X: =770
         Y: =16
         ZIndex: =69
 
@@ -275,10 +275,29 @@ ImpactScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Waiting"
-        Width: =86
-        X: =920
+        Width: =78
+        X: =850
         Y: =16
         ZIndex: =70
+
+    imTab9 As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(CategoryHeatScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =10
+        Text: ="Hours"
+        Width: =78
+        X: =930
+        Y: =16
+        ZIndex: =71
 
     imLogo As label:
         Align: =Align.Center
@@ -302,9 +321,9 @@ ImpactScreen As screen:
         Height: =3
         Text: =""
         Width: =56
-        X: =575
+        X: =541
         Y: =61
-        ZIndex: =71
+        ZIndex: =72
 
     imLoading As image:
         Height: =672
@@ -314,7 +333,7 @@ ImpactScreen As screen:
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =72
+        ZIndex: =73
 
     imCardsBg As image:
         Height: =698
@@ -621,5 +640,17 @@ ImpactScreen As screen:
         Width: =652
         X: =688
         Y: =448
-        ZIndex: =94
+        ZIndex: =95
+
+    imAutoRefresh As timer:
+        AutoStart: =true
+        Duration: =60000
+        Height: =10
+        OnTimerEnd: =If(!IsBlank(varTicketsAt) && DateDiff(varTicketsAt, Now(), TimeUnit.Minutes) >= 30, Select(imBtnRefresh))
+        Repeat: =true
+        Visible: =false
+        Width: =10
+        X: =0
+        Y: =0
+        ZIndex: =96
 

@@ -42,7 +42,7 @@ WaitingOnScreen As screen:
         Font: =App.Theme.Font
         Height: =18
         Size: =9
-        Text: ="Screen 8/8  |  " & If(IsBlank(varOpenAt), "Loading...", "Updated " & Text(varOpenAt, "hh:mm AM/PM"))
+        Text: ="Screen 8/9  |  " & If(IsBlank(varOpenAt), "Loading...", "Updated " & Text(varOpenAt, "hh:mm AM/PM"))
         Tooltip: ="All open tickets, any age  |  " & CountRows(colOpenTickets) & " open"
         Width: =210
         X: =70
@@ -83,11 +83,29 @@ WaitingOnScreen As screen:
                         "Additional Info Needed", "Requester",
                         "Enhancement"
                     ),
-                    Days, DateDiff(Created, Today(), TimeUnit.Days)
+                    Days, DateDiff(Created, Today(), TimeUnit.Days),
+                    CatG, Coalesce('Support Category'.Value, "No category")
                 )
             );
             Clear(colOpenRaw);
             ClearCollect(colOpenAll, colOpenTickets); RemoveIf(colOpenTickets, (!IsBlank(varFPerson) && Coalesce('Assigned to'.DisplayName, "Unassigned") <> varFPerson) || (!IsBlank(varFArea) && Coalesce(Area.Value, "No area") <> varFArea) || (!IsBlank(varFCat) && Coalesce('Support Category'.Value, "No category") <> varFCat) || (!IsBlank(varFSys) && Coalesce(System.Value, "No system") <> varFSys) || (!IsBlank(varFPri) && Coalesce(Priority.Value, "No priority") <> varFPri)); Set(varOpenAt, Now());
+            ClearCollect(
+                colWoGroups,
+                With(
+                    {T: FirstN(SortByColumns(ForAll(GroupBy(Filter(colOpenTickets, CatG <> "No category"), CatG, G) As g, {K: g.CatG, N: CountRows(g.G)}), "N", SortOrder.Descending), 5)},
+                    ForAll(
+                        Sequence(CountRows(T)) As q,
+                        With(
+                            {k: Index(T, q.Value).K},
+                            With(
+                                {e: Substitute(Substitute(Substitute(k, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")},
+                                {I: q.Value, K: k, D: "Support category", C: "rgb(" & Index(["37,99,235", "13,148,136", "124,58,237", "217,119,6", "220,38,38"], q.Value).Value & ")", Nm: If(Len(k) > 24, Left(e, 23) & "...", e), S: If(Len(k) > 18, Left(e, 17) & "...", e), L: Upper(If(Len(k) > 9, Left(e, 8) & ".", e))}
+                            )
+                        )
+                    )
+                )
+            );
+            Collect(colWoGroups, {I: CountRows(colWoGroups) + 1, K: "No category", D: "Category not filled in", C: "rgb(100,116,139)", Nm: "No category", S: "No category", L: "NO CAT."});
             Notify("Refreshed - " & CountRows(colOpenTickets) & " open tickets loaded", NotificationType.Success)
         Text: ="Refresh"
         Icon: ="ArrowClockwise"
@@ -111,7 +129,7 @@ WaitingOnScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Overview"
-        Width: =86
+        Width: =78
         X: =290
         Y: =16
         ZIndex: =63
@@ -132,7 +150,7 @@ WaitingOnScreen As screen:
         Width: =118
         X: =163
         Y: =11
-        ZIndex: =93
+        ZIndex: =94
 
     woBtnFilters As label:
         Align: =Align.Center
@@ -150,7 +168,7 @@ WaitingOnScreen As screen:
         Width: =110
         X: =1120
         Y: =14
-        ZIndex: =92
+        ZIndex: =93
 
     woTab2 As label:
         Align: =Align.Center
@@ -166,8 +184,8 @@ WaitingOnScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Workload"
-        Width: =86
-        X: =380
+        Width: =78
+        X: =370
         Y: =16
         ZIndex: =64
 
@@ -185,8 +203,8 @@ WaitingOnScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Trends"
-        Width: =86
-        X: =470
+        Width: =78
+        X: =450
         Y: =16
         ZIndex: =65
 
@@ -204,8 +222,8 @@ WaitingOnScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Impact"
-        Width: =86
-        X: =560
+        Width: =78
+        X: =530
         Y: =16
         ZIndex: =66
 
@@ -223,8 +241,8 @@ WaitingOnScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Category"
-        Width: =86
-        X: =650
+        Width: =78
+        X: =610
         Y: =16
         ZIndex: =67
 
@@ -242,8 +260,8 @@ WaitingOnScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Weekly"
-        Width: =86
-        X: =740
+        Width: =78
+        X: =690
         Y: =16
         ZIndex: =68
 
@@ -261,8 +279,8 @@ WaitingOnScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Monthly"
-        Width: =86
-        X: =830
+        Width: =78
+        X: =770
         Y: =16
         ZIndex: =69
 
@@ -277,10 +295,29 @@ WaitingOnScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Waiting"
-        Width: =86
-        X: =920
+        Width: =78
+        X: =850
         Y: =16
         ZIndex: =70
+
+    woTab9 As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(CategoryHeatScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =10
+        Text: ="Hours"
+        Width: =78
+        X: =930
+        Y: =16
+        ZIndex: =71
 
     woLogo As label:
         Align: =Align.Center
@@ -304,9 +341,9 @@ WaitingOnScreen As screen:
         Height: =3
         Text: =""
         Width: =56
-        X: =935
+        X: =861
         Y: =61
-        ZIndex: =71
+        ZIndex: =72
 
     woLoading As image:
         Height: =696
@@ -316,7 +353,7 @@ WaitingOnScreen As screen:
         Width: =1342
         X: =12
         Y: =72
-        ZIndex: =94
+        ZIndex: =95
 
     woGroupCards As image:
         Fill: =RGBA(0, 0, 0, 0)
@@ -324,29 +361,22 @@ WaitingOnScreen As screen:
         Image: |-
             =With(
                 {
-                    Groups: Table(
-                        {K: "IT", D: "Under Review / WIP by IT", C: "rgb(37,99,235)"},
-                        {K: "Business Support", D: "Open / Review / WIP by BS", C: "rgb(13,148,136)"},
-                        {K: "3rd Party", D: "WIP by 3rd Party", C: "rgb(124,58,237)"},
-                        {K: "Ops", D: "WIP by Ops", C: "rgb(217,119,6)"},
-                        {K: "Requester", D: "Info Needed / Validation", C: "rgb(220,38,38)"},
-                        {K: "Enhancement", D: "Enhancement / Requirements", C: "rgb(100,116,139)"}
-                    )
+                    Groups: colWoGroups
                 },
                 "data:image/svg+xml;utf8," &
                 EncodeUrl(
                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1316 130'>" &
                     Concat(
-                        Sequence(6),
+                        Sequence(Min(6, CountRows(colWoGroups))),
                         With(
                             {g: Index(Groups, Value), x: (Value - 1) * 219},
                             With(
-                                {R: Filter(colOpenTickets, Grp = g.K)},
+                                {R: Filter(colOpenTickets, CatG = g.K)},
                                 With(
-                                    {n: CountRows(R), old: First(SortByColumns(Filter(colOpenTickets, Grp = g.K), "Days", SortOrder.Descending))},
+                                    {n: CountRows(R), old: First(SortByColumns(Filter(colOpenTickets, CatG = g.K), "Days", SortOrder.Descending))},
                                     "<rect x='" & (x + 0.5) & "' y='0.5' width='209' height='129' rx='12' fill='rgb(255,255,255)' stroke='rgb(226,232,240)'/>" &
                                     "<rect x='" & x & "' y='0' width='210' height='5' rx='2' fill='" & g.C & "'/>" &
-                                    "<text x='" & (x + 14) & "' y='28' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(30,41,59)'>" & g.K & "</text>" &
+                                    "<text x='" & (x + 14) & "' y='28' font-family='Segoe UI' font-size='13' font-weight='bold' fill='rgb(30,41,59)'>" & g.Nm & "</text>" &
                                     "<text x='" & (x + 14) & "' y='44' font-family='Segoe UI' font-size='10' fill='rgb(100,116,139)'>" & g.D & "</text>" &
                                     "<text x='" & (x + 14) & "' y='98' font-family='Segoe UI' font-size='38' font-weight='bold' fill='" & g.C & "'>" & n & "</text>" &
                                     "<text x='" & (x + 14) & "' y='118' font-family='Segoe UI' font-size='11' fill='rgb(100,116,139)'>open tickets</text>" &
@@ -398,7 +428,7 @@ WaitingOnScreen As screen:
         Image: |-
             =With(
                 {
-                    Groups: Table({K: "IT"}, {K: "Business Support"}, {K: "3rd Party"}, {K: "Ops"}, {K: "Requester"}, {K: "Enhancement"}),
+                    Groups: colWoGroups,
                     Bk: Table(
                         {L: "0-2 days", Lo: 0, Hi: 2, C: "rgb(22,163,74)"},
                         {L: "3-7 days", Lo: 3, Hi: 7, C: "rgb(234,179,8)"},
@@ -407,19 +437,19 @@ WaitingOnScreen As screen:
                     )
                 },
                 With(
-                    {MaxN: Max(1, Max(ForAll(Groups As gg, {N: CountRows(Filter(colOpenTickets, Grp = gg.K))}), N))},
+                    {MaxN: Max(1, Max(ForAll(Groups As gg, {N: CountRows(Filter(colOpenTickets, CatG = gg.K))}), N))},
                     "data:image/svg+xml;utf8," &
                     EncodeUrl(
                         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 526'>" &
                         "<text x='16' y='28' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>How long tickets have been waiting</text>" &
-                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>Open tickets grouped by who they wait on, split by days open</text>" &
+                        "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>Open tickets by support category, split by days open</text>" &
                         Concat(
-                            Sequence(6),
+                            Sequence(Min(6, CountRows(colWoGroups))),
                             With(
                                 {g: Index(Groups, Value), y: 100 + ((Value - 1) * 66)},
                                 With(
-                                    {R: Filter(colOpenTickets, Grp = g.K)},
-                                    "<text x='16' y='" & (y + 4) & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & g.K & "</text>" &
+                                    {R: Filter(colOpenTickets, CatG = g.K)},
+                                    "<text x='16' y='" & (y + 4) & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='rgb(15,23,42)'>" & g.S & "</text>" &
                                     "<rect x='140' y='" & (y - 12) & "' width='360' height='22' rx='4' fill='rgb(241,245,249)'/>" &
                                     Concat(
                                         Sequence(4),
@@ -476,14 +506,7 @@ WaitingOnScreen As screen:
         Image: |-
             =With(
                 {
-                    Gs: Table(
-                        {K: "IT", L: "IT", C: "rgb(37,99,235)"},
-                        {K: "Business Support", L: "BS", C: "rgb(13,148,136)"},
-                        {K: "3rd Party", L: "3RD P.", C: "rgb(124,58,237)"},
-                        {K: "Ops", L: "OPS", C: "rgb(217,119,6)"},
-                        {K: "Requester", L: "REQ.", C: "rgb(220,38,38)"},
-                        {K: "Enhancement", L: "ENH.", C: "rgb(100,116,139)"}
-                    ),
+                    Gs: colWoGroups,
                     People: FirstN(
                         SortByColumns(
                             ForAll(
@@ -506,11 +529,11 @@ WaitingOnScreen As screen:
                 EncodeUrl(
                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 740 526'>" &
                     "<text x='16' y='28' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Who owns the waiting tickets</text>" &
-                    "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>Top 10 people with open tickets, split by who each ticket is waiting on</text>" &
+                    "<text x='16' y='46' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>Top 10 people with open tickets, split by support category</text>" &
                     "<rect x='8' y='56' width='724' height='26' rx='4' fill='rgb(241,245,249)'/>" &
                     "<text x='16' y='73' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>ASSIGNED TO</text>" &
                     Concat(
-                        Sequence(6),
+                        Sequence(Min(6, CountRows(colWoGroups))),
                         With(
                             {gg: Index(Gs, Value), cx: 215 + ((Value - 1) * 58)},
                             "<text x='" & cx & "' y='73' text-anchor='middle' font-family='Segoe UI' font-size='10' font-weight='bold' fill='" & gg.C & "'>" & gg.L & "</text>"
@@ -527,11 +550,11 @@ WaitingOnScreen As screen:
                                 If(Mod(Value, 2) = 0, "<rect x='8' y='" & (y - 26) & "' width='724' height='42' fill='rgb(248,250,252)'/>", "") & "<text x='16' y='" & y & "' font-family='Segoe UI' font-size='12' font-weight='bold' fill='" &
                                 If(r.Who = "Unassigned", "rgb(220,38,38)", "rgb(15,23,42)") & "'>" & nm & "</text>" &
                                 Concat(
-                                    Sequence(6),
+                                    Sequence(Min(6, CountRows(colWoGroups))),
                                     With(
                                         {gg: Index(Gs, Value), cx: 215 + ((Value - 1) * 58)},
                                         With(
-                                            {n: CountRows(Filter(r.Rows, Grp = gg.K))},
+                                            {n: CountRows(Filter(r.Rows, CatG = gg.K))},
                                             If(
                                                 n = 0,
                                                 "<text x='" & cx & "' y='" & y & "' text-anchor='middle' font-family='Segoe UI' font-size='12' fill='rgb(203,213,225)'>-</text>",
@@ -565,73 +588,73 @@ WaitingOnScreen As screen:
         Fill: =RGBA(0, 0, 0, 0)
         Height: =130
         HoverFill: =RGBA(0, 0, 0, 0)
-        OnSelect: =Set(varWoDrill, 1)
+        OnSelect: =If(CountRows(colWoGroups) >= 1, Set(varWoDrill, 1))
         Text: =""
         Tooltip: ="Click to see these tickets"
         Width: =210
         X: =24
         Y: =80
-        ZIndex: =73
+        ZIndex: =74
 
     woCardHit2 As label:
         Fill: =RGBA(0, 0, 0, 0)
         Height: =130
         HoverFill: =RGBA(0, 0, 0, 0)
-        OnSelect: =Set(varWoDrill, 2)
+        OnSelect: =If(CountRows(colWoGroups) >= 2, Set(varWoDrill, 2))
         Text: =""
         Tooltip: ="Click to see these tickets"
         Width: =210
         X: =243
         Y: =80
-        ZIndex: =74
+        ZIndex: =75
 
     woCardHit3 As label:
         Fill: =RGBA(0, 0, 0, 0)
         Height: =130
         HoverFill: =RGBA(0, 0, 0, 0)
-        OnSelect: =Set(varWoDrill, 3)
+        OnSelect: =If(CountRows(colWoGroups) >= 3, Set(varWoDrill, 3))
         Text: =""
         Tooltip: ="Click to see these tickets"
         Width: =210
         X: =462
         Y: =80
-        ZIndex: =75
+        ZIndex: =76
 
     woCardHit4 As label:
         Fill: =RGBA(0, 0, 0, 0)
         Height: =130
         HoverFill: =RGBA(0, 0, 0, 0)
-        OnSelect: =Set(varWoDrill, 4)
+        OnSelect: =If(CountRows(colWoGroups) >= 4, Set(varWoDrill, 4))
         Text: =""
         Tooltip: ="Click to see these tickets"
         Width: =210
         X: =681
         Y: =80
-        ZIndex: =76
+        ZIndex: =77
 
     woCardHit5 As label:
         Fill: =RGBA(0, 0, 0, 0)
         Height: =130
         HoverFill: =RGBA(0, 0, 0, 0)
-        OnSelect: =Set(varWoDrill, 5)
+        OnSelect: =If(CountRows(colWoGroups) >= 5, Set(varWoDrill, 5))
         Text: =""
         Tooltip: ="Click to see these tickets"
         Width: =210
         X: =900
         Y: =80
-        ZIndex: =77
+        ZIndex: =78
 
     woCardHit6 As label:
         Fill: =RGBA(0, 0, 0, 0)
         Height: =130
         HoverFill: =RGBA(0, 0, 0, 0)
-        OnSelect: =Set(varWoDrill, 6)
+        OnSelect: =If(CountRows(colWoGroups) >= 6, Set(varWoDrill, 6))
         Text: =""
         Tooltip: ="Click to see these tickets"
         Width: =210
         X: =1119
         Y: =80
-        ZIndex: =78
+        ZIndex: =79
 
     woDrillShade As label:
         Fill: =RGBA(15, 23, 42, 0.35)
@@ -642,7 +665,7 @@ WaitingOnScreen As screen:
         Width: =826
         X: =0
         Y: =64
-        ZIndex: =79
+        ZIndex: =80
 
     woDrillPanel As image:
         Fill: =RGBA(255, 255, 255, 1)
@@ -650,11 +673,11 @@ WaitingOnScreen As screen:
         Image: |
             =With(
                 {
-                    K: Switch(varWoDrill, 1, "IT", 2, "Business Support", 3, "3rd Party", 4, "Ops", 5, "Requester", "Enhancement"),
-                    C: Switch(varWoDrill, 1, "rgb(37,99,235)", 2, "rgb(13,148,136)", 3, "rgb(124,58,237)", 4, "rgb(217,119,6)", 5, "rgb(220,38,38)", "rgb(100,116,139)")
+                    K: LookUp(colWoGroups, I = varWoDrill).K,
+                    C: Coalesce(LookUp(colWoGroups, I = varWoDrill).C, "rgb(100,116,139)")
                 },
                 With(
-                    {D: Filter(colOpenTickets, Grp = K)},
+                    {D: Filter(colOpenTickets, CatG = K)},
                     With(
                         {Rows: FirstN(SortByColumns(D, "Days", SortOrder.Descending), 18), Tot: CountRows(D)},
                         "data:image/svg+xml;utf8," &
@@ -662,7 +685,7 @@ WaitingOnScreen As screen:
                             "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 704'>" &
                             "<rect width='540' height='704' fill='rgb(255,255,255)'/>" &
                             "<rect width='4' height='704' fill='" & C & "'/>" &
-                            "<text x='24' y='36' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>Waiting on " & K & "</text>" &
+                            "<text x='24' y='36' font-family='Segoe UI' font-size='16' font-weight='bold' fill='rgb(15,23,42)'>" & Substitute(Substitute(K, "&", "&amp;"), "<", "&lt;") & "</text>" &
                             "<text x='24' y='56' font-family='Segoe UI' font-size='11' fill='rgb(128,141,161)'>" & Tot & " open tickets  |  oldest first</text>" &
                             "<text x='42' y='88' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>ID</text>" &
                             "<text x='96' y='88' font-family='Segoe UI' font-size='10' font-weight='bold' fill='rgb(100,116,139)'>TICKET</text>" &
@@ -716,7 +739,7 @@ WaitingOnScreen As screen:
         Width: =540
         X: =826
         Y: =64
-        ZIndex: =80
+        ZIndex: =81
 
     woDrillClose As label:
         Align: =Align.Center
@@ -733,5 +756,17 @@ WaitingOnScreen As screen:
         Width: =72
         X: =1278
         Y: =80
-        ZIndex: =81
+        ZIndex: =82
+
+    woAutoRefresh As timer:
+        AutoStart: =true
+        Duration: =60000
+        Height: =10
+        OnTimerEnd: =If(!IsBlank(varOpenAt) && DateDiff(varOpenAt, Now(), TimeUnit.Minutes) >= 30, Select(woBtnRefresh))
+        Repeat: =true
+        Visible: =false
+        Width: =10
+        X: =0
+        Y: =0
+        ZIndex: =96
 

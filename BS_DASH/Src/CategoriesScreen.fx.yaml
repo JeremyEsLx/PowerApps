@@ -54,7 +54,7 @@ CategoriesScreen As screen:
         Font: =App.Theme.Font
         Height: =18
         Size: =9
-        Text: ="Screen 5/8  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
+        Text: ="Screen 5/9  |  " & If(IsBlank(varTicketsAt), "Loading...", "Updated " & Text(varTicketsAt, "hh:mm AM/PM"))
         Tooltip: ="Every support category, last " & Coalesce(varRangeDays, gblDays) & " days"
         Width: =210
         X: =70
@@ -74,7 +74,7 @@ CategoriesScreen As screen:
         Width: =1366
         X: =0
         Y: =64
-        ZIndex: =94
+        ZIndex: =95
 
 
     ctBtnRefresh As modernButton:
@@ -113,7 +113,7 @@ CategoriesScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Overview"
-        Width: =86
+        Width: =78
         X: =290
         Y: =16
         ZIndex: =63
@@ -134,7 +134,7 @@ CategoriesScreen As screen:
         Width: =118
         X: =163
         Y: =11
-        ZIndex: =93
+        ZIndex: =94
 
     ctBtnFilters As label:
         Align: =Align.Center
@@ -152,7 +152,7 @@ CategoriesScreen As screen:
         Width: =110
         X: =1120
         Y: =14
-        ZIndex: =92
+        ZIndex: =93
 
     ctTab2 As label:
         Align: =Align.Center
@@ -168,8 +168,8 @@ CategoriesScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Workload"
-        Width: =86
-        X: =380
+        Width: =78
+        X: =370
         Y: =16
         ZIndex: =64
 
@@ -187,8 +187,8 @@ CategoriesScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Trends"
-        Width: =86
-        X: =470
+        Width: =78
+        X: =450
         Y: =16
         ZIndex: =65
 
@@ -206,8 +206,8 @@ CategoriesScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Impact"
-        Width: =86
-        X: =560
+        Width: =78
+        X: =530
         Y: =16
         ZIndex: =66
 
@@ -222,8 +222,8 @@ CategoriesScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Category"
-        Width: =86
-        X: =650
+        Width: =78
+        X: =610
         Y: =16
         ZIndex: =67
 
@@ -241,8 +241,8 @@ CategoriesScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Weekly"
-        Width: =86
-        X: =740
+        Width: =78
+        X: =690
         Y: =16
         ZIndex: =68
 
@@ -260,8 +260,8 @@ CategoriesScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Monthly"
-        Width: =86
-        X: =830
+        Width: =78
+        X: =770
         Y: =16
         ZIndex: =69
 
@@ -279,10 +279,29 @@ CategoriesScreen As screen:
         PaddingRight: =0
         Size: =10
         Text: ="Waiting"
-        Width: =86
-        X: =920
+        Width: =78
+        X: =850
         Y: =16
         ZIndex: =70
+
+    ctTab9 As label:
+        Align: =Align.Center
+        Color: =RGBA(148, 163, 184, 1)
+        Fill: =RGBA(0, 0, 0, 0)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =32
+        HoverColor: =RGBA(255, 255, 255, 1)
+        HoverFill: =RGBA(51, 65, 85, 1)
+        OnSelect: =Navigate(CategoryHeatScreen, ScreenTransition.None)
+        PaddingLeft: =0
+        PaddingRight: =0
+        Size: =10
+        Text: ="Hours"
+        Width: =78
+        X: =930
+        Y: =16
+        ZIndex: =71
 
     ctLogo As label:
         Align: =Align.Center
@@ -306,9 +325,9 @@ CategoriesScreen As screen:
         Height: =3
         Text: =""
         Width: =56
-        X: =665
+        X: =621
         Y: =61
-        ZIndex: =71
+        ZIndex: =72
 
     ctLoading As image:
         Height: =672
@@ -318,7 +337,7 @@ CategoriesScreen As screen:
         Width: =1318
         X: =24
         Y: =80
-        ZIndex: =72
+        ZIndex: =73
 
     ctCardsBg As image:
         Height: =656
@@ -658,7 +677,7 @@ CategoriesScreen As screen:
         Width: =1286
         X: =40
         Y: =668
-        ZIndex: =95
+        ZIndex: =96
 
     ctCatShade As label:
         Fill: =RGBA(15, 23, 42, 0.45)
@@ -669,7 +688,7 @@ CategoriesScreen As screen:
         Width: =1366
         X: =0
         Y: =0
-        ZIndex: =200
+        ZIndex: =201
 
     ctCatPanel As image:
         Height: =690
@@ -739,7 +758,7 @@ CategoriesScreen As screen:
         Width: =1000
         X: =183
         Y: =40
-        ZIndex: =201
+        ZIndex: =202
 
     ctCatX As modernIcon:
         Height: =28
@@ -750,7 +769,7 @@ CategoriesScreen As screen:
         Width: =28
         X: =1131
         Y: =66
-        ZIndex: =202
+        ZIndex: =203
 
     ctCatOpenBtn As modernButton:
         Appearance: =If(!Coalesce(varCtAll, false), ButtonAppearance.Primary, ButtonAppearance.Secondary)
@@ -762,7 +781,7 @@ CategoriesScreen As screen:
         Width: =120
         X: =217
         Y: =342
-        ZIndex: =203
+        ZIndex: =204
 
     ctCatAllBtn As modernButton:
         Appearance: =If(Coalesce(varCtAll, false), ButtonAppearance.Primary, ButtonAppearance.Secondary)
@@ -774,7 +793,7 @@ CategoriesScreen As screen:
         Width: =110
         X: =343
         Y: =342
-        ZIndex: =204
+        ZIndex: =205
 
     ctCatListHint As label:
         Align: =Align.Right
@@ -787,7 +806,7 @@ CategoriesScreen As screen:
         Width: =500
         X: =649
         Y: =342
-        ZIndex: =205
+        ZIndex: =206
 
     "ctCatList As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
         BorderThickness: =0
@@ -810,7 +829,7 @@ CategoriesScreen As screen:
         Width: =948
         X: =217
         Y: =406
-        ZIndex: =206
+        ZIndex: =207
 
         ctCatRowImg As image:
             Height: =36
@@ -875,7 +894,7 @@ CategoriesScreen As screen:
         Width: =932
         X: =217
         Y: =460
-        ZIndex: =207
+        ZIndex: =208
 
     ctCatClose As modernButton:
         Appearance: =ButtonAppearance.Secondary
@@ -887,7 +906,7 @@ CategoriesScreen As screen:
         Width: =110
         X: =217
         Y: =675
-        ZIndex: =208
+        ZIndex: =209
 
     ctCatFoot As label:
         Align: =Align.Right
@@ -900,7 +919,7 @@ CategoriesScreen As screen:
         Width: =780
         X: =369
         Y: =675
-        ZIndex: =209
+        ZIndex: =210
 
     ctTkShade As label:
         Fill: =RGBA(15, 23, 42, 0.5)
@@ -911,7 +930,7 @@ CategoriesScreen As screen:
         Width: =1366
         X: =0
         Y: =0
-        ZIndex: =221
+        ZIndex: =222
 
     ctTkPanel As image:
         Height: =720
@@ -921,7 +940,7 @@ CategoriesScreen As screen:
         Width: =920
         X: =223
         Y: =18
-        ZIndex: =222
+        ZIndex: =223
 
     ctTkPnlHead As htmlViewer:
         Height: =120
@@ -945,7 +964,7 @@ CategoriesScreen As screen:
         Width: =790
         X: =257
         Y: =44
-        ZIndex: =223
+        ZIndex: =224
 
     ctTkPnlX As modernIcon:
         Height: =28
@@ -956,7 +975,7 @@ CategoriesScreen As screen:
         Width: =28
         X: =1089
         Y: =40
-        ZIndex: =224
+        ZIndex: =225
 
     ctTkPnlTrack As htmlViewer:
         Height: =56
@@ -987,7 +1006,7 @@ CategoriesScreen As screen:
         Width: =868
         X: =249
         Y: =172
-        ZIndex: =225
+        ZIndex: =226
 
     ctTkPnlFacts As htmlViewer:
         Height: =164
@@ -1015,7 +1034,7 @@ CategoriesScreen As screen:
         Width: =868
         X: =249
         Y: =236
-        ZIndex: =226
+        ZIndex: =227
 
     ctTkPnlDescHdr As label:
         Color: =RGBA(100, 116, 139, 1)
@@ -1027,7 +1046,7 @@ CategoriesScreen As screen:
         Width: =600
         X: =257
         Y: =404
-        ZIndex: =227
+        ZIndex: =228
 
     ctTkPnlBody As label:
         BorderColor: =RGBA(226, 232, 240, 1)
@@ -1052,7 +1071,7 @@ CategoriesScreen As screen:
         Width: =852
         X: =257
         Y: =428
-        ZIndex: =228
+        ZIndex: =229
 
     ctTkPnlOpen As modernButton:
         Appearance: =ButtonAppearance.Primary
@@ -1065,7 +1084,7 @@ CategoriesScreen As screen:
         Width: =190
         X: =257
         Y: =676
-        ZIndex: =229
+        ZIndex: =230
 
     ctTkPnlClose As modernButton:
         Appearance: =ButtonAppearance.Secondary
@@ -1077,7 +1096,7 @@ CategoriesScreen As screen:
         Width: =110
         X: =457
         Y: =676
-        ZIndex: =230
+        ZIndex: =231
 
     ctTkPnlNote As label:
         Align: =Align.Right
@@ -1089,4 +1108,17 @@ CategoriesScreen As screen:
         Width: =529
         X: =580
         Y: =676
-        ZIndex: =231
+        ZIndex: =232
+
+    ctAutoRefresh As timer:
+        AutoStart: =true
+        Duration: =60000
+        Height: =10
+        OnTimerEnd: =If(!IsBlank(varTicketsAt) && DateDiff(varTicketsAt, Now(), TimeUnit.Minutes) >= 30, Select(ctBtnRefresh))
+        Repeat: =true
+        Visible: =false
+        Width: =10
+        X: =0
+        Y: =0
+        ZIndex: =233
+

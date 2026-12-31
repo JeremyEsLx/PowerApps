@@ -71,7 +71,7 @@ TeamScreen As screen:
         ZIndex: =5
 
     tmSub As label:
-        Tooltip: ="Refreshes automatically every 10 minutes"
+        Tooltip: ="Refreshes automatically every 30 minutes"
         Color: =RGBA(148, 163, 184, 1)
         Font: =App.Theme.Font
         Height: =18
@@ -323,16 +323,14 @@ TeamScreen As screen:
                         },
                         With(
                             {
-                                c1: CountRows(Filter(o, Priority.Value = "Critical")),
-                                c2: CountRows(Filter(o, Priority.Value = "High")),
-                                c3: CountRows(Filter(o, Priority.Value = "Medium")),
+                                cats: SortByColumns(ForAll(GroupBy(AddColumns(o, Cg, Coalesce('Support Category'.Value, "No category")), Cg, G) As cg, {K: cg.Cg, N: CountRows(cg.G)}), "N", SortOrder.Descending),
                                 av: Switch(Mod(Len(nm), 6), 0, "37,99,235", 1, "124,58,237", 2, "13,148,136", 3, "219,39,119", 4, "8,145,178", "79,70,229"),
                                 dc: If(ad < 0, "148,163,184", ad <= 1, "22,163,74", ad <= 7, "217,119,6", "148,163,184"),
                                 la: If(ad < 0, "no activity yet", ad = 0, "active today", "active " & ad & "d ago"),
                                 dash: Round(150.8 * Min(1, p.Open / Max(1, mx)), 1)
                             },
                             With(
-                                {c4: Max(0, CountRows(o) - c1 - c2 - c3)},
+                                {nc: CountRows(cats)},
                                 "data:image/svg+xml;utf8," &
                                 EncodeUrl(
                                     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 316 160'><g font-family='Segoe UI'>" &
@@ -347,16 +345,25 @@ TeamScreen As screen:
                                     "<text x='300' y='38' text-anchor='end' font-size='26' font-weight='bold' fill='rgb(15,23,42)'>" & p.Open & "</text>" &
                                     "<text x='300' y='54' text-anchor='end' font-size='10' fill='rgb(100,116,139)'>open</text>" &
                                     Concat(
-                                        Table(
-                                            {k: 0, v: c1, l: "Crit", c: "220,38,38"},
-                                            {k: 1, v: c2, l: "High", c: "217,119,6"},
-                                            {k: 2, v: c3, l: "Med", c: "37,99,235"},
-                                            {k: 3, v: c4, l: "Low", c: "100,116,139"}
+                                        ForAll(
+                                            Sequence(Min(3, nc)) As q,
+                                            With(
+                                                {r: Index(cats, q.Value)},
+                                                With(
+                                                    {en: Substitute(Substitute(Substitute(r.K, "&", "+"), "<", ""), ">", "")},
+                                                    If(
+                                                        q.Value = 3 && nc > 3,
+                                                        {k: 2, v: CountRows(o) - Index(cats, 1).N - Index(cats, 2).N, l: (nc - 2) & " other", c: "100,116,139"},
+                                                        {k: q.Value - 1, v: r.N, l: If(Len(en) > 10, Left(en, 9) & "…", en), c: If(r.K = "No category", "100,116,139", Switch(q.Value, 1, "37,99,235", 2, "13,148,136", "124,58,237"))}
+                                                    )
+                                                )
+                                            )
                                         ),
-                                        "<rect x='" & (16 + k * 72) & "' y='72' width='66' height='22' rx='11' fill='rgb(" & If(v > 0, c, "203,213,225") & ")' fill-opacity='" & If(v > 0, "0.12", "0.25") & "'/>" &
-                                        "<circle cx='" & (29 + k * 72) & "' cy='83' r='3.5' fill='rgb(" & If(v > 0, c, "148,163,184") & ")'/>" &
-                                        "<text x='" & (38 + k * 72) & "' y='87' font-size='11' fill='rgb(" & If(v > 0, c, "148,163,184") & ")'><tspan font-weight='bold'>" & v & "</tspan> " & l & "</text>"
+                                        "<rect x='" & (16 + k * 96) & "' y='72' width='90' height='22' rx='11' fill='rgb(" & c & ")' fill-opacity='0.12'/>" &
+                                        "<circle cx='" & (28 + k * 96) & "' cy='83' r='3.5' fill='rgb(" & c & ")'/>" &
+                                        "<text x='" & (36 + k * 96) & "' y='87' font-size='10.5' fill='rgb(" & c & ")'><tspan font-weight='bold'>" & v & "</tspan> " & l & "</text>"
                                     ) &
+                                    If(nc = 0, "<text x='16' y='87' font-size='11' fill='rgb(148,163,184)'>No open tickets</text>", "") &
                                     Concat(
                                         Table(
                                             {k: 0, v: Text(p.WaitReq), l: "Waiting req.", c: If(p.WaitReq > 0, "217,119,6", "15,23,42")},
@@ -374,7 +381,8 @@ TeamScreen As screen:
                     )
                 )
             OnSelect: =Set(varQPerson, ThisItem.Who); Navigate(QueueScreen, ScreenTransition.None)
-            Tooltip: ="Open " & ThisItem.Who & Char(39) & "s queue"
+            Tooltip: |-
+                ="Open " & ThisItem.Who & Char(39) & "s queue" & With({oc: Filter(colOpenAll, 'Assigned to'.DisplayName = ThisItem.Who)}, If(IsEmpty(oc), "", "  |  " & Concat(SortByColumns(ForAll(GroupBy(AddColumns(oc, Cg, Coalesce('Support Category'.Value, "No category")), Cg, G) As cg, {K: cg.Cg, N: CountRows(cg.G)}), "N", SortOrder.Descending), K & " " & N, ", ")))
             Width: =316
             X: =0
             Y: =0
@@ -395,7 +403,7 @@ TeamScreen As screen:
         Height: =10
         OnTimerEnd: |-
             =Set(varClock, Now());
-            If(!IsBlank(varOpenAt) && DateDiff(varOpenAt, Now(), TimeUnit.Minutes) >= 10, Select(tmBtnRefresh))
+            If(!IsBlank(varOpenAt) && DateDiff(varOpenAt, Now(), TimeUnit.Minutes) >= 30, Select(tmBtnRefresh))
         Repeat: =true
         Visible: =false
         Width: =10
